@@ -1,17 +1,20 @@
-package com.cinematiclife.core.input
+package com.lordofshadow.core.input
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class TouchInputMapperTest {
-    @Test fun diagonalInputIsNormalized() {
-        val axes = TouchInputMapper.normalize(1f, 1f)
-        assertEquals(0.7071f, axes.x, 0.0001f)
-        assertEquals(0.7071f, axes.z, 0.0001f)
+    @Test
+    fun deadZoneReturnsZero() {
+        val out = TouchInputMapper.normalizeStick(2f, 2f, 60f)
+        assertEquals(0f, out.magnitude(), 0.0001f)
     }
 
-    @Test fun yawRotationPreservesMagnitude() {
-        val rotated = TouchInputMapper.rotateByCamera(MovementAxes(0f, 1f), 90f)
-        assertEquals(1f, kotlin.math.hypot(rotated.x, rotated.z), 0.0001f)
+    @Test
+    fun clampsOuterStickMagnitudeToOne() {
+        val out = TouchInputMapper.normalizeStick(120f, 0f, 60f)
+        assertTrue(out.magnitude() <= 1.001f)
+        assertTrue(out.x > 0.99f)
     }
 }

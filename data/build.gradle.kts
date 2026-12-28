@@ -1,11 +1,20 @@
-plugins { id("org.jetbrains.kotlin.jvm") }
-kotlin { jvmToolchain(21) }
-sourceSets {
-    main { resources.srcDir(rootProject.file("production")) }
+plugins {
+    id("org.jetbrains.kotlin.jvm")
 }
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_21
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_21)
+    }
+}
+
 dependencies {
     implementation(project(":core:assets"))
-    testImplementation(kotlin("test"))
+    implementation(project(":domain"))
     testImplementation("junit:junit:4.13.2")
 }
-tasks.test { useJUnit() }

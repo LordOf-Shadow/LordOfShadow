@@ -1,11 +1,22 @@
-plugins { id("org.jetbrains.kotlin.jvm") }
-kotlin { jvmToolchain(21) }
+plugins {
+    id("org.jetbrains.kotlin.jvm")
+}
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_21
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_21)
+    }
+}
+
 dependencies {
-    implementation(project(":core:common"))
-    implementation(project(":core:physics"))
-    implementation(project(":core:ai"))
-    implementation(project(":core:animation"))
-    testImplementation(kotlin("test"))
+    api(project(":core:common"))
+    api(project(":core:physics"))
+    api(project(":core:ai"))
+    api(project(":core:animation"))
     testImplementation("junit:junit:4.13.2")
 }
-tasks.test { useJUnit() }

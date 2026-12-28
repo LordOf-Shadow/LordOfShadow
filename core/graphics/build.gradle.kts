@@ -1,16 +1,34 @@
-plugins { id("com.android.library"); id("org.jetbrains.kotlin.plugin.compose") }
-android {
-    namespace = "com.cinematiclife.core.graphics"
-    compileSdk = 37
-    defaultConfig { minSdk = 24 }
-    buildFeatures { compose = true }
-    compileOptions { sourceCompatibility = JavaVersion.VERSION_21; targetCompatibility = JavaVersion.VERSION_21 }
+plugins {
+    id("com.android.library")
+    id("org.jetbrains.kotlin.plugin.compose")
 }
-kotlin { compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_21) } }
+
+android {
+    namespace = "com.lordofshadow.core.graphics"
+    compileSdk = 37
+
+    defaultConfig {
+        minSdk = 24
+    }
+
+    buildFeatures { compose = true }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_21
+        targetCompatibility = JavaVersion.VERSION_21
+    }
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_21)
+    }
+}
+
 dependencies {
-    implementation(project(":domain"))
+    api(project(":domain"))
     implementation(platform("androidx.compose:compose-bom:2026.09.00"))
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.foundation:foundation")
-    implementation("io.github.sceneview:sceneview:4.83.0")
+    implementation("androidx.compose.material3:material3")
 }

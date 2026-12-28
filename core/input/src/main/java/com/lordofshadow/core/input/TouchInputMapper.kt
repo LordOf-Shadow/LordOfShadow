@@ -1,29 +1,35 @@
-package com.cinematiclife.core.input
+package com.lordofshadow.core.input
 
 import kotlin.math.cos
-import kotlin.math.hypot
+import kotlin.math.min
 import kotlin.math.sin
+import kotlin.math.sqrt
 
-/** Normalized two-axis touch input, independent of Compose or Android pointer APIs. */
-data class MovementAxes(val x: Float, val z: Float) {
-    init { require(x.isFinite() && z.isFinite()) }
+data class MoveInput(val x: Float, val y: Float) {
+    fun magnitude(): Float = sqrt(x * x + y * y)
+    companion object {
+        val Zero = MoveInput(0f, 0f)
+    }
 }
 
-/** Maps screen-space joystick axes into world-space movement using camera yaw. */
 object TouchInputMapper {
-    fun normalize(x: Float, z: Float): MovementAxes {
-        require(x.isFinite() && z.isFinite())
-        val length = hypot(x, z)
-        if (length <= 1f || length == 0f) return MovementAxes(x.coerceIn(-1f, 1f), z.coerceIn(-1f, 1f))
-        return MovementAxes(x / length, z / length)
+    fun normalizeStick(rawX: Float, rawY: Float, radius: Float, deadZone: Float = 0.12f): MoveInput {
+        if (radius <= 0f) return MoveInput.Zero
+        val nx = rawX / radius
+        val ny = rawY / radius
+        val len = sqrt(nx * nx + ny * ny)
+        if (len < deadZone) return MoveInput.Zero
+        val clamped = min(len, 1f)
+        val factor = ((clamped - deadZone) / (1f - deadZone)) / len
+        return MoveInput(nx * factor, ny * factor)
     }
 
-    fun rotateByCamera(axes: MovementAxes, yawDegrees: Float): MovementAxes {
-        require(yawDegrees.isFinite())
-        val yaw = Math.toRadians(yawDegrees.toDouble())
-        return MovementAxes(
-            (axes.x * cos(yaw) + axes.z * sin(yaw)).toFloat(),
-            (-axes.x * sin(yaw) + axes.z * cos(yaw)).toFloat()
+    fun toWorldSpace(input: MoveInput, cameraYawRadians: Float): MoveInput {
+        val cosYaw = cos(cameraYawRadians)
+        val sinYaw = sin(cameraYawRadians)
+        return MoveInput(
+            x = input.x * cosYaw - input.y * sinYaw,
+            y = input.x * sinYaw + input.y * cosYaw
         )
     }
 }

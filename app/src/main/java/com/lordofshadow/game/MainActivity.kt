@@ -1,51 +1,174 @@
 package com.lordofshadow.game
 
-import android.content.pm.ActivityInfo
 import android.os.Bundle
-import androidx.appcompat.app.AppCompatActivity
+import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatDelegate
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
 import androidx.core.os.LocaleListCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import com.lordofshadow.feature.gameplay.LordOfShadowGameRoot
+import com.lordofshadow.game.audio.AmbientTrack
+import com.lordofshadow.game.audio.MusicTrack
+import com.lordofshadow.game.audio.SfxEffect
+import com.lordofshadow.game.audio.ShadowAudioController
+import com.lordofshadow.game.audio.SoundCatalog
+import com.lordofshadow.game.gameplay.AudioCue
+import com.lordofshadow.game.gameplay.CheckpointData
+import com.lordofshadow.game.gameplay.GameSettings
+import com.lordofshadow.game.save.CheckpointRepository
+import kotlinx.coroutines.launch
 
-class MainActivity : AppCompatActivity() {
-    private lateinit var audio: GameAudio
+class MainActivity : ComponentActivity() {
+    private lateinit var audioController: ShadowAudioController
+    private lateinit var checkpointRepository: CheckpointRepository
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
-        if (AppCompatDelegate.getApplicationLocales().toLanguageTags().isBlank()) {
-            AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags("ar"))
-        }
-        WindowCompat.setDecorFitsSystemWindows(window, false)
-        WindowInsetsControllerCompat(window, window.decorView).hide(
-            WindowInsetsCompat.Type.systemBars()
+        enableEdgeToEdge()
+        hideSystemBars()
+
+        checkpointRepository = CheckpointRepository(applicationContext)
+
+        // All 20 bundled WAV assets mapped across music (8), ambient weather (6), and SFX (6)
+        audioController = ShadowAudioController(
+            context = applicationContext,
+            catalog = SoundCatalog(
+                musicRes = mapOf(
+                    MusicTrack.MENU to R.raw.menu_theme,
+                    MusicTrack.PRISON to R.raw.prison_theme,
+                    MusicTrack.STEALTH to R.raw.stealth_theme,
+                    MusicTrack.ESCAPE to R.raw.escape_theme,
+                    MusicTrack.COMBAT to R.raw.combat_theme,
+                    MusicTrack.BOSS to R.raw.boss_theme,
+                    MusicTrack.CRYPT to R.raw.exploration_theme,
+                    MusicTrack.CLOAK_REVEAL to R.raw.cloak_reveal_theme
+                ),
+                ambientRes = mapOf(
+                    AmbientTrack.PRISON_DRONE to R.raw.prison_drone,
+                    AmbientTrack.RAIN_STORM to R.raw.rain_storm,
+                    AmbientTrack.DARK_CRYPT to R.raw.dark_ambient,
+                    AmbientTrack.DROWNED_MINES to R.raw.drowned_mines,
+                    AmbientTrack.FOREST_NIGHT to R.raw.forest_night,
+                    AmbientTrack.FROZEN_WIND to R.raw.frozen_wind
+                ),
+                sfxRes = mapOf(
+                    SfxEffect.UI_SELECT to R.raw.ui_select,
+                    SfxEffect.FOOTSTEP to R.raw.footstep,
+                    SfxEffect.FOOTSTEP_STONE to R.raw.footstep_stone,
+                    SfxEffect.SWORD_SWING to R.raw.sword_swing,
+                    SfxEffect.SWORD_HIT to R.raw.sword_hit,
+                    SfxEffect.SHADOW_MAGIC to R.raw.shadow_magic
+                )
+            )
         )
-        audio = GameAudio(this)
-        audio.playMenuMusic()
-        FrameRateController.request(window, window.decorView.display, 60)
+
+        val cairoFont = FontFamily(Font(R.font.cairo))
+        val cinzelFont = FontFamily(Font(R.font.cinzel))
+
         setContent {
-            LordOfShadowApp(
-                audio = audio,
-                onRefreshRate = { FrameRateController.request(window, window.decorView.display, it) }
+            val scope = rememberCoroutineScope()
+            val checkpoint by checkpointRepository.checkpointFlow.collectAsState(initial = CheckpointData())
+            val settings by checkpointRepository.settingsFlow.collectAsState(initial = GameSettings())
+
+            audioController.musicEnabled = settings.musicEnabled
+            audioController.ambienceEnabled = settings.ambienceEnabled
+            audioController.sfxEnabled = settings.sfxEnabled
+
+            LordOfShadowGameRoot(
+                hasSavedCheckpoint = checkpoint.hasSavedProgress,
+                savedCheckpoint = checkpoint,
+                settings = settings,
+                bodyFont = cairoFont,
+                displayFont = cinzelFont,
+                onUpdateSettings = { updated ->
+                    val localeChanged = updated.language != settings.language
+                    scope.launch { checkpointRepository.saveSettings(updated) }
+                    audioController.musicEnabled = updated.musicEnabled
+                    audioController.ambienceEnabled = updated.ambienceEnabled
+                    audioController.sfxEnabled = updated.sfxEnabled
+                    if (localeChanged) {
+                        AppCompatDelegate.setApplicationLocales(
+                            LocaleListCompat.forLanguageTags(updated.language.code)
+                        )
+                    }
+                },
+                onSaveCheckpoint = { cp ->
+                    scope.launch { checkpointRepository.saveCheckpoint(cp) }
+                },
+                onResetCheckpoint = {
+                    scope.launch { checkpointRepository.clearCheckpoint() }
+                },
+                onAudioCue = { cue -> dispatchAudio(cue) },
+                emblemContent = {
+                    Image(
+                        painter = painterResource(id = R.drawable.ic_lord_shadow),
+                        contentDescription = stringResource(id = R.string.cd_emblem),
+                        modifier = Modifier.fillMaxSize()
+                    )
+                }
             )
         }
     }
 
+    private fun dispatchAudio(cue: AudioCue) {
+        when (cue) {
+            AudioCue.MENU_MUSIC -> audioController.playMusic(MusicTrack.MENU)
+            AudioCue.PRISON_MUSIC -> audioController.playMusic(MusicTrack.PRISON)
+            AudioCue.STEALTH_MUSIC -> audioController.playMusic(MusicTrack.STEALTH)
+            AudioCue.ESCAPE_MUSIC -> audioController.playMusic(MusicTrack.ESCAPE)
+            AudioCue.COMBAT_MUSIC -> audioController.playMusic(MusicTrack.COMBAT)
+            AudioCue.BOSS_MUSIC -> audioController.playMusic(MusicTrack.BOSS)
+            AudioCue.CRYPT_MUSIC -> audioController.playMusic(MusicTrack.CRYPT)
+            AudioCue.CLOAK_REVEAL_MUSIC -> audioController.playMusic(MusicTrack.CLOAK_REVEAL)
+
+            AudioCue.AMBIENT_PRISON_DRONE -> audioController.playAmbient(AmbientTrack.PRISON_DRONE)
+            AudioCue.AMBIENT_RAIN_STORM -> audioController.playAmbient(AmbientTrack.RAIN_STORM)
+            AudioCue.AMBIENT_DARK_CRYPT -> audioController.playAmbient(AmbientTrack.DARK_CRYPT)
+            AudioCue.AMBIENT_DROWNED_MINES -> audioController.playAmbient(AmbientTrack.DROWNED_MINES)
+            AudioCue.AMBIENT_FOREST_NIGHT -> audioController.playAmbient(AmbientTrack.FOREST_NIGHT)
+            AudioCue.AMBIENT_FROZEN_WIND -> audioController.playAmbient(AmbientTrack.FROZEN_WIND)
+
+            AudioCue.SFX_UI_SELECT -> audioController.playSfx(SfxEffect.UI_SELECT)
+            AudioCue.SFX_FOOTSTEP -> audioController.playSfx(SfxEffect.FOOTSTEP)
+            AudioCue.SFX_FOOTSTEP_STONE -> audioController.playSfx(SfxEffect.FOOTSTEP_STONE)
+            AudioCue.SFX_SWORD_SWING -> audioController.playSfx(SfxEffect.SWORD_SWING)
+            AudioCue.SFX_SWORD_HIT -> audioController.playSfx(SfxEffect.SWORD_HIT)
+            AudioCue.SFX_SHADOW_MAGIC -> audioController.playSfx(SfxEffect.SHADOW_MAGIC)
+        }
+    }
+
+    private fun hideSystemBars() {
+        val controller = WindowCompat.getInsetsController(window, window.decorView)
+        controller.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+        controller.hide(WindowInsetsCompat.Type.systemBars())
+    }
+
     override fun onPause() {
-        audio.pauseMusic()
         super.onPause()
+        audioController.onPause()
     }
 
     override fun onResume() {
         super.onResume()
-        audio.resumeMusic()
+        hideSystemBars()
+        audioController.onResume()
     }
 
     override fun onDestroy() {
-        audio.release()
         super.onDestroy()
+        audioController.release()
     }
 }

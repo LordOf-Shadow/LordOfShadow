@@ -1,0 +1,239 @@
+package com.lordofshadow.game.gameplay
+
+import com.lordofshadow.core.animation.CharacterAnimState
+import com.lordofshadow.core.common.GameLanguage
+import com.lordofshadow.core.common.GraphicsQuality
+import com.lordofshadow.core.common.Vec2
+import com.lordofshadow.game.ai.AlertState
+import com.lordofshadow.game.world.RectBounds
+
+enum class GameRegion(val id: String, val worldWidth: Float, val worldHeight: Float) {
+    PRISON("prison", 1420f, 860f),
+    CRYPT("shadow_sanctum", 1320f, 860f)
+}
+
+enum class AudioCue {
+    // 8 Music themes
+    MENU_MUSIC,
+    PRISON_MUSIC,
+    STEALTH_MUSIC,
+    ESCAPE_MUSIC,
+    COMBAT_MUSIC,
+    BOSS_MUSIC,
+    CRYPT_MUSIC,
+    CLOAK_REVEAL_MUSIC,
+
+    // 6 Ambient & weather beds
+    AMBIENT_PRISON_DRONE,
+    AMBIENT_RAIN_STORM,
+    AMBIENT_DARK_CRYPT,
+    AMBIENT_DROWNED_MINES,
+    AMBIENT_FOREST_NIGHT,
+    AMBIENT_FROZEN_WIND,
+
+    // 6 Combat, movement, and UI SFX
+    SFX_UI_SELECT,
+    SFX_FOOTSTEP,
+    SFX_FOOTSTEP_STONE,
+    SFX_SWORD_SWING,
+    SFX_SWORD_HIT,
+    SFX_SHADOW_MAGIC
+}
+
+enum class GameScreenMode {
+    MENU,
+    PLAYING,
+    PAUSED,
+    CAUGHT,
+    VICTORY
+}
+
+enum class BossAttackPhase {
+    IDLE,
+    TELEGRAPH_CLEAVE,
+    STRIKE_CLEAVE,
+    TELEGRAPH_SLAM,
+    STRIKE_SLAM,
+    RECOVER
+}
+
+data class DialogueCue(
+    val speaker: String,
+    val text: String,
+    val remainingSeconds: Float
+)
+
+data class FloatingText(
+    val id: Long,
+    val text: String,
+    val x: Float,
+    val y: Float,
+    val remainingSeconds: Float,
+    val isCritical: Boolean = false,
+    val isParry: Boolean = false,
+    val isHeal: Boolean = false
+)
+
+data class PlayerState(
+    val x: Float = 165f,
+    val y: Float = 680f,
+    val facingAngle: Float = -0.35f,
+    val speed: Float = 0f,
+    val health: Float = 100f,
+    val maxHealth: Float = 100f,
+    val energy: Float = 100f,
+    val maxEnergy: Float = 100f,
+    val isCrouching: Boolean = false,
+    val hasKey: Boolean = false,
+    val hasCloak: Boolean = false,
+    val dashUnlocked: Boolean = false,
+    val attackTimer: Float = 0f,
+    val attackCooldown: Float = 0f,
+    val comboStep: Int = 0,
+    val comboWindowTimer: Float = 0f,
+    val parryTimer: Float = 0f,
+    val parryCooldown: Float = 0f,
+    val parrySuccessFlash: Float = 0f,
+    val dodgeTimer: Float = 0f,
+    val dashTimer: Float = 0f,
+    val dashCooldown: Float = 0f,
+    val invulnTimer: Float = 0f,
+    val stepTimer: Float = 0f,
+    val animState: CharacterAnimState = CharacterAnimState.IDLE
+)
+
+data class GuardState(
+    val id: String,
+    val name: String = "Guard",
+    val x: Float,
+    val y: Float,
+    val facingAngle: Float,
+    val health: Float = 60f,
+    val maxHealth: Float = 60f,
+    val alertState: AlertState = AlertState.PATROL,
+    val suspicion: Float = 0f,
+    val stunnedTimer: Float = 0f,
+    val attackCooldown: Float = 0f,
+    val telegraphTimer: Float = 0f,
+    val waypoints: List<Vec2>,
+    val waypointIndex: Int = 0,
+    val investigateTarget: Vec2? = null,
+    val investigateTimer: Float = 0f,
+    val alive: Boolean = true,
+    val isBoss: Boolean = false,
+    val bossPhase: BossAttackPhase = BossAttackPhase.IDLE,
+    val bossPhaseTimer: Float = 0f,
+    val bossPhaseTwo: Boolean = false
+)
+
+data class TorchProp(
+    val x: Float,
+    val y: Float,
+    val radius: Float = 190f,
+    val phase: Float = 0f,
+    val isViolet: Boolean = false
+)
+
+data class SealProp(
+    val id: String,
+    val name: String,
+    val x: Float,
+    val y: Float,
+    val activated: Boolean = false
+)
+
+data class DashAfterimage(
+    val x: Float,
+    val y: Float,
+    val alpha: Float,
+    val isShadow: Boolean = true
+)
+
+data class NoiseRipple(
+    val x: Float,
+    val y: Float,
+    val radius: Float,
+    val alpha: Float,
+    val isShadow: Boolean = false,
+    val isDanger: Boolean = false
+)
+
+data class SlashArc(
+    val x: Float,
+    val y: Float,
+    val angle: Float,
+    val alpha: Float,
+    val isHeavy: Boolean = false,
+    val isParry: Boolean = false
+)
+
+data class CheckpointData(
+    val region: GameRegion = GameRegion.PRISON,
+    val playerX: Float = 165f,
+    val playerY: Float = 680f,
+    val hasKey: Boolean = false,
+    val gateOpened: Boolean = false,
+    val evidenceRead: Boolean = false,
+    val bossDefeated: Boolean = false,
+    val activatedSealIds: Set<String> = emptySet(),
+    val hasCloak: Boolean = false,
+    val dashUnlocked: Boolean = false,
+    val hasSavedProgress: Boolean = false
+)
+
+data class GameSettings(
+    val musicEnabled: Boolean = true,
+    val ambienceEnabled: Boolean = true,
+    val sfxEnabled: Boolean = true,
+    val quality: GraphicsQuality = GraphicsQuality.HIGH,
+    val language: GameLanguage = GameLanguage.AR
+)
+
+data class InteractPrompt(
+    val label: String,
+    val targetX: Float,
+    val targetY: Float
+)
+
+data class WorldState(
+    val screenMode: GameScreenMode = GameScreenMode.MENU,
+    val region: GameRegion = GameRegion.PRISON,
+    val player: PlayerState = PlayerState(),
+    val guards: List<GuardState> = emptyList(),
+    val walls: List<RectBounds> = emptyList(),
+    val lockedGateBounds: RectBounds? = null,
+    val torches: List<TorchProp> = emptyList(),
+    val keyPosition: Vec2? = null,
+    val gatePosition: Vec2? = null,
+    val exitPosition: Vec2? = null,
+    val evidencePosition: Vec2? = null,
+    val evidenceRead: Boolean = false,
+    val gateOpened: Boolean = false,
+    val bossEncounterActive: Boolean = false,
+    val bossDefeated: Boolean = false,
+    val seals: List<SealProp> = emptyList(),
+    val cloakPedestalPosition: Vec2? = null,
+    val distractStonePosition: Vec2? = null,
+    val afterimages: List<DashAfterimage> = emptyList(),
+    val ripples: List<NoiseRipple> = emptyList(),
+    val slashArcs: List<SlashArc> = emptyList(),
+    val floatingTexts: List<FloatingText> = emptyList(),
+    val nextFloatingId: Long = 1L,
+    val dialogue: DialogueCue? = null,
+    val interactPrompt: InteractPrompt? = null,
+    val objectiveText: String = "",
+    val elapsedTime: Float = 0f,
+    val cameraShake: Float = 0f,
+    val checkpointFlashTimer: Float = 0f,
+    val cloakRevealTimer: Float = 0f,
+    val distractCooldown: Float = 0f,
+    val distractCharges: Int = 4,
+    val activeMusicCue: AudioCue = AudioCue.MENU_MUSIC,
+    val activeAmbientCue: AudioCue = AudioCue.AMBIENT_PRISON_DRONE
+)
+
+data class SimulationResult(
+    val state: WorldState,
+    val events: List<AudioCue> = emptyList(),
+    val checkpointToSave: CheckpointData? = null
+)

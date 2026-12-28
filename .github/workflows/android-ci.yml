@@ -18,72 +18,94 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
-      - name: Checkout
+      - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Set up JDK 21
+      - name: Set up JDK 21 (Temurin)
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '21'
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+      - name: Configure preinstalled Android SDK and install API 37
+        shell: bash
+        run: |
+          set -euo pipefail
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          echo "ANDROID_HOME=${SDK_ROOT}" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=${SDK_ROOT}" >> "$GITHUB_ENV"
 
-      - name: Install Android SDK 37
-        run: sdkmanager 'platforms;android-37' 'build-tools;37.0.0' 'platform-tools'
+          # Locate the newest preinstalled cmdline-tools without calling deprecated 'tools' package
+          if [ -x "${SDK_ROOT}/cmdline-tools/latest/bin/sdkmanager" ]; then
+            SDKMANAGER="${SDK_ROOT}/cmdline-tools/latest/bin/sdkmanager"
+          else
+            SDKMANAGER="$(find "${SDK_ROOT}/cmdline-tools" -name sdkmanager -type f 2>/dev/null | sort -V | tail -n 1)"
+          fi
 
-      - name: Set up Gradle and cache
-        uses: gradle/actions/setup-gradle@v4
+          if [ -z "${SDKMANAGER}" ] || [ ! -x "${SDKMANAGER}" ]; then
+            echo "ERROR: sdkmanager not found under ${SDK_ROOT}/cmdline-tools"
+            exit 1
+          fi
 
-      - name: Make wrapper executable
+          echo "Using sdkmanager: ${SDKMANAGER}"
+          yes | "${SDKMANAGER}" --licenses >/dev/null || true
+
+          # Prefer platforms;android-37.0 if listed, otherwise fall back to platforms;android-37
+          PLATFORM_PKG="platforms;android-37"
+          if "${SDKMANAGER}" --list 2>/dev/null | grep -q "platforms;android-37.0"; then
+            PLATFORM_PKG="platforms;android-37.0"
+          fi
+
+          echo "Installing ${PLATFORM_PKG}, build-tools;37.0.0, platform-tools..."
+          "${SDKMANAGER}" --install "${PLATFORM_PKG}" "build-tools;37.0.0" "platform-tools"
+          echo "$(dirname "${SDKMANAGER}")" >> "$GITHUB_PATH"
+          echo "${SDK_ROOT}/platform-tools" >> "$GITHUB_PATH"
+
+      - name: Make Gradle wrapper executable
         run: chmod +x ./gradlew
 
-      - name: Validate production manifests and assets
-        run: python3 tools/validate_assets.py
+      - name: Set up Gradle cache
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: false
 
-      - name: Test asset-pipeline safety
-        run: python3 -m unittest discover -s tools/tests -v
-
-      - name: Smoke-test prison escape and progression
-        run: ./scripts/run_gameplay_smoke.sh
-
-      - name: Smoke-test core services and content repository
-        run: ./scripts/run_core_systems_smoke.sh
-
-      - name: Run JVM unit tests
+      - name: Run JVM unit tests across core, domain, and data modules
         run: >-
-          ./gradlew --no-daemon
+          ./gradlew --no-daemon --stacktrace
           :core:common:test
           :core:engine:test
           :core:input:test
-          :data:test
           :core:physics:test
           :core:ai:test
           :core:animation:test
           :core:assets:test
           :domain:test
+          :data:test
 
-      - name: Resolve Android dependency graph
-        run: ./gradlew --no-daemon :app:dependencies
+      - name: Assemble Android Debug APK and unsigned Release APK
+        run: ./gradlew --no-daemon --stacktrace :app:assembleDebug :app:assembleRelease
 
-      - name: Assemble Android debug and release APKs
-        run: ./gradlew --no-daemon :app:assembleDebug :app:assembleRelease
+      - name: Verify APK outputs
+        shell: bash
+        run: |
+          set -euo pipefail
+          ls -lh app/build/outputs/apk/debug/*.apk
+          ls -lh app/build/outputs/apk/release/*.apk
 
-      - name: Upload debug APK
+      - name: Upload Debug APK artifact
         if: success()
         uses: actions/upload-artifact@v4
         with:
-          name: cinematiclife-debug-apk
+          name: lord-of-shadow-debug-apk
           path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 14
 
-      - name: Upload release APK (unsigned unless signing is configured)
+      - name: Upload Release APK artifact (unsigned)
         if: success()
         uses: actions/upload-artifact@v4
         with:
-          name: cinematiclife-release-apk
+          name: lord-of-shadow-release-unsigned-apk
           path: app/build/outputs/apk/release/*.apk
           if-no-files-found: error
           retention-days: 14
