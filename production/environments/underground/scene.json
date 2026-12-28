@@ -1,0 +1,39 @@
+{
+  "region_id": "underground",
+  "production_status": "PLAYABLE_BLOCKOUT",
+  "source_blend_scene": null,
+  "game_ready_scene": null,
+  "terrain": null,
+  "buildings": [
+    "shadow_sanctum.glb",
+    "shadow_cloak.glb"
+  ],
+  "props": [],
+  "vegetation": [],
+  "textures": [],
+  "materials": [],
+  "lighting_profile": null,
+  "collision_geometry": "core/physics/src/main/kotlin/com/lordofshadow/game/world/WorldCollision.kt",
+  "navigation_data": null,
+  "ambient_audio": [
+    "prison_drone",
+    "drowned_mines"
+  ],
+  "particle_effects": [],
+  "lod_profile": null,
+  "streaming": {
+    "chunk_size_meters": 64,
+    "preload_radius_meters": 96,
+    "enabled": false
+  },
+  "interactive_objects": [
+    "rune_seal_01",
+    "rune_seal_02",
+    "rune_seal_03",
+    "cloak_altar"
+  ],
+  "model_files": [
+    "app/src/main/assets/models/shadow_sanctum.glb",
+    "app/src/main/assets/models/shadow_cloak.glb"
+  ]
+}

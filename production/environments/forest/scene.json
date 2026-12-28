@@ -1,0 +1,25 @@
+{
+  "region_id": "forest",
+  "production_status": "PLANNED",
+  "source_blend_scene": null,
+  "game_ready_scene": null,
+  "terrain": null,
+  "buildings": [],
+  "props": [],
+  "vegetation": [],
+  "textures": [],
+  "materials": [],
+  "lighting_profile": null,
+  "collision_geometry": null,
+  "navigation_data": null,
+  "ambient_audio": [],
+  "particle_effects": [],
+  "lod_profile": null,
+  "streaming": {
+    "chunk_size_meters": 64,
+    "preload_radius_meters": 96,
+    "enabled": false
+  },
+  "interactive_objects": [],
+  "model_files": []
+}
