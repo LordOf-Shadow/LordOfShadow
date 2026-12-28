@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "skeletons": [],
+  "sets": [
+    {
+      "set_id": "humanoid_base",
+      "skeleton_id": null,
+      "clips": [
+        "idle",
+        "walk",
+        "run",
+        "sneak",
+        "jump",
+        "fall",
+        "land",
+        "attack_light",
+        "attack_heavy",
+        "dodge",
+        "hit_react",
+        "death"
+      ],
+      "status": "CLIP_ASSETS_NOT_PRODUCED"
+    }
+  ],
+  "validation_rules": {
+    "duration_min_seconds": 0.04,
+    "fps_min": 12,
+    "fps_max": 120,
+    "require_skeleton_match": true
+  }
+}

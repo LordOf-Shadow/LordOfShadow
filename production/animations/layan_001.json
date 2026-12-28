@@ -1,0 +1,43 @@
+{
+  "animation_manifest_id": "layan_001_animations",
+  "character_id": "layan_001",
+  "skeleton_compatibility": null,
+  "source_skeleton": null,
+  "clips": [
+    {
+      "clip_id": "layan_001_idle",
+      "category": "locomotion",
+      "source_file": null,
+      "duration_seconds": null,
+      "fps": null,
+      "root_motion": false,
+      "loop": true,
+      "gameplay_events": [],
+      "status": "NOT_CREATED"
+    },
+    {
+      "clip_id": "layan_001_walk",
+      "category": "locomotion",
+      "source_file": null,
+      "duration_seconds": null,
+      "fps": null,
+      "root_motion": true,
+      "loop": true,
+      "gameplay_events": [],
+      "status": "NOT_CREATED"
+    },
+    {
+      "clip_id": "layan_001_combat_react",
+      "category": "combat",
+      "source_file": null,
+      "duration_seconds": null,
+      "fps": null,
+      "root_motion": false,
+      "loop": false,
+      "gameplay_events": [
+        "hit_reaction"
+      ],
+      "status": "NOT_CREATED"
+    }
+  ]
+}
