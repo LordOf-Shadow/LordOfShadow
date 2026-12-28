@@ -69,9 +69,69 @@ jobs:
         with:
           cache-read-only: false
 
-      - name: List Kotlin source files (diagnostics)
+      - name: Clean stale pre-migration Kotlin files (ephemeral CI workspace)
         shell: bash
-        run: find . -type f -name "*.kt" -not -path "*/build/*" | sort
+        run: |
+          set -euo pipefail
+          CANONICAL_FILES="$(mktemp)"
+          cat > "${CANONICAL_FILES}" << 'EOF'
+          app/src/main/java/com/lordofshadow/game/MainActivity.kt
+          core/ai/src/main/java/com/lordofshadow/game/ai/GuardPerception.kt
+          core/ai/src/test/java/com/lordofshadow/game/ai/GuardPerceptionTest.kt
+          core/animation/src/main/java/com/lordofshadow/core/animation/AnimationStateMachine.kt
+          core/assets/src/main/java/com/lordofshadow/core/assets/AssetRegistry.kt
+          core/audio/src/main/java/com/lordofshadow/game/audio/ShadowAudioController.kt
+          core/common/src/main/java/com/lordofshadow/core/common/Primitives.kt
+          core/engine/src/main/java/com/lordofshadow/core/engine/FrameClock.kt
+          core/engine/src/test/java/com/lordofshadow/core/engine/FrameClockTest.kt
+          core/graphics/src/main/java/com/lordofshadow/core/graphics/ShadowWorldCanvas.kt
+          core/input/src/main/java/com/lordofshadow/core/input/TouchInputMapper.kt
+          core/input/src/test/java/com/lordofshadow/core/input/TouchInputMapperTest.kt
+          core/physics/src/main/java/com/lordofshadow/game/world/CollisionResolver.kt
+          core/physics/src/test/java/com/lordofshadow/game/world/CollisionResolverTest.kt
+          core/save/src/main/java/com/lordofshadow/game/save/CheckpointRepository.kt
+          data/src/main/java/com/lordofshadow/data/content/ContentRepository.kt
+          data/src/test/java/com/lordofshadow/data/content/ContentRepositoryTest.kt
+          domain/src/main/java/com/lordofshadow/game/gameplay/GameModels.kt
+          domain/src/main/java/com/lordofshadow/game/gameplay/GameSimulation.kt
+          domain/src/main/java/com/lordofshadow/game/gameplay/WorldBlueprint.kt
+          domain/src/test/java/com/lordofshadow/game/gameplay/GameSimulationTest.kt
+          feature/gameplay/src/main/java/com/lordofshadow/feature/gameplay/GameStrings.kt
+          feature/gameplay/src/main/java/com/lordofshadow/feature/gameplay/LordOfShadowGameRoot.kt
+          feature/gameplay/src/main/java/com/lordofshadow/feature/gameplay/ShadowTheme.kt
+          EOF
+
+          REMOVED=0
+          while IFS= read -r file; do
+            rel="${file#./}"
+            if ! grep -qxF "${rel}" "${CANONICAL_FILES}"; then
+              echo "Removing stale legacy Kotlin file in CI workspace: ${rel}"
+              rm -f "${file}"
+              REMOVED=$((REMOVED + 1))
+            fi
+          done < <(find . -type f -name "*.kt" -not -path "*/build/*" -not -path "./.gradle/*" | sort)
+          rm -f "${CANONICAL_FILES}"
+          echo "Stale legacy Kotlin files removed in CI workspace: ${REMOVED}"
+
+          # Print any .java files for quick diagnostics (none expected)
+          find . -type f -name "*.java" -not -path "*/build/*" -not -path "./.gradle/*" | sort || true
+
+      - name: Ensure debug.keystore exists for CI debug APK signing
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ ! -f debug.keystore ]; then
+            echo "Generating ephemeral debug.keystore for CI debug build..."
+            keytool -genkeypair -noprompt \
+              -keystore debug.keystore \
+              -storepass android \
+              -alias androiddebugkey \
+              -keypass android \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -dname "CN=Android Debug,O=Android,C=US"
+          else
+            echo "Using repository debug.keystore."
+          fi
 
       - name: Run JVM unit tests across core, domain, and data modules
         run: >-

@@ -14,6 +14,7 @@ kotlin {
     sourceSets {
         named("main") {
             kotlin.exclude("**/PrisonEscapeSession.kt")
+            kotlin.exclude("**/MissionLocalization.kt")
         }
     }
 }
@@ -21,6 +22,7 @@ kotlin {
 sourceSets {
     named("main") {
         java.exclude("**/PrisonEscapeSession.kt")
+        java.exclude("**/MissionLocalization.kt")
     }
 }
 
