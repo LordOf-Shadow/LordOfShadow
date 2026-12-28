@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "endings": [
+    {"ending_id":"crown_of_ash","title":{"ar":"تاج الرماد","en":"Crown of Ash"},"condition":"adam_destroys_shadow_heart","status":"PLANNED"},
+    {"ending_id":"new_eclipse","title":{"ar":"الكسوف الجديد","en":"The New Eclipse"},"condition":"adam_binds_shadow_heart_with_restraint","status":"PLANNED"},
+    {"ending_id":"hollow_king","title":{"ar":"الملك الأجوف","en":"The Hollow King"},"condition":"adam_accepts_full_shadow_heart","status":"PLANNED"}
+  ]
+}
