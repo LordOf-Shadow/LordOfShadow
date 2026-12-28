@@ -1,0 +1,36 @@
+{
+  "scene_id": "opening_black_cell",
+  "chapter_id": "chapter_01_black_cell",
+  "implementation_status": "PLAYABLE_SLICE_CINEMATIC_FOUNDATION",
+  "shots": [
+    {
+      "id": "shot_01_black",
+      "duration_seconds": 3.5,
+      "camera": "slow push through darkness toward dripping stone",
+      "audio_event": "ambience_prison_drip",
+      "subtitle_key": "opening.blackness"
+    },
+    {
+      "id": "shot_02_chains",
+      "duration_seconds": 4.0,
+      "camera": "low angle across iron chain to Adam’s hand",
+      "audio_event": "sfx_chain_drag",
+      "subtitle_key": "opening.chains"
+    },
+    {
+      "id": "shot_03_guard",
+      "duration_seconds": 5.0,
+      "camera": "over-shoulder view through bars; guard crosses torchlight",
+      "audio_event": "sfx_guard_footsteps",
+      "subtitle_key": "opening.guard"
+    },
+    {
+      "id": "shot_04_whisper",
+      "duration_seconds": 4.0,
+      "camera": "tight profile as Adam hears a whisper from the wall",
+      "audio_event": "magic_shadow_whisper",
+      "subtitle_key": "opening.whisper"
+    }
+  ],
+  "notes": "This is authored shot data and narrative direction. Current runtime uses a limited camera-shot helper; full skeletal acting, lip sync and subtitle-timecode playback remain pending."
+}
