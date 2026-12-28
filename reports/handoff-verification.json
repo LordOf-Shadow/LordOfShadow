@@ -1,0 +1,47 @@
+{
+  "project": "CinematicLife / Lord of Shadow",
+  "report_date": "2026-12-28",
+  "gradle_modules": [
+    ":app",
+    ":core:common",
+    ":core:engine",
+    ":core:input",
+    ":core:physics",
+    ":core:ai",
+    ":core:animation",
+    ":core:graphics",
+    ":core:assets",
+    ":core:audio",
+    ":core:save",
+    ":domain",
+    ":data",
+    ":feature:gameplay"
+  ],
+  "research": {
+    "repositories_and_technology_references": 40,
+    "asset_sources": 32,
+    "total_references": 72
+  },
+  "validation": {
+    "production_json_documents": 69,
+    "characters": 7,
+    "audio_files": 18,
+    "missions": 6,
+    "abilities": 10,
+    "environment_regions": 5,
+    "asset_validation_structural": "PASS",
+    "pending_production_validation_checks": 241,
+    "python_asset_pipeline_tests": "PASS (4 tests)",
+    "gameplay_smoke": "PASS",
+    "core_systems_smoke": "PASS",
+    "pure_kotlin_compilation": "PASS using installed kotlinc 1.9.0 for source syntax/type check"
+  },
+  "android_build": {
+    "status": "NOT_VERIFIED",
+    "reason": "Gradle distribution download failed: DNS could not resolve services.gradle.org",
+    "apk_generated": false
+  },
+  "physical_device_tests": "NOT_RUN",
+  "workflow": ".github/workflows/android-ci.yml",
+  "release_gate": "STRICT_ASSET_VALIDATION_BLOCKED_UNTIL_PENDING_PRODUCTION_WORK_IS_COMPLETED"
+}
