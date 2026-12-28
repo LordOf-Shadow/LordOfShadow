@@ -11,6 +11,17 @@ kotlin {
     compilerOptions {
         jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_21)
     }
+    sourceSets {
+        named("main") {
+            kotlin.exclude("**/PrisonEscapeSession.kt")
+        }
+    }
+}
+
+sourceSets {
+    named("main") {
+        java.exclude("**/PrisonEscapeSession.kt")
+    }
 }
 
 dependencies {

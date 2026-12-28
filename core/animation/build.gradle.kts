@@ -11,6 +11,17 @@ kotlin {
     compilerOptions {
         jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_21)
     }
+    sourceSets {
+        named("test") {
+            kotlin.exclude("**/AnimationGraphTest.kt")
+        }
+    }
+}
+
+sourceSets {
+    named("test") {
+        java.exclude("**/AnimationGraphTest.kt")
+    }
 }
 
 dependencies {

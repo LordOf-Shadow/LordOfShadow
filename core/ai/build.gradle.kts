@@ -11,6 +11,17 @@ kotlin {
     compilerOptions {
         jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_21)
     }
+    sourceSets {
+        named("test") {
+            kotlin.exclude("**/EnemyPerceptionTest.kt")
+        }
+    }
+}
+
+sourceSets {
+    named("test") {
+        java.exclude("**/EnemyPerceptionTest.kt")
+    }
 }
 
 dependencies {

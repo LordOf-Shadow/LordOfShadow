@@ -69,6 +69,10 @@ jobs:
         with:
           cache-read-only: false
 
+      - name: List Kotlin source files (diagnostics)
+        shell: bash
+        run: find . -type f -name "*.kt" -not -path "*/build/*" | sort
+
       - name: Run JVM unit tests across core, domain, and data modules
         run: >-
           ./gradlew --no-daemon --stacktrace
