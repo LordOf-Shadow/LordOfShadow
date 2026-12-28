@@ -1,0 +1,34 @@
+{
+  "relationships": [
+    {
+      "from": "protagonist_001",
+      "to": "father_001",
+      "type": "father_son",
+      "status": "fractured"
+    },
+    {
+      "from": "protagonist_001",
+      "to": "brother_azran_001",
+      "type": "brothers",
+      "status": "rivalry"
+    },
+    {
+      "from": "protagonist_001",
+      "to": "brother_kael_001",
+      "type": "brothers",
+      "status": "distrust"
+    },
+    {
+      "from": "protagonist_001",
+      "to": "mira_001",
+      "type": "siblings",
+      "status": "protective"
+    },
+    {
+      "from": "protagonist_001",
+      "to": "layan_001",
+      "type": "allies_to_be",
+      "status": "conditional"
+    }
+  ]
+}
