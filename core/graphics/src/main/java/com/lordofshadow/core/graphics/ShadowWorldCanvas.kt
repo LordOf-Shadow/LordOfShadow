@@ -30,7 +30,7 @@ import com.lordofshadow.core.common.GraphicsQuality
 import com.lordofshadow.game.ai.AlertState
 import com.lordofshadow.game.gameplay.BossAttackPhase
 import com.lordofshadow.game.gameplay.GameRegion
-import com.lordofshadow.game.gameplay.GuardState
+import com.lordofshadow.game.gameplay.EnemyState
 import com.lordofshadow.game.gameplay.PlayerState
 import com.lordofshadow.game.gameplay.WorldState
 import kotlin.math.PI
@@ -568,7 +568,7 @@ private fun DrawScope.drawSlashArcs(world: WorldState) {
     }
 }
 
-private fun DrawScope.drawGuardOrBoss(g: GuardState, time: Float) {
+private fun DrawScope.drawGuardOrBoss(g: EnemyState, time: Float) {
     if (g.isBoss) {
         // Boss attack telegraph rings/arcs
         when (g.bossPhase) {

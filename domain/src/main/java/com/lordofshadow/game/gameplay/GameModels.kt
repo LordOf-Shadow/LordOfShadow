@@ -102,7 +102,7 @@ data class PlayerState(
     val animState: CharacterAnimState = CharacterAnimState.IDLE
 )
 
-data class GuardState(
+data class EnemyState(
     val id: String,
     val name: String = "Guard",
     val x: Float,
@@ -199,7 +199,7 @@ data class WorldState(
     val screenMode: GameScreenMode = GameScreenMode.MENU,
     val region: GameRegion = GameRegion.PRISON,
     val player: PlayerState = PlayerState(),
-    val guards: List<GuardState> = emptyList(),
+    val guards: List<EnemyState> = emptyList(),
     val walls: List<RectBounds> = emptyList(),
     val lockedGateBounds: RectBounds? = null,
     val torches: List<TorchProp> = emptyList(),

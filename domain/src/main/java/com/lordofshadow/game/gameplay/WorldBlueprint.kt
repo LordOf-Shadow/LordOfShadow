@@ -41,7 +41,7 @@ object WorldBlueprint {
 
         val guards = buildList {
             add(
-                GuardState(
+                EnemyState(
                     id = "prison_guard_001",
                     name = if (isAr) "حارس الزنزانة" else "Cell Guard",
                     x = 640f,
@@ -56,7 +56,7 @@ object WorldBlueprint {
                 )
             )
             add(
-                GuardState(
+                EnemyState(
                     id = "prison_warden_002",
                     name = if (isAr) "حارس الرواق" else "Hall Sentry",
                     x = 760f,
@@ -74,7 +74,7 @@ object WorldBlueprint {
             )
             if (!bossDefeated) {
                 add(
-                    GuardState(
+                    EnemyState(
                         id = "boss_chain_warden",
                         name = if (isAr) "سجّان السلاسل" else "Warden of Chains",
                         x = 995f,
@@ -191,7 +191,7 @@ object WorldBlueprint {
         val dashUnlocked = checkpoint?.dashUnlocked == true
 
         val guards = listOf(
-            GuardState(
+            EnemyState(
                 id = "crypt_sentinel_001",
                 name = if (isAr) "حارس القبو الصامت" else "Crypt Sentinel",
                 x = 450f,
