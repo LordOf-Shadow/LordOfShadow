@@ -1,0 +1,7 @@
+{
+  "id": "lore_shadow_heart",
+  "reveal_policy": "progressive",
+  "known_to_player_at_start": "Darius ordered Adam imprisoned after the Blood Gate incident.",
+  "truth_not_revealed_at_start": "The king believes Adam’s Shadow Heart is tied to the blood seal and fears that releasing it will reopen the eclipse breach.",
+  "must_remain_ambiguous": "Whether Darius acted to protect the kingdom, preserve his throne, or both."
+}
