@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "characters_registry": "production/characters/character-registry.json",
+  "character_ids": [
+    "protagonist_001",
+    "father_001",
+    "brother_azran_001",
+    "brother_kael_001",
+    "mira_001",
+    "layan_001",
+    "prison_guard_001"
+  ],
+  "note": "Character dossiers and production deliverables are stored in production/characters. Missing model, rig, animation and voice paths are explicit NOT_CREATED/NOT_RECORDED values, not fabricated assets."
+}
