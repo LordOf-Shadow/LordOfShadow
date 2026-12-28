@@ -1,0 +1,24 @@
+{
+  "factions": [
+    {
+      "id": "eclipse_court",
+      "leader": "darius_001",
+      "relationship_to_player": "hostile"
+    },
+    {
+      "id": "crownfire_legion",
+      "leader": "brother_azran_001",
+      "relationship_to_player": "hostile"
+    },
+    {
+      "id": "frostbound_guard",
+      "leader": "brother_kael_001",
+      "relationship_to_player": "hostile"
+    },
+    {
+      "id": "rainblade_rebels",
+      "leader": "layan_001",
+      "relationship_to_player": "conditional_ally"
+    }
+  ]
+}
