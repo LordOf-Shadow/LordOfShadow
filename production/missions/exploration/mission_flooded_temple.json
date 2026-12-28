@@ -1,0 +1,50 @@
+{
+  "mission_id": "exploration_flooded_temple",
+  "chapter_id": "chapter_08_the_eclipse_court",
+  "implementation_status": "PLANNED",
+  "narrative_context": "A half-submerged shrine contains an older inscription describing the Shadow Heart before the royal dynasty existed.",
+  "starting_conditions": [
+    "reach_flooded_vale",
+    "shadow_dash_unlocked"
+  ],
+  "objectives": [
+    {
+      "id": "find_temple_entry",
+      "description": "Follow the river under the collapsed aqueduct.",
+      "type": "exploration"
+    },
+    {
+      "id": "navigate_submerged_hall",
+      "description": "Cross the submerged hall and surface in the air pocket.",
+      "type": "underwater_traversal"
+    },
+    {
+      "id": "read_inscription",
+      "description": "Translate the original Shadow Heart inscription.",
+      "type": "lore"
+    }
+  ],
+  "required_interactions": [
+    "surface_at_air_pocket",
+    "inspect_old_inscription"
+  ],
+  "dialogue_refs": [
+    "dialogue_layan_temple_01"
+  ],
+  "enemy_configuration": [
+    "temple_watcher"
+  ],
+  "rewards": [
+    "shadow_heart_lore",
+    "hidden_weapon_blueprint"
+  ],
+  "failure_conditions": [
+    "player_health_zero",
+    "leave_temple_before_recording"
+  ],
+  "completion_conditions": [
+    "inscription_recorded",
+    "temple_exit_reached"
+  ],
+  "next_mission_id": "mission_darius_throne"
+}

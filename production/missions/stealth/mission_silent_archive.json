@@ -1,0 +1,51 @@
+{
+  "mission_id": "mission_silent_archive",
+  "chapter_id": "chapter_07_the_broken_oath",
+  "implementation_status": "PLANNED",
+  "narrative_context": "Mira directs Adam into the old archive beneath the Hall of Banners to retrieve a copy of Darius’s eclipse order.",
+  "starting_conditions": [
+    "rescue_scribe_complete",
+    "mira_trust_at_least_1"
+  ],
+  "objectives": [
+    {
+      "id": "enter_archive",
+      "description": "Enter through the flooded service passage without raising the alarm.",
+      "type": "stealth"
+    },
+    {
+      "id": "avoid_watchers",
+      "description": "Distract or bypass the two archive sentries.",
+      "type": "stealth"
+    },
+    {
+      "id": "copy_order",
+      "description": "Use the archive press to copy the royal decree.",
+      "type": "interact"
+    }
+  ],
+  "required_interactions": [
+    "throw_distraction",
+    "operate_archive_press"
+  ],
+  "dialogue_refs": [
+    "dialogue_mira_archive_02"
+  ],
+  "enemy_configuration": [
+    "archive_sentry",
+    "shadow_hunter"
+  ],
+  "rewards": [
+    "eclipse_order_evidence",
+    "shadow_energy_upgrade"
+  ],
+  "failure_conditions": [
+    "alarm_level_max",
+    "archive_press_destroyed"
+  ],
+  "completion_conditions": [
+    "royal_order_copied",
+    "escape_archive"
+  ],
+  "next_mission_id": "mission_crownfire_duel"
+}

@@ -1,0 +1,50 @@
+{
+  "mission_id": "main_shadow_cloak_trial_001",
+  "chapter_id": "chapter_02_the_first_relic",
+  "title": {
+    "ar": "اختبار العباءة",
+    "en": "The Shadow Cloak Trial"
+  },
+  "narrative_context": "In an underground sanctum, three seals protect the legendary Shadow Cloak. Adam must find each seal before approaching the altar.",
+  "starting_conditions": {
+    "requires_mission": "main_prison_escape_001",
+    "area": "SHADOW_SANCTUM"
+  },
+  "objectives": [
+    {
+      "id": "find_seals",
+      "description": "Activate the three rune seals around the chamber.",
+      "interaction": "interact_rune",
+      "count": 3,
+      "implemented": true
+    },
+    {
+      "id": "claim_cloak",
+      "description": "Approach the altar and claim the Shadow Cloak.",
+      "interaction": "interact_altar",
+      "implemented": true
+    }
+  ],
+  "required_interactions": [
+    "rune_seal_01",
+    "rune_seal_02",
+    "rune_seal_03",
+    "cloak_altar"
+  ],
+  "dialogue_refs": [
+    "old_voice_cloak_reveal"
+  ],
+  "enemy_configuration": [],
+  "rewards": [
+    "shadow_cloak",
+    "shadow_dash"
+  ],
+  "failure_conditions": [
+    "player_health_zero"
+  ],
+  "completion_conditions": [
+    "has_shadow_cloak"
+  ],
+  "next_mission_id": null,
+  "implementation_status": "IMPLEMENTED_IN_VERTICAL_SLICE"
+}

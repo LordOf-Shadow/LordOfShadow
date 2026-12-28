@@ -1,0 +1,74 @@
+{
+  "mission_id": "main_prison_escape_001",
+  "chapter_id": "chapter_01_black_prison",
+  "title": {
+    "ar": "الهروب من السجن الأسود",
+    "en": "Escape the Black Prison"
+  },
+  "narrative_context": "Adam wakes in a royal cell. Darius has ordered his confinement, but the reason is withheld. The player must use a broken cot shard to draw a guard away, steal his key while crouched, unlock the iron gate, and reach the drainage passage.",
+  "starting_conditions": {
+    "area": "PRISON",
+    "checkpoint": "cell_start"
+  },
+  "objectives": [
+    {
+      "id": "find_shard",
+      "description": "Find a shard from the broken cot.",
+      "interaction": "interact",
+      "implemented": true
+    },
+    {
+      "id": "distract_guard",
+      "description": "Throw the shard toward the water pipe.",
+      "interaction": "throw_scrap",
+      "implemented": true
+    },
+    {
+      "id": "steal_key",
+      "description": "Crouch and approach the investigating guard to take the key.",
+      "interaction": "stealth_interact",
+      "implemented": true
+    },
+    {
+      "id": "unlock_gate",
+      "description": "Use the key at the iron gate.",
+      "interaction": "interact_gate",
+      "implemented": true
+    },
+    {
+      "id": "escape",
+      "description": "Reach the drainage outlet.",
+      "interaction": "world_trigger",
+      "implemented": true
+    }
+  ],
+  "required_interactions": [
+    "broken_cot",
+    "water_pipe",
+    "guard_key",
+    "iron_gate",
+    "drain_outlet"
+  ],
+  "dialogue_refs": [
+    "adam_prison_intro",
+    "jailer_warning"
+  ],
+  "enemy_configuration": [
+    {
+      "character_id": "prison_guard_001",
+      "count": 1,
+      "ai_profile": "guard_perception"
+    }
+  ],
+  "rewards": [
+    "unlock_shadow_sanctum_trial"
+  ],
+  "failure_conditions": [
+    "player_health_zero"
+  ],
+  "completion_conditions": [
+    "area_equals_SHADOW_SANCTUM"
+  ],
+  "next_mission_id": "main_shadow_cloak_trial_001",
+  "implementation_status": "PLAYABLE_DOMAIN_LOGIC"
+}

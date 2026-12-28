@@ -1,0 +1,52 @@
+{
+  "mission_id": "boss_crownfire_duel",
+  "chapter_id": "chapter_07_the_broken_oath",
+  "implementation_status": "PLANNED",
+  "narrative_context": "Azran blocks the northern causeway and demands that Adam surrender the relic before the court can fracture.",
+  "starting_conditions": [
+    "eclipse_order_recovered",
+    "reach_northern_causeway"
+  ],
+  "objectives": [
+    {
+      "id": "read_crownfire_tells",
+      "description": "Observe Azran’s stance and evade the opening fire sweep.",
+      "type": "boss_combat"
+    },
+    {
+      "id": "break_guard",
+      "description": "Punish the recovery after Crownfire Lunge.",
+      "type": "boss_combat"
+    },
+    {
+      "id": "survive_phase_two",
+      "description": "Disable the three braziers empowering Azran.",
+      "type": "arena_puzzle"
+    }
+  ],
+  "required_interactions": [
+    "disable_brazier_1",
+    "disable_brazier_2",
+    "disable_brazier_3"
+  ],
+  "dialogue_refs": [
+    "dialogue_azran_boss_intro",
+    "dialogue_azran_defeat_01"
+  ],
+  "enemy_configuration": [
+    "boss_azran_phase_1",
+    "boss_azran_phase_2"
+  ],
+  "rewards": [
+    "crownfire_seal",
+    "shadow_shield_unlock"
+  ],
+  "failure_conditions": [
+    "player_health_zero"
+  ],
+  "completion_conditions": [
+    "azran_boss_health_zero",
+    "crownfire_seal_claimed"
+  ],
+  "next_mission_id": "mission_flooded_temple"
+}

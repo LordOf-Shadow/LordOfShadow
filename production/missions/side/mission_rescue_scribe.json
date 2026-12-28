@@ -1,0 +1,51 @@
+{
+  "mission_id": "side_rescue_scribe",
+  "chapter_id": "chapter_06_ashes_of_the_crown",
+  "implementation_status": "PLANNED",
+  "narrative_context": "A former prison clerk is hiding in the outer market and possesses a ledger that can challenge the royal treason charge.",
+  "starting_conditions": [
+    "escape_prison_complete",
+    "reach_capital_market"
+  ],
+  "objectives": [
+    {
+      "id": "find_scribe",
+      "description": "Locate the clerk near the abandoned dye shop.",
+      "type": "investigation"
+    },
+    {
+      "id": "protect_scribe",
+      "description": "Keep the clerk alive during the royal patrol sweep.",
+      "type": "escort"
+    },
+    {
+      "id": "recover_ledger",
+      "description": "Recover the sealed prison ledger.",
+      "type": "interact"
+    }
+  ],
+  "required_interactions": [
+    "speak_to_scribe",
+    "inspect_ledger_seal"
+  ],
+  "dialogue_refs": [
+    "dialogue_scribe_market_01"
+  ],
+  "enemy_configuration": [
+    "royal_patrol_scout",
+    "royal_soldier"
+  ],
+  "rewards": [
+    "ledger_evidence",
+    "mira_trust +1"
+  ],
+  "failure_conditions": [
+    "scribe_health_zero",
+    "player_abandons_market_zone"
+  ],
+  "completion_conditions": [
+    "ledger_recovered",
+    "scribe_safe"
+  ],
+  "next_mission_id": "mission_silent_archive"
+}
