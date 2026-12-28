@@ -1,0 +1,18 @@
+{
+  "ability_id": "shadow_invisibility",
+  "display_name": "Shadow Veil",
+  "unlock_chapter": 5,
+  "energy_cost": 34,
+  "cooldown_seconds": 18,
+  "description": "Reduce enemy perception briefly",
+  "limitation": "Attacking or sprinting ends the veil",
+  "logic_source": null,
+  "animation_clips": [],
+  "particle_effects": [],
+  "audio_events": [],
+  "visual_effects": [],
+  "upgrade_levels": [],
+  "unlock_condition": "chapter_5_and_story_unlock",
+  "test_scenarios": [],
+  "implementation_status": "DATA_ONLY"
+}

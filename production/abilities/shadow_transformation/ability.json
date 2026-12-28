@@ -1,0 +1,18 @@
+{
+  "ability_id": "shadow_transformation",
+  "display_name": "Eclipse Form",
+  "unlock_chapter": 10,
+  "energy_cost": 100,
+  "cooldown_seconds": 75,
+  "description": "Temporary ultimate transformation",
+  "limitation": "Consumes all energy and has long cooldown",
+  "logic_source": null,
+  "animation_clips": [],
+  "particle_effects": [],
+  "audio_events": [],
+  "visual_effects": [],
+  "upgrade_levels": [],
+  "unlock_condition": "chapter_10_and_story_unlock",
+  "test_scenarios": [],
+  "implementation_status": "DATA_ONLY"
+}

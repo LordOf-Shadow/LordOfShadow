@@ -1,0 +1,20 @@
+{
+  "ability_id": "shadow_dash",
+  "display_name": "Shadow Dash",
+  "unlock_chapter": 1,
+  "energy_cost": 22,
+  "cooldown_seconds": 4.2,
+  "description": "Short burst through a small gap",
+  "limitation": "Stops at solid collision; cooldown prevents repeated bursts",
+  "logic_source": "domain/src/main/kotlin/com/lordofshadow/game/abilities/ShadowAbility.kt",
+  "animation_clips": [],
+  "particle_effects": [],
+  "audio_events": [
+    "shadow_magic"
+  ],
+  "visual_effects": [],
+  "upgrade_levels": [],
+  "unlock_condition": "owns_shadow_cloak",
+  "test_scenarios": [],
+  "implementation_status": "IMPLEMENTED_IN_VERTICAL_SLICE"
+}

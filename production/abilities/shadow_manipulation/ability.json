@@ -1,0 +1,18 @@
+{
+  "ability_id": "shadow_manipulation",
+  "display_name": "Shadow Manipulation",
+  "unlock_chapter": 9,
+  "energy_cost": 30,
+  "cooldown_seconds": 16,
+  "description": "Move marked environmental mechanisms",
+  "limitation": "Only affects objects with shadow sigils",
+  "logic_source": null,
+  "animation_clips": [],
+  "particle_effects": [],
+  "audio_events": [],
+  "visual_effects": [],
+  "upgrade_levels": [],
+  "unlock_condition": "chapter_9_and_story_unlock",
+  "test_scenarios": [],
+  "implementation_status": "DATA_ONLY"
+}

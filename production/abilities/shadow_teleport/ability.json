@@ -1,0 +1,18 @@
+{
+  "ability_id": "shadow_teleport",
+  "display_name": "Shadow Teleport",
+  "unlock_chapter": 3,
+  "energy_cost": 38,
+  "cooldown_seconds": 10,
+  "description": "Blink to a visible shadow anchor",
+  "limitation": "Requires valid landing point and clear line of sight",
+  "logic_source": null,
+  "animation_clips": [],
+  "particle_effects": [],
+  "audio_events": [],
+  "visual_effects": [],
+  "upgrade_levels": [],
+  "unlock_condition": "chapter_3_and_story_unlock",
+  "test_scenarios": [],
+  "implementation_status": "DATA_ONLY"
+}

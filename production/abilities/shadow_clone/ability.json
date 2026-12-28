@@ -1,0 +1,18 @@
+{
+  "ability_id": "shadow_clone",
+  "display_name": "Shadow Clone",
+  "unlock_chapter": 6,
+  "energy_cost": 48,
+  "cooldown_seconds": 25,
+  "description": "Create decoy to draw enemy attention",
+  "limitation": "Elite hunters identify it after a delay",
+  "logic_source": null,
+  "animation_clips": [],
+  "particle_effects": [],
+  "audio_events": [],
+  "visual_effects": [],
+  "upgrade_levels": [],
+  "unlock_condition": "chapter_6_and_story_unlock",
+  "test_scenarios": [],
+  "implementation_status": "DATA_ONLY"
+}

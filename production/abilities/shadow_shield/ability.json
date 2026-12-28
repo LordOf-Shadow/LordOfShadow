@@ -1,0 +1,18 @@
+{
+  "ability_id": "shadow_shield",
+  "display_name": "Night Aegis",
+  "unlock_chapter": 9,
+  "energy_cost": 42,
+  "cooldown_seconds": 22,
+  "description": "Short frontal barrier",
+  "limitation": "Does not block rear attacks or heavy grabs",
+  "logic_source": null,
+  "animation_clips": [],
+  "particle_effects": [],
+  "audio_events": [],
+  "visual_effects": [],
+  "upgrade_levels": [],
+  "unlock_condition": "chapter_9_and_story_unlock",
+  "test_scenarios": [],
+  "implementation_status": "DATA_ONLY"
+}
