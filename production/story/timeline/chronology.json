@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "events": [
+    {
+      "id": "timeline_blood_gate",
+      "relative_time": "18 years before game",
+      "summary": "A failed ritual at the Blood Gate binds the Shadow Heart to the royal bloodline.",
+      "visibility": "LORE_REVEAL_LATE"
+    },
+    {
+      "id": "timeline_adam_imprisoned",
+      "relative_time": "3 days before opening",
+      "summary": "Darius orders Adam confined in the lowest citadel prison after the Shadow Heart answers him.",
+      "visibility": "REVEALED_IN_FRAGMENTS"
+    },
+    {
+      "id": "timeline_escape",
+      "relative_time": "game opening",
+      "summary": "Adam escapes through planning, distraction and theft of the guard key.",
+      "visibility": "PLAYABLE"
+    },
+    {
+      "id": "timeline_cloak",
+      "relative_time": "shortly after escape",
+      "summary": "Adam earns the Shadow Cloak after passing the three seals beneath the citadel.",
+      "visibility": "PLAYABLE"
+    }
+  ]
+}
