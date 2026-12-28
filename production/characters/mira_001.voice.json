@@ -1,0 +1,11 @@
+{
+  "manifest_id": "mira_001_voice",
+  "character_id": "mira_001",
+  "language_support": [
+    "ar",
+    "en"
+  ],
+  "voice_actor": null,
+  "recordings": [],
+  "status": "NOT_RECORDED"
+}

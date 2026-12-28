@@ -1,0 +1,11 @@
+{
+  "manifest_id": "layan_001_voice",
+  "character_id": "layan_001",
+  "language_support": [
+    "ar",
+    "en"
+  ],
+  "voice_actor": null,
+  "recordings": [],
+  "status": "NOT_RECORDED"
+}

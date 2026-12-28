@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "events": [
+    {"event_id":"ui.confirm","audio_ids":["ui_select"],"fallback":"skip_with_warning","spatial":false},
+    {"event_id":"combat.weapon_swing","audio_ids":["sword_swing"],"fallback":"skip_with_warning","spatial":true},
+    {"event_id":"combat.weapon_hit","audio_ids":["sword_hit"],"fallback":"skip_with_warning","spatial":true},
+    {"event_id":"player.footstep.stone","audio_ids":["footstep_stone"],"fallback":"skip_with_warning","spatial":true},
+    {"event_id":"ability.shadow.cast","audio_ids":["shadow_magic"],"fallback":"skip_with_warning","spatial":true},
+    {"event_id":"music.menu","audio_ids":["menu_theme"],"loop":true,"spatial":false},
+    {"event_id":"ambience.prison","audio_ids":["prison_drone","prison_theme"],"loop":true,"spatial":false},
+    {"event_id":"ambience.rain","audio_ids":["rain_storm"],"loop":true,"spatial":false}
+  ],
+  "dialogue": {"supported_text_languages":["ar","en"],"voice_recordings_status":"NOT_RECORDED"}
+}

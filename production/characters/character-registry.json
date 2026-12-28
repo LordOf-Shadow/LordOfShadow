@@ -1,0 +1,221 @@
+{
+  "schema_version": 1,
+  "project": "CinematicLife",
+  "characters": [
+    {
+      "character_id": "protagonist_001",
+      "display_name": "Adam",
+      "description": "Exiled heir imprisoned by King Darius; the first vessel of the Shadow Heart.",
+      "character_type": "protagonist",
+      "model_path": "app/src/main/assets/models/adam_blockout.glb",
+      "source_blend_path": null,
+      "high_poly_source_path": null,
+      "skeleton_path": null,
+      "material_paths": [],
+      "texture_paths": [],
+      "animation_manifest": "production/animations/protagonist_001.json",
+      "facial_animation_manifest": "production/characters/protagonist_001.facial.json",
+      "voice_manifest": "production/characters/protagonist_001.voice.json",
+      "equipment_manifest": "production/characters/protagonist_001.equipment.json",
+      "abilities": [
+        "shadow_dash"
+      ],
+      "combat_profile": "adam_combat",
+      "ai_profile": null,
+      "dialogue_profile": "adam_dialogue",
+      "faction_id": "exile",
+      "lod_profile": "humanoid_mobile",
+      "performance_budget": {
+        "target_triangles_lod0": 45000,
+        "max_material_slots": 4,
+        "max_bones": 90,
+        "texture_sets": 2
+      },
+      "production_status": "BLOCKOUT"
+    },
+    {
+      "character_id": "father_001",
+      "display_name": "Darius",
+      "description": "Ruler of the Eclipse Court whose reason for imprisoning his son remains concealed.",
+      "character_type": "major_npc_boss",
+      "model_path": null,
+      "source_blend_path": null,
+      "high_poly_source_path": null,
+      "skeleton_path": null,
+      "material_paths": [],
+      "texture_paths": [],
+      "animation_manifest": "production/animations/father_001.json",
+      "facial_animation_manifest": "production/characters/father_001.facial.json",
+      "voice_manifest": "production/characters/father_001.voice.json",
+      "equipment_manifest": "production/characters/father_001.equipment.json",
+      "abilities": [
+        "absolute_shadow"
+      ],
+      "combat_profile": "darius_boss",
+      "ai_profile": "boss_darius",
+      "dialogue_profile": "darius_dialogue",
+      "faction_id": "eclipse_court",
+      "lod_profile": "humanoid_mobile",
+      "performance_budget": {
+        "target_triangles_lod0": 45000,
+        "max_material_slots": 4,
+        "max_bones": 90,
+        "texture_sets": 2
+      },
+      "production_status": "NOT_CREATED"
+    },
+    {
+      "character_id": "brother_azran_001",
+      "display_name": "Azran",
+      "description": "Firstborn brother and commander of the Crownfire Legion.",
+      "character_type": "major_npc_boss",
+      "model_path": null,
+      "source_blend_path": null,
+      "high_poly_source_path": null,
+      "skeleton_path": null,
+      "material_paths": [],
+      "texture_paths": [],
+      "animation_manifest": "production/animations/brother_azran_001.json",
+      "facial_animation_manifest": "production/characters/brother_azran_001.facial.json",
+      "voice_manifest": "production/characters/brother_azran_001.voice.json",
+      "equipment_manifest": "production/characters/brother_azran_001.equipment.json",
+      "abilities": [
+        "crownfire"
+      ],
+      "combat_profile": "azran_boss",
+      "ai_profile": "boss_azran",
+      "dialogue_profile": "azran_dialogue",
+      "faction_id": "crownfire_legion",
+      "lod_profile": "humanoid_mobile",
+      "performance_budget": {
+        "target_triangles_lod0": 45000,
+        "max_material_slots": 4,
+        "max_bones": 90,
+        "texture_sets": 2
+      },
+      "production_status": "NOT_CREATED"
+    },
+    {
+      "character_id": "brother_kael_001",
+      "display_name": "Kael",
+      "description": "Second brother who controls the northern pass and winter magic.",
+      "character_type": "major_npc_boss",
+      "model_path": null,
+      "source_blend_path": null,
+      "high_poly_source_path": null,
+      "skeleton_path": null,
+      "material_paths": [],
+      "texture_paths": [],
+      "animation_manifest": "production/animations/brother_kael_001.json",
+      "facial_animation_manifest": "production/characters/brother_kael_001.facial.json",
+      "voice_manifest": "production/characters/brother_kael_001.voice.json",
+      "equipment_manifest": "production/characters/brother_kael_001.equipment.json",
+      "abilities": [
+        "winter_dominion"
+      ],
+      "combat_profile": "kael_boss",
+      "ai_profile": "boss_kael",
+      "dialogue_profile": "kael_dialogue",
+      "faction_id": "frostbound_guard",
+      "lod_profile": "humanoid_mobile",
+      "performance_budget": {
+        "target_triangles_lod0": 45000,
+        "max_material_slots": 4,
+        "max_bones": 90,
+        "texture_sets": 2
+      },
+      "production_status": "NOT_CREATED"
+    },
+    {
+      "character_id": "mira_001",
+      "display_name": "Mira",
+      "description": "Younger sister with truth-sight and fragments of possible futures.",
+      "character_type": "major_npc",
+      "model_path": null,
+      "source_blend_path": null,
+      "high_poly_source_path": null,
+      "skeleton_path": null,
+      "material_paths": [],
+      "texture_paths": [],
+      "animation_manifest": "production/animations/mira_001.json",
+      "facial_animation_manifest": "production/characters/mira_001.facial.json",
+      "voice_manifest": "production/characters/mira_001.voice.json",
+      "equipment_manifest": "production/characters/mira_001.equipment.json",
+      "abilities": [
+        "truth_sight"
+      ],
+      "combat_profile": "mira_support",
+      "ai_profile": "companion_mira",
+      "dialogue_profile": "mira_dialogue",
+      "faction_id": "last_light",
+      "lod_profile": "humanoid_mobile",
+      "performance_budget": {
+        "target_triangles_lod0": 18000,
+        "max_material_slots": 4,
+        "max_bones": 90,
+        "texture_sets": 2
+      },
+      "production_status": "NOT_CREATED"
+    },
+    {
+      "character_id": "layan_001",
+      "display_name": "Layan",
+      "description": "Rainblade rebel fighter who knows the city passages.",
+      "character_type": "major_npc_companion",
+      "model_path": null,
+      "source_blend_path": null,
+      "high_poly_source_path": null,
+      "skeleton_path": null,
+      "material_paths": [],
+      "texture_paths": [],
+      "animation_manifest": "production/animations/layan_001.json",
+      "facial_animation_manifest": "production/characters/layan_001.facial.json",
+      "voice_manifest": "production/characters/layan_001.voice.json",
+      "equipment_manifest": "production/characters/layan_001.equipment.json",
+      "abilities": [
+        "storm_blade"
+      ],
+      "combat_profile": "layan_dual_blade",
+      "ai_profile": "companion_layan",
+      "dialogue_profile": "layan_dialogue",
+      "faction_id": "rainblade_rebels",
+      "lod_profile": "humanoid_mobile",
+      "performance_budget": {
+        "target_triangles_lod0": 18000,
+        "max_material_slots": 4,
+        "max_bones": 90,
+        "texture_sets": 2
+      },
+      "production_status": "NOT_CREATED"
+    },
+    {
+      "character_id": "prison_guard_001",
+      "display_name": "Prison Guard",
+      "description": "Royal prison guard currently represented by a low-detail blockout.",
+      "character_type": "enemy_elite",
+      "model_path": "app/src/main/assets/models/guard_blockout.glb",
+      "source_blend_path": null,
+      "high_poly_source_path": null,
+      "skeleton_path": null,
+      "material_paths": [],
+      "texture_paths": [],
+      "animation_manifest": "production/animations/prison_guard_001.json",
+      "facial_animation_manifest": "production/characters/prison_guard_001.facial.json",
+      "voice_manifest": "production/characters/prison_guard_001.voice.json",
+      "equipment_manifest": "production/characters/prison_guard_001.equipment.json",
+      "abilities": [],
+      "combat_profile": "guard_melee",
+      "ai_profile": "guard_perception",
+      "dialogue_profile": "guard_barks",
+      "faction_id": "eclipse_court",
+      "lod_profile": "humanoid_mobile",
+      "performance_budget": {
+        "target_triangles_lod0": 18000,
+        "max_material_slots": 4,
+        "max_bones": 90,
+        "texture_sets": 2
+      },
+      "production_status": "BLOCKOUT"
+    }
+  ]
+}
