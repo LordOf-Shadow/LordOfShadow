@@ -1,0 +1,54 @@
+{
+  "dialogue_id": "dialogue_prison_opening",
+  "language_fallback": "en",
+  "nodes": [
+    {
+      "node_id": "guard_first_line",
+      "speaker_id": "prison_guard_001",
+      "text": {
+        "ar": "لا ترفع رأسك يا سجين. هذه الجدران تسمع أكثر مما تتكلم.",
+        "en": "Keep your head down, prisoner. These walls hear more than they speak."
+      },
+      "next": [
+        "adam_silent",
+        "adam_ask_reason"
+      ]
+    },
+    {
+      "node_id": "adam_silent",
+      "speaker_id": "protagonist_001",
+      "text": {
+        "ar": "...",
+        "en": "..."
+      },
+      "next": [
+        "guard_warning"
+      ]
+    },
+    {
+      "node_id": "adam_ask_reason",
+      "speaker_id": "protagonist_001",
+      "text": {
+        "ar": "أبي هو من أمر بحبسي. ما الذي تخشاه المملكة مني؟",
+        "en": "My father ordered this cell. What does the kingdom fear in me?"
+      },
+      "next": [
+        "guard_warning"
+      ]
+    },
+    {
+      "node_id": "guard_warning",
+      "speaker_id": "prison_guard_001",
+      "text": {
+        "ar": "أنا لا أخشى منك. أخشى ما يستيقظ عندما تنام.",
+        "en": "I do not fear you. I fear what wakes when you sleep."
+      },
+      "next": []
+    }
+  ],
+  "voice_recordings": "NOT_RECORDED",
+  "localization_status": "AR_EN_TEXT_DRAFT",
+  "branching_flags": [
+    "adam_questioned_guard"
+  ]
+}

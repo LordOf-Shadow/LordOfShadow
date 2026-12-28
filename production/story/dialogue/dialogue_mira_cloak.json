@@ -1,0 +1,55 @@
+{
+  "dialogue_id": "dialogue_mira_cloak",
+  "language_fallback": "en",
+  "nodes": [
+    {
+      "node_id": "mira_warning",
+      "speaker_id": "mira_001",
+      "text": {
+        "ar": "العباءة لا تختار الأقوى. إنها تختار من يستطيع أن يرفضها.",
+        "en": "The cloak does not choose the strongest. It chooses the one who can refuse it."
+      },
+      "next": [
+        "adam_ask_price",
+        "adam_accept_trial"
+      ]
+    },
+    {
+      "node_id": "adam_ask_price",
+      "speaker_id": "protagonist_001",
+      "text": {
+        "ar": "وما الثمن؟",
+        "en": "And what is the price?"
+      },
+      "next": [
+        "mira_answer"
+      ]
+    },
+    {
+      "node_id": "adam_accept_trial",
+      "speaker_id": "protagonist_001",
+      "text": {
+        "ar": "لن أهرب من اختبار آخر.",
+        "en": "I will not run from another trial."
+      },
+      "next": [
+        "mira_answer"
+      ]
+    },
+    {
+      "node_id": "mira_answer",
+      "speaker_id": "mira_001",
+      "text": {
+        "ar": "أن تتذكر أنك تستطيع التوقف. القوة التي لا تستطيع التوقف ليست قوة لك.",
+        "en": "Remember that you can stop. A power you cannot stop does not belong to you."
+      },
+      "next": []
+    }
+  ],
+  "voice_recordings": "NOT_RECORDED",
+  "localization_status": "AR_EN_TEXT_DRAFT",
+  "branching_flags": [
+    "adam_asked_cloak_price",
+    "adam_accepted_trial"
+  ]
+}

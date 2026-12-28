@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "entries": [
+    {
+      "dialogue_ref": "adam_prison_intro",
+      "document": "dialogue_prison_opening.json",
+      "node_id": "guard_first_line"
+    },
+    {
+      "dialogue_ref": "jailer_warning",
+      "document": "dialogue_prison_opening.json",
+      "node_id": "guard_warning"
+    },
+    {
+      "dialogue_ref": "old_voice_cloak_reveal",
+      "document": "dialogue_shadow_whisper.json",
+      "node_id": "whisper_cloak_intro"
+    },
+    {
+      "dialogue_ref": "dialogue_scribe_market_01",
+      "document": "dialogue_scribe_market.json",
+      "node_id": "scribe_ledger"
+    },
+    {
+      "dialogue_ref": "dialogue_mira_archive_02",
+      "document": "dialogue_mira_archive.json",
+      "node_id": "archive_warning"
+    },
+    {
+      "dialogue_ref": "dialogue_azran_boss_intro",
+      "document": "dialogue_azran_boss.json",
+      "node_id": "azran_boss_intro"
+    },
+    {
+      "dialogue_ref": "dialogue_azran_defeat_01",
+      "document": "dialogue_azran_boss.json",
+      "node_id": "azran_boss_defeat"
+    },
+    {
+      "dialogue_ref": "dialogue_layan_temple_01",
+      "document": "dialogue_layan_temple.json",
+      "node_id": "layan_temple_warning"
+    }
+  ]
+}

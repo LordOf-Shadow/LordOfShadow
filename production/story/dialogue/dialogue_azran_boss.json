@@ -1,0 +1,26 @@
+{
+  "dialogue_id": "dialogue_azran_boss",
+  "language_fallback": "en",
+  "nodes": [
+    {
+      "node_id": "azran_boss_intro",
+      "speaker_id": "brother_azran_001",
+      "text": {
+        "ar": "كنت أستطيع احتمال عودتك. لكن ليس عودة ذلك الشيء معك.",
+        "en": "I could have endured your return. I cannot endure what returned with you."
+      },
+      "next": []
+    },
+    {
+      "node_id": "azran_boss_defeat",
+      "speaker_id": "brother_azran_001",
+      "text": {
+        "ar": "أبي لم يحبسك ليحمي العرش... بل ليحميك من العرش.",
+        "en": "Father did not imprison you to protect the throne... he imprisoned you to protect you from it."
+      },
+      "next": []
+    }
+  ],
+  "voice_recordings": "NOT_RECORDED",
+  "localization_status": "AR_EN_TEXT_DRAFT"
+}

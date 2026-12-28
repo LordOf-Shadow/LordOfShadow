@@ -1,0 +1,17 @@
+{
+  "dialogue_id": "dialogue_scribe_market",
+  "language_fallback": "en",
+  "nodes": [
+    {
+      "node_id": "scribe_ledger",
+      "speaker_id": "mira_001",
+      "text": {
+        "ar": "هذا السجل لا يبرئك يا آدم. لكنه يثبت أن أباك كذب بشأن البوابة.",
+        "en": "This ledger does not clear your name, Adam. It proves your father lied about the Gate."
+      },
+      "next": []
+    }
+  ],
+  "voice_recordings": "NOT_RECORDED",
+  "localization_status": "AR_EN_TEXT_DRAFT"
+}

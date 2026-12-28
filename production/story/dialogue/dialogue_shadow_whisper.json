@@ -1,0 +1,17 @@
+{
+  "dialogue_id": "dialogue_shadow_whisper",
+  "language_fallback": "en",
+  "nodes": [
+    {
+      "node_id": "whisper_cloak_intro",
+      "speaker_id": "shadow_cloak",
+      "text": {
+        "ar": "لم تُخلق لتكون ملكاً. لقد خُلقت لتختار ما لن تصبحه.",
+        "en": "You were not made to rule. You were made to choose what you will not become."
+      },
+      "next": []
+    }
+  ],
+  "voice_recordings": "NOT_RECORDED",
+  "localization_status": "AR_EN_TEXT_DRAFT"
+}

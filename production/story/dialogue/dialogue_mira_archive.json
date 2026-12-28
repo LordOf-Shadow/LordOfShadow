@@ -1,0 +1,17 @@
+{
+  "dialogue_id": "dialogue_mira_archive",
+  "language_fallback": "en",
+  "nodes": [
+    {
+      "node_id": "archive_warning",
+      "speaker_id": "mira_001",
+      "text": {
+        "ar": "لا تلمس الختم. إنه ليس قفلاً، بل وعد قطعه الملك لشيء تحت القصر.",
+        "en": "Do not touch the seal. It is not a lock; it is a promise the king made to something beneath the palace."
+      },
+      "next": []
+    }
+  ],
+  "voice_recordings": "NOT_RECORDED",
+  "localization_status": "AR_EN_TEXT_DRAFT"
+}

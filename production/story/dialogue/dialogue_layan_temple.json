@@ -1,0 +1,17 @@
+{
+  "dialogue_id": "dialogue_layan_temple",
+  "language_fallback": "en",
+  "nodes": [
+    {
+      "node_id": "layan_temple_warning",
+      "speaker_id": "layan_001",
+      "text": {
+        "ar": "إذا سمعت الماء يناديك باسمك، لا تجبه. هذا المعبد يتذكر الموتى.",
+        "en": "If the water calls you by name, do not answer. This temple remembers the dead."
+      },
+      "next": []
+    }
+  ],
+  "voice_recordings": "NOT_RECORDED",
+  "localization_status": "AR_EN_TEXT_DRAFT"
+}
