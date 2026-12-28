@@ -1,0 +1,64 @@
+{
+  "chapters": [
+    {
+      "id": "chapter_01_black_prison",
+      "title": "The Black Prison",
+      "target_minutes": 18,
+      "implementation_status": "PLAYABLE"
+    },
+    {
+      "id": "chapter_02_first_relic",
+      "title": "The First Relic",
+      "target_minutes": 16,
+      "implementation_status": "PLAYABLE"
+    },
+    {
+      "id": "chapter_03_rainblade",
+      "title": "The Rainblade",
+      "target_minutes": 14,
+      "implementation_status": "STORY_DESIGN"
+    },
+    {
+      "id": "chapter_04_first_blood",
+      "title": "First Blood",
+      "target_minutes": 15,
+      "implementation_status": "STORY_DESIGN"
+    },
+    {
+      "id": "chapter_05_kingdom_secrets",
+      "title": "Secrets of the Kingdom",
+      "target_minutes": 16,
+      "implementation_status": "STORY_DESIGN"
+    },
+    {
+      "id": "chapter_06_road_to_palace",
+      "title": "The Road to the Palace",
+      "target_minutes": 15,
+      "implementation_status": "STORY_DESIGN"
+    },
+    {
+      "id": "chapter_07_truth",
+      "title": "The Truth Below",
+      "target_minutes": 13,
+      "implementation_status": "STORY_DESIGN"
+    },
+    {
+      "id": "chapter_08_brothers",
+      "title": "The Brothers",
+      "target_minutes": 18,
+      "implementation_status": "STORY_DESIGN"
+    },
+    {
+      "id": "chapter_09_father_and_son",
+      "title": "Father and Son",
+      "target_minutes": 10,
+      "implementation_status": "STORY_DESIGN"
+    },
+    {
+      "id": "chapter_10_fate",
+      "title": "The Shadow Lord",
+      "target_minutes": 8,
+      "implementation_status": "STORY_DESIGN"
+    }
+  ]
+}
