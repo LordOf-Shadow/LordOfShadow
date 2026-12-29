@@ -5,10 +5,8 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideInVertically
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -16,7 +14,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -27,18 +24,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.lordofshadow.feature.gameplay.UiStrings
-import com.lordofshadow.feature.gameplay.config.DeveloperConfig
-import com.lordofshadow.feature.gameplay.config.SocialPlatform
 import com.lordofshadow.feature.gameplay.ui.components.AnimatedBackground
-import com.lordofshadow.feature.gameplay.ui.components.DeveloperCreditBadge
 import com.lordofshadow.feature.gameplay.ui.components.GameTitleIdentity
 import com.lordofshadow.feature.gameplay.ui.components.TapToContinueHint
-import com.lordofshadow.feature.gameplay.ui.theme.GameColors
 import com.lordofshadow.feature.gameplay.ui.theme.GameDimensions
 
 @Composable
@@ -62,7 +53,6 @@ fun MainMenuScreen(
     onOpenPrivacy: () -> Unit,
     onOpenTerms: () -> Unit,
     onOpenLanguage: () -> Unit,
-    onOpenSocial: (SocialPlatform) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val pulse = rememberMenuPulseState(reducedMotion = reducedMotion)
@@ -77,7 +67,7 @@ fun MainMenuScreen(
     // Fixed widescreen LTR frame so the composition strictly preserves the reference:
     // LEFT: 5 ornate buttons + bottom Privacy / Terms / Language
     // CENTER: Adam facing the glowing purple gothic castle + full moon
-    // RIGHT: 4 circular utility icons + winged crystal title + quote + social icons + ALSTATH DEVE + version
+    // RIGHT: 4 circular utility icons + winged crystal title + quote
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
         Box(modifier = modifier.fillMaxSize()) {
             AnimatedBackground(
@@ -154,14 +144,14 @@ fun MainMenuScreen(
                     }
                 }
 
-                // Right-side royal crystal title + Arabic quote
+                // Right-side royal crystal title + Arabic quote (balanced vertically after removing social/developer footer)
                 AnimatedVisibility(
                     visible = revealed,
                     enter = fadeIn(tween(enterMs, delayMillis = if (reducedMotion) 0 else 100)) +
                         slideInHorizontally(tween(enterMs, delayMillis = if (reducedMotion) 0 else 100, easing = MenuMotion.EaseCinematic)) { 40 },
                     modifier = Modifier
                         .align(Alignment.CenterEnd)
-                        .padding(bottom = 34.dp, end = 4.dp)
+                        .padding(top = 18.dp, end = 6.dp)
                 ) {
                     GameTitleIdentity(
                         title = strings.title,
@@ -189,32 +179,6 @@ fun MainMenuScreen(
                             onOpenTerms = onOpenTerms,
                             onOpenLanguage = onOpenLanguage
                         )
-                    }
-                }
-
-                // Bottom-right official social media icons + DEVELOPED BY ALSTATH DEVE + subtle version
-                AnimatedVisibility(
-                    visible = revealed,
-                    enter = fadeIn(tween(enterMs, delayMillis = if (reducedMotion) 0 else 160)),
-                    modifier = Modifier.align(Alignment.BottomEnd)
-                ) {
-                    Column(
-                        horizontalAlignment = Alignment.End,
-                        verticalArrangement = Arrangement.spacedBy(4.dp)
-                    ) {
-                        SocialMediaBar(onOpenPlatform = onOpenSocial)
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(10.dp)
-                        ) {
-                            Text(
-                                text = "Version ${DeveloperConfig.APP_VERSION}",
-                                color = GameColors.TextWhite.copy(alpha = 0.65f),
-                                fontSize = 10.sp,
-                                fontWeight = FontWeight.Medium
-                            )
-                            DeveloperCreditBadge(glowPulse = pulse.glowPulse)
-                        }
                     }
                 }
             }

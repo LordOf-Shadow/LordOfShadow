@@ -60,6 +60,7 @@ import com.lordofshadow.core.graphics.gl.ShadowWorld3DView
 import com.lordofshadow.core.input.MoveInput
 import com.lordofshadow.feature.gameplay.config.DeveloperConfig
 import com.lordofshadow.feature.gameplay.config.SocialPlatform
+import com.lordofshadow.feature.gameplay.ui.about.AboutScreen
 import com.lordofshadow.feature.gameplay.ui.dialogs.CharacterGalleryDialog
 import com.lordofshadow.feature.gameplay.ui.hud.GameplayHud
 import com.lordofshadow.feature.gameplay.ui.mainmenu.AchievementsDialog
@@ -74,6 +75,7 @@ import com.lordofshadow.feature.gameplay.ui.mainmenu.RewardsDialog
 import com.lordofshadow.feature.gameplay.ui.mainmenu.SettingsTab
 import com.lordofshadow.feature.gameplay.ui.mainmenu.SocialUnconfiguredDialog
 import com.lordofshadow.feature.gameplay.ui.mainmenu.StoreDialog
+import com.lordofshadow.feature.gameplay.ui.pause.PauseMenuOverlay
 import com.lordofshadow.feature.gameplay.ui.theme.GameTheme
 import com.lordofshadow.game.gameplay.AudioCue
 import com.lordofshadow.game.gameplay.CheckpointData
@@ -118,6 +120,7 @@ fun LordOfShadowGameRoot(
     var telemetry by remember { mutableStateOf(RenderTelemetry()) }
     var activeDialog by remember { mutableStateOf(MenuDialog.NONE) }
     var settingsInitialTab by remember { mutableIntStateOf(SettingsTab.GENERAL) }
+    var showAboutScreen by remember { mutableStateOf(false) }
     var unconfiguredSocial by remember { mutableStateOf(SocialPlatform.INSTAGRAM) }
 
     val openSocial: (SocialPlatform) -> Unit = { platform ->
@@ -141,6 +144,10 @@ fun LordOfShadowGameRoot(
     BackHandler(enabled = true) {
         when {
             activeDialog != MenuDialog.NONE -> activeDialog = MenuDialog.NONE
+            showAboutScreen -> {
+                showAboutScreen = false
+                activeDialog = MenuDialog.SETTINGS
+            }
             world.screenMode == GameScreenMode.PLAYING -> {
                 moveInput = MoveInput.Zero
                 world = world.copy(screenMode = GameScreenMode.PAUSED)
@@ -292,8 +299,7 @@ fun LordOfShadowGameRoot(
                             onAudioCue(AudioCue.SFX_UI_SELECT)
                             settingsInitialTab = SettingsTab.LANGUAGE
                             activeDialog = MenuDialog.SETTINGS
-                        },
-                        onOpenSocial = openSocial
+                        }
                     )
 
                     GameScreenMode.PLAYING -> GameplayHud(
@@ -370,9 +376,10 @@ fun LordOfShadowGameRoot(
                         }
                     )
 
-                    GameScreenMode.PAUSED -> PauseOverlay(
+                    GameScreenMode.PAUSED -> PauseMenuOverlay(
                         strings = strings,
                         region = world.region,
+                        reducedMotion = settings.reducedMotion,
                         onResume = {
                             onAudioCue(AudioCue.SFX_UI_SELECT)
                             world = world.copy(screenMode = GameScreenMode.PLAYING)
@@ -440,6 +447,47 @@ fun LordOfShadowGameRoot(
                     )
                 }
 
+                AnimatedVisibility(
+                    visible = showAboutScreen,
+                    enter = fadeIn(),
+                    exit = fadeOut()
+                ) {
+                    AboutScreen(
+                        strings = strings,
+                        language = settings.language,
+                        hasUnreadNotifications = !settings.notificationsRead,
+                        effectsEnabled = settings.effectsEnabled,
+                        reducedMotion = settings.reducedMotion,
+                        backgroundContent = backgroundContent,
+                        onOpenSocial = openSocial,
+                        onOpenRewards = {
+                            onAudioCue(AudioCue.SFX_UI_SELECT)
+                            activeDialog = MenuDialog.REWARDS
+                        },
+                        onOpenAchievements = {
+                            onAudioCue(AudioCue.SFX_UI_SELECT)
+                            activeDialog = MenuDialog.ACHIEVEMENTS
+                        },
+                        onOpenSettings = {
+                            onAudioCue(AudioCue.SFX_UI_SELECT)
+                            showAboutScreen = false
+                            activeDialog = MenuDialog.SETTINGS
+                        },
+                        onOpenNotifications = {
+                            onAudioCue(AudioCue.SFX_UI_SELECT)
+                            if (!settings.notificationsRead) {
+                                onUpdateSettings(settings.copy(notificationsRead = true))
+                            }
+                            activeDialog = MenuDialog.NOTIFICATIONS
+                        },
+                        onBackToSettings = {
+                            onAudioCue(AudioCue.SFX_UI_SELECT)
+                            showAboutScreen = false
+                            activeDialog = MenuDialog.SETTINGS
+                        }
+                    )
+                }
+
                 when (activeDialog) {
                     MenuDialog.NONE -> Unit
 
@@ -467,6 +515,11 @@ fun LordOfShadowGameRoot(
                         previewBackground = backgroundContent,
                         onPreviewCue = onAudioCue,
                         onOpenSocial = openSocial,
+                        onTabChanged = { settingsInitialTab = it },
+                        onOpenAbout = {
+                            activeDialog = MenuDialog.NONE
+                            showAboutScreen = true
+                        },
                         onUpdateSettings = { updated ->
                             onUpdateSettings(updated)
                             if (updated.language != settings.language) {
@@ -632,67 +685,6 @@ fun LordOfShadowGameRoot(
                         },
                         onDismiss = { activeDialog = MenuDialog.NONE }
                     )
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun PauseOverlay(
-    strings: UiStrings,
-    region: GameRegion,
-    onResume: () -> Unit,
-    onOpenCodex: () -> Unit,
-    onOpenSettings: () -> Unit,
-    onRestart: () -> Unit,
-    onMainMenu: () -> Unit
-) {
-    Box(
-        modifier = Modifier.fillMaxSize().background(Color(0xBB09070D)),
-        contentAlignment = Alignment.Center
-    ) {
-        Surface(
-            color = ShadowColors.Obsidian,
-            shape = RoundedCornerShape(20.dp),
-            border = BorderStroke(1.dp, ShadowColors.Gold.copy(alpha = 0.4f)),
-            modifier = Modifier.widthIn(max = 320.dp).fillMaxWidth().padding(horizontal = 16.dp)
-        ) {
-            Column(
-                modifier = Modifier.padding(22.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                Text(
-                    text = if (region == GameRegion.CRYPT) strings.regionCrypt else strings.regionPrison,
-                    style = MaterialTheme.typography.labelMedium,
-                    color = ShadowColors.Gold
-                )
-                Text(strings.paused, style = MaterialTheme.typography.headlineSmall, color = ShadowColors.Ivory)
-                Spacer(Modifier.height(2.dp))
-                Button(
-                    onClick = onResume,
-                    colors = ButtonDefaults.buttonColors(containerColor = ShadowColors.Gold, contentColor = ShadowColors.Obsidian),
-                    modifier = Modifier.fillMaxWidth().height(48.dp).testTag("resume_button")
-                ) { Text(strings.resume, fontWeight = FontWeight.Bold) }
-                OutlinedButton(onClick = onOpenCodex, modifier = Modifier.fillMaxWidth().height(48.dp)) {
-                    Text(strings.codex, color = ShadowColors.Ivory)
-                }
-                OutlinedButton(onClick = onOpenSettings, modifier = Modifier.fillMaxWidth().height(48.dp)) {
-                    Text(strings.settings, color = ShadowColors.Ivory)
-                }
-                OutlinedButton(onClick = onRestart, modifier = Modifier.fillMaxWidth().height(48.dp)) {
-                    Icon(
-                        painter = painterResource(id = R.drawable.ic_set_reset),
-                        contentDescription = null,
-                        modifier = Modifier.size(16.dp),
-                        tint = ShadowColors.Muted
-                    )
-                    Spacer(Modifier.width(6.dp))
-                    Text(strings.restartRegion, color = ShadowColors.Ivory)
-                }
-                OutlinedButton(onClick = onMainMenu, modifier = Modifier.fillMaxWidth().height(48.dp)) {
-                    Text(strings.mainMenu, color = ShadowColors.Muted)
                 }
             }
         }

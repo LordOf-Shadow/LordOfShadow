@@ -1,0 +1,105 @@
+{
+  "project": "LORD OF SHADOW",
+  "sequence_id": "intro_black_prison_01",
+  "title": "Awakening in the Black Prison",
+  "status": "PLANNED",
+  "voice_recordings_available": false,
+  "voice_recordings_note": "No recorded VO files exist on disk yet. All lines are marked PLANNED for studio recording.",
+  "player_controls": {
+    "can_advance_line": true,
+    "can_skip_cinematic": true,
+    "respects_subtitle_visibility_setting": true,
+    "respects_dialogue_volume_setting": true,
+    "overlap_prevention": true
+  },
+  "beats": [
+    {
+      "step": 1,
+      "id": "establishing_prison",
+      "duration_sec": 4.5,
+      "camera_shot": "wide_establishing_dolly",
+      "audio": {
+        "ambience": "prison_draft_and_distant_chains",
+        "music": "shadow_intro_motif_pp",
+        "fade_in_ms": 900
+      },
+      "speaker": null,
+      "subtitle_ar": null,
+      "subtitle_en": null,
+      "voice_asset_status": "PLANNED"
+    },
+    {
+      "step": 2,
+      "id": "corridor_push",
+      "duration_sec": 4.0,
+      "camera_shot": "slow_corridor_tracking",
+      "audio": {
+        "sfx": "torch_crackle_left_pass",
+        "ambience": "prison_draft_and_distant_chains"
+      },
+      "speaker": null,
+      "subtitle_ar": null,
+      "subtitle_en": null,
+      "voice_asset_status": "PLANNED"
+    },
+    {
+      "step": 3,
+      "id": "adam_intro_reveal",
+      "duration_sec": 4.0,
+      "camera_shot": "low_angle_reveal_to_medium_closeup",
+      "animation_cue": "adam_cell_rise_and_look_up",
+      "facial_cue": "determined_tired_blink",
+      "eye_contact": "camera_axis_offset_12deg",
+      "speaker": "adam",
+      "subtitle_ar": "ثلاث ليالٍ في هذا الصمت... لكن السلاسل لم تُخمد الصوت الذي يناديني من الأسفل.",
+      "subtitle_en": "Three nights in this silence... yet the chains haven't muted the voice calling from below.",
+      "pause_after_ms": 550,
+      "music_duck_db": -9.0,
+      "voice_asset_id": "vo_intro_adam_01",
+      "voice_asset_status": "PLANNED"
+    },
+    {
+      "step": 4,
+      "id": "guard_response",
+      "duration_sec": 3.2,
+      "camera_shot": "ots_adam_to_iron_gate",
+      "animation_cue": "guard_tap_bars_slowly",
+      "facial_cue": "stern_suspicious",
+      "speaker": "prison_guard",
+      "subtitle_ar": "ابقَ صامتاً أيها الأسير. أمر الملك واضح... لا أحد يغادر السجن الأسود.",
+      "subtitle_en": "Stay quiet, prisoner. The King's decree is clear... no one leaves the Black Prison.",
+      "pause_after_ms": 400,
+      "music_duck_db": -9.0,
+      "voice_asset_id": "vo_intro_guard_01",
+      "voice_asset_status": "PLANNED"
+    },
+    {
+      "step": 5,
+      "id": "adam_resolve",
+      "duration_sec": 3.6,
+      "camera_shot": "tight_closeup_adam_eyes",
+      "animation_cue": "adam_hand_clench_violet_spark",
+      "facial_cue": "focused_resolve_violet_glint",
+      "speaker": "adam",
+      "subtitle_ar": "إن كان قد أغلق الأبواب... فسأشقّ طريقي عبر الظلال.",
+      "subtitle_en": "If he sealed the gates... then I will cut my path through the shadows.",
+      "pause_after_ms": 500,
+      "music_duck_db": -8.0,
+      "voice_asset_id": "vo_intro_adam_02",
+      "voice_asset_status": "PLANNED"
+    },
+    {
+      "step": 6,
+      "id": "handoff_to_gameplay",
+      "duration_sec": 1.8,
+      "camera_shot": "smooth_blend_to_third_person_follow",
+      "audio": {
+        "music_restore_ms": 900,
+        "ambience_continue": true
+      },
+      "unlocks_player_input": true,
+      "speaker": null,
+      "voice_asset_status": "PLANNED"
+    }
+  ]
+}

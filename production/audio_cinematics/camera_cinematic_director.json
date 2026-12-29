@@ -1,0 +1,40 @@
+{
+  "project": "LORD OF SHADOW",
+  "spec_version": "1.0.0",
+  "status": "PLANNED",
+  "gameplay_camera": {
+    "mode": "third_person_follow",
+    "fov_degrees": 58,
+    "default_distance_m": 3.8,
+    "min_distance_m": 2.1,
+    "max_distance_m": 5.4,
+    "shoulder_offset_m": 0.42,
+    "height_offset_m": 1.65,
+    "collision_avoidance": "spring_arm_sphere_cast_no_wall_clip",
+    "follow_smoothing_sec": 0.14,
+    "shake_policy": "impact_only_subtle_decay_no_constant_shake",
+    "player_control_priority": "always_restored_after_cinematic"
+  },
+  "cinematic_shots": [
+    { "id": "wide_establishing_dolly", "type": "dolly_in", "fov": 50, "speed_mps": 0.85, "blend_in_sec": 1.0, "purpose": "Establish Black Prison scale & torches" },
+    { "id": "slow_corridor_tracking", "type": "tracking_pan", "fov": 52, "speed_mps": 1.05, "blend_in_sec": 0.9, "purpose": "Build tension moving past iron bars" },
+    { "id": "low_angle_reveal_to_medium_closeup", "type": "tilt_up_dolly", "fov": 46, "speed_mps": 0.45, "blend_in_sec": 0.8, "purpose": "Introduce Adam heroically in silhouette" },
+    { "id": "ots_adam_to_iron_gate", "type": "over_the_shoulder", "fov": 48, "blend_in_sec": 0.6, "purpose": "Frame guard threat while preserving Adam context" },
+    { "id": "tight_closeup_adam_eyes", "type": "close_up", "fov": 40, "blend_in_sec": 0.55, "purpose": "Highlight emotion & subtle violet eye glint" },
+    { "id": "boss_arena_reveal", "type": "low_angle_arc", "fov": 54, "blend_in_sec": 1.1, "purpose": "Introduce Warden Boss cleanly without disorientation" },
+    { "id": "smooth_blend_to_third_person_follow", "type": "cubic_ease_handoff", "fov": 58, "blend_in_sec": 1.6, "purpose": "Return full control seamlessly to player" }
+  ],
+  "dialogue_camera_rules": {
+    "frame_active_speaker": true,
+    "preserve_180_degree_rule": true,
+    "avoid_unnecessary_cuts": true,
+    "keep_facial_expressions_visible": true,
+    "two_shot_for_alliance_beats": true
+  },
+  "transition_rules": {
+    "hard_cuts_allowed": false,
+    "default_easing": "cubic_ease_in_out",
+    "fade_allowed_only_for_scene_change": true,
+    "skip_restores_camera_and_audio_within_ms": 250
+  }
+}

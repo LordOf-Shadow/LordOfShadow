@@ -221,6 +221,7 @@ jobs:
           feature/gameplay/src/main/java/com/lordofshadow/feature/gameplay/LordOfShadowGameRoot.kt
           feature/gameplay/src/main/java/com/lordofshadow/feature/gameplay/ShadowTheme.kt
           feature/gameplay/src/main/java/com/lordofshadow/feature/gameplay/config/SocialLinksConfig.kt
+          feature/gameplay/src/main/java/com/lordofshadow/feature/gameplay/ui/about/AboutScreen.kt
           feature/gameplay/src/main/java/com/lordofshadow/feature/gameplay/ui/components/AnimatedBackground.kt
           feature/gameplay/src/main/java/com/lordofshadow/feature/gameplay/ui/components/FantasyButton.kt
           feature/gameplay/src/main/java/com/lordofshadow/feature/gameplay/ui/components/GameLogo.kt
@@ -235,6 +236,7 @@ jobs:
           feature/gameplay/src/main/java/com/lordofshadow/feature/gameplay/ui/mainmenu/MainMenuExtrasDialogs.kt
           feature/gameplay/src/main/java/com/lordofshadow/feature/gameplay/ui/mainmenu/MainMenuScreen.kt
           feature/gameplay/src/main/java/com/lordofshadow/feature/gameplay/ui/mainmenu/MainMenuState.kt
+          feature/gameplay/src/main/java/com/lordofshadow/feature/gameplay/ui/pause/PauseMenuOverlay.kt
           feature/gameplay/src/main/java/com/lordofshadow/feature/gameplay/ui/settings/SettingsStrings.kt
           feature/gameplay/src/main/java/com/lordofshadow/feature/gameplay/ui/settings/SettingsTabs.kt
           feature/gameplay/src/main/java/com/lordofshadow/feature/gameplay/ui/settings/SettingsWidgets.kt

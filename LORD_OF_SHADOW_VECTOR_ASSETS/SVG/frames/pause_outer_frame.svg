@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" version="2.0" width="520" height="680" viewBox="0 0 520 680">
+  <title>Lord of Shadow Pause Outer Frame</title>
+  <defs>
+    <!-- Gold Metallic Ramps -->
+    <linearGradient id="gold_metal_v" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFF0A6"/>
+      <stop offset="28%" stop-color="#FFD700"/>
+      <stop offset="68%" stop-color="#C99538"/>
+      <stop offset="100%" stop-color="#8A5A16"/>
+    </linearGradient>
+    <linearGradient id="gold_fill_h" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#6B3E0B"/>
+      <stop offset="22%" stop-color="#A86B14"/>
+      <stop offset="50%" stop-color="#E5A926"/>
+      <stop offset="78%" stop-color="#A86B14"/>
+      <stop offset="100%" stop-color="#6B3E0B"/>
+    </linearGradient>
+    <linearGradient id="gold_fill_selected" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#8A5A16"/>
+      <stop offset="24%" stop-color="#C99538"/>
+      <stop offset="50%" stop-color="#FFD700"/>
+      <stop offset="76%" stop-color="#C99538"/>
+      <stop offset="100%" stop-color="#8A5A16"/>
+    </linearGradient>
+    <linearGradient id="gold_fill_pressed" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#3F2407"/>
+      <stop offset="35%" stop-color="#7D4C0E"/>
+      <stop offset="50%" stop-color="#A66916"/>
+      <stop offset="65%" stop-color="#7D4C0E"/>
+      <stop offset="100%" stop-color="#3F2407"/>
+    </linearGradient>
+    <radialGradient id="gold_aura" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FFD700" stop-opacity="0.72"/>
+      <stop offset="55%" stop-color="#C99538" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#8A5A16" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Silver & Engraved Metallic Ramps -->
+    <linearGradient id="silver_metal_v" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#D9D9E2"/>
+      <stop offset="48%" stop-color="#9696A5"/>
+      <stop offset="100%" stop-color="#454552"/>
+    </linearGradient>
+    <linearGradient id="silver_metal_d" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#D9D9E2"/>
+      <stop offset="35%" stop-color="#9696A5"/>
+      <stop offset="70%" stop-color="#454552"/>
+      <stop offset="100%" stop-color="#D9D9E2"/>
+    </linearGradient>
+
+    <!-- Black Metallic Stone Surfaces -->
+    <linearGradient id="stone_panel_v" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#211D27"/>
+      <stop offset="40%" stop-color="#17131D"/>
+      <stop offset="80%" stop-color="#0E0A14"/>
+      <stop offset="100%" stop-color="#17131D"/>
+    </linearGradient>
+    <linearGradient id="secondary_fill_v" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#332B3B"/>
+      <stop offset="45%" stop-color="#21152E"/>
+      <stop offset="100%" stop-color="#17131D"/>
+    </linearGradient>
+    <linearGradient id="secondary_fill_selected" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#4B1677"/>
+      <stop offset="50%" stop-color="#2E1547"/>
+      <stop offset="100%" stop-color="#21152E"/>
+    </linearGradient>
+    <linearGradient id="disabled_fill_v" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#2B2830"/>
+      <stop offset="100%" stop-color="#17131D"/>
+    </linearGradient>
+
+    <!-- Purple Crystal & Arcane Ramps -->
+    <linearGradient id="purple_crystal_v" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#F1D9FF"/>
+      <stop offset="30%" stop-color="#A855F7"/>
+      <stop offset="70%" stop-color="#8A2BE2"/>
+      <stop offset="100%" stop-color="#4B1677"/>
+    </linearGradient>
+    <linearGradient id="purple_facet_l" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F1D9FF"/>
+      <stop offset="100%" stop-color="#A855F7"/>
+    </linearGradient>
+    <linearGradient id="purple_facet_r" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#8A2BE2"/>
+      <stop offset="100%" stop-color="#21152E"/>
+    </linearGradient>
+    <radialGradient id="purple_glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#A855F7" stop-opacity="0.82"/>
+      <stop offset="45%" stop-color="#8A2BE2" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#4B1677" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="purple_divider_h" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#4B1677" stop-opacity="0"/>
+      <stop offset="25%" stop-color="#8A2BE2" stop-opacity="0.7"/>
+      <stop offset="50%" stop-color="#F1D9FF" stop-opacity="1"/>
+      <stop offset="75%" stop-color="#8A2BE2" stop-opacity="0.7"/>
+      <stop offset="100%" stop-color="#4B1677" stop-opacity="0"/>
+    </linearGradient>
+
+    <!-- Crimson / Red Main Menu Ramps -->
+    <linearGradient id="red_fill_v" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#8B1525"/>
+      <stop offset="48%" stop-color="#5C0D18"/>
+      <stop offset="100%" stop-color="#3B0B13"/>
+    </linearGradient>
+    <linearGradient id="red_fill_selected" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#DC143C"/>
+      <stop offset="52%" stop-color="#8B1525"/>
+      <stop offset="100%" stop-color="#3B0B13"/>
+    </linearGradient>
+    <linearGradient id="red_metal_v" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#F08C96"/>
+      <stop offset="48%" stop-color="#DC143C"/>
+      <stop offset="100%" stop-color="#8B1525"/>
+    </linearGradient>
+    <radialGradient id="red_aura" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#DC143C" stop-opacity="0.62"/>
+      <stop offset="55%" stop-color="#8B1525" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#3B0B13" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Top Specular Sheen -->
+    <linearGradient id="sheen_v" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.30"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <path d="M158,64 L196,42 L260,26 L324,42 L362,64 L436,64 L468,96 L468,266 L480,288 L468,310 L468,584 L436,616 L322,616 L260,650 L198,616 L84,616 L52,584 L52,310 L40,288 L52,266 L52,96 L84,64 Z" fill="#0A0710" fill-opacity="0.72" transform="translate(0,8)"/>
+  <path d="M158,64 L196,42 L260,26 L324,42 L362,64 L436,64 L468,96 L468,266 L480,288 L468,310 L468,584 L436,616 L322,616 L260,650 L198,616 L84,616 L52,584 L52,310 L40,288 L52,266 L52,96 L84,64 Z" fill="url(#stone_panel_v)" stroke="url(#silver_metal_d)" stroke-width="9" stroke-linejoin="miter"/>
+  <path d="M158,64 L196,42 L260,26 L324,42 L362,64 L436,64 L468,96 L468,266 L480,288 L468,310 L468,584 L436,616 L322,616 L260,650 L198,616 L84,616 L52,584 L52,310 L40,288 L52,266 L52,96 L84,64 Z" fill="none" stroke="#17131D" stroke-width="3"/>
+  <path d="M168,78 L202,58 L260,44 L318,58 L352,78 L428,78 L454,104 L454,576 L428,602 L314,602 L260,632 L206,602 L92,602 L66,576 L66,104 L92,78 Z" fill="none" stroke="#9696A5" stroke-opacity="0.6" stroke-width="1.8"/>
+  <path d="M32.8,44.8 L29.4,75.4 Q48.1,63.5 65.1,77.1 Q51.5,60.1 63.4,41.4 Z" fill="url(#silver_metal_d)" stroke="#17131D" stroke-width="2" stroke-linejoin="miter"/>
+  <circle cx="50.6" cy="62.6" r="4.7" fill="#8A2BE2" stroke="#D9D9E2" stroke-width="1.2"/>
+  <circle cx="51.8" cy="63.8" r="1.7" fill="#F1D9FF"/>
+  <path d="M487.2,44.8 L490.6,75.4 Q471.9,63.5 454.9,77.1 Q468.5,60.1 456.6,41.4 Z" fill="url(#silver_metal_d)" stroke="#17131D" stroke-width="2" stroke-linejoin="miter"/>
+  <circle cx="469.4" cy="62.6" r="4.7" fill="#8A2BE2" stroke="#D9D9E2" stroke-width="1.2"/>
+  <circle cx="468.2" cy="63.8" r="1.7" fill="#F1D9FF"/>
+  <path d="M32.8,635.2 L29.4,604.6 Q48.1,616.5 65.1,602.9 Q51.5,619.9 63.4,638.6 Z" fill="url(#silver_metal_d)" stroke="#17131D" stroke-width="2" stroke-linejoin="miter"/>
+  <circle cx="50.6" cy="617.4" r="4.7" fill="#8A2BE2" stroke="#D9D9E2" stroke-width="1.2"/>
+  <circle cx="51.8" cy="616.2" r="1.7" fill="#F1D9FF"/>
+  <path d="M487.2,635.2 L490.6,604.6 Q471.9,616.5 454.9,602.9 Q468.5,619.9 456.6,638.6 Z" fill="url(#silver_metal_d)" stroke="#17131D" stroke-width="2" stroke-linejoin="miter"/>
+  <circle cx="469.4" cy="617.4" r="4.7" fill="#8A2BE2" stroke="#D9D9E2" stroke-width="1.2"/>
+  <circle cx="468.2" cy="616.2" r="1.7" fill="#F1D9FF"/>
+  <ellipse cx="260.0" cy="32.0" rx="35.2" ry="40.0" fill="url(#purple_glow)"/>
+  <path d="M260.0,7.6 L280.5,32.0 L260.0,56.4 L239.5,32.0 Z" fill="url(#silver_metal_d)" stroke="#17131D" stroke-width="1.8" stroke-linejoin="miter"/>
+  <path d="M260.0,12.0 L276.0,32.0 L260.0,52.0 L244.0,32.0 Z" fill="url(#purple_crystal_v)" stroke="#D9D9E2" stroke-width="1.1"/>
+  <path d="M260.0,12.0 L260.0,32.0 L244.0,32.0 Z" fill="url(#purple_facet_l)" opacity="0.88"/>
+  <path d="M276.0,32.0 L260.0,32.0 L260.0,52.0 Z" fill="url(#purple_facet_r)" opacity="0.82"/>
+  <path d="M260.0,22.4 L267.4,32.0 L260.0,41.6 L252.6,32.0 Z" fill="#F1D9FF" fill-opacity="0.52" stroke="#FFFFFF" stroke-opacity="0.55" stroke-width="0.8"/>
+  <circle cx="255.5" cy="26.0" r="2.2" fill="#FFFFFF" opacity="0.9"/>
+  <ellipse cx="260.0" cy="636.0" rx="33.0" ry="38.0" fill="url(#purple_glow)"/>
+  <path d="M260.0,612.8 L279.2,636.0 L260.0,659.2 L240.8,636.0 Z" fill="url(#silver_metal_d)" stroke="#17131D" stroke-width="1.8" stroke-linejoin="miter"/>
+  <path d="M260.0,617.0 L275.0,636.0 L260.0,655.0 L245.0,636.0 Z" fill="url(#purple_crystal_v)" stroke="#D9D9E2" stroke-width="1.1"/>
+  <path d="M260.0,617.0 L260.0,636.0 L245.0,636.0 Z" fill="url(#purple_facet_l)" opacity="0.88"/>
+  <path d="M275.0,636.0 L260.0,636.0 L260.0,655.0 Z" fill="url(#purple_facet_r)" opacity="0.82"/>
+  <path d="M260.0,626.9 L266.9,636.0 L260.0,645.1 L253.1,636.0 Z" fill="#F1D9FF" fill-opacity="0.52" stroke="#FFFFFF" stroke-opacity="0.55" stroke-width="0.8"/>
+  <circle cx="255.8" cy="630.3" r="2.1" fill="#FFFFFF" opacity="0.9"/>
+</svg>

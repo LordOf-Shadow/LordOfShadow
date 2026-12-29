@@ -1,0 +1,49 @@
+{
+  "project": "LORD OF SHADOW",
+  "spec_version": "1.0.0",
+  "allowed_statuses": ["PLANNED", "IN PRODUCTION", "IMPLEMENTED", "TESTED", "VALIDATED"],
+  "integration_scenarios": [
+    {
+      "event": "adam_speaks",
+      "camera_action": "Frame Adam in medium close-up or OTS; keep eyes readable",
+      "audio_action": "Start VO line; duck music -9 dB and ambience -4 dB",
+      "subtitle_action": "Display speaker name + synchronized subtitle if enabled",
+      "animation_action": "Trigger subtle facial/lip & blink expression clip",
+      "status": "PLANNED"
+    },
+    {
+      "event": "cinematic_start",
+      "camera_action": "Blend smoothly into planned shot sequence",
+      "audio_action": "Crossfade gameplay ambience; bring cinematic motif up gently",
+      "player_input": "Paused with skip affordance visible",
+      "status": "PLANNED"
+    },
+    {
+      "event": "gameplay_resume",
+      "camera_action": "Cubic ease back to third-person follow camera",
+      "audio_action": "Stop active VO cleanly; restore music & ambience over 900 ms",
+      "player_input": "Immediately unlocked after handoff",
+      "status": "PLANNED"
+    },
+    {
+      "event": "combat_start",
+      "camera_action": "Slightly widen FOV & preserve unobstructed combat sightline",
+      "audio_action": "Transition to tension music; activate cooldown-gated SFX",
+      "dialogue_policy": "Do not cut active story dialogue abruptly unless fatal event",
+      "status": "PLANNED"
+    }
+  ],
+  "validation_checklist": [
+    { "item": "SVG 2.0 assets generated & XML/ref validated (74/74)", "status": "VALIDATED" },
+    { "item": "Multi-resolution ICO containers generated & decoded (6/6, 16..256px)", "status": "VALIDATED" },
+    { "item": "Vector asset preview contact sheets generated (3/3)", "status": "VALIDATED" },
+    { "item": "ZIP package LORD_OF_SHADOW_VECTOR_ASSETS.zip created", "status": "VALIDATED" },
+    { "item": "Audio channel controller skeleton (ShadowAudioController.kt)", "status": "IMPLEMENTED" },
+    { "item": "Audio mixing, ducking, ambience & combat variation spec", "status": "IMPLEMENTED" },
+    { "item": "Pre-game prison dialogue script & camera direction spec", "status": "IMPLEMENTED" },
+    { "item": "Recorded voice acting WAV/OGG files", "status": "PLANNED" },
+    { "item": "Recorded/mixed music, ambience & combat SFX WAV/OGG files", "status": "PLANNED" },
+    { "item": "Runtime cinematic intro playback & lip-sync verification", "status": "PLANNED" },
+    { "item": "Audio interruption, cooldown & clipping stress tests on device", "status": "PLANNED" }
+  ]
+}

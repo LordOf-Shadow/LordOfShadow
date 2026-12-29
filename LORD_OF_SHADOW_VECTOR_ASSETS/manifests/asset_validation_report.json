@@ -1,0 +1,21 @@
+{
+  "project": "LORD OF SHADOW",
+  "package": "LORD_OF_SHADOW_VECTOR_ASSETS",
+  "renderer_note": "rsvg-convert/cairosvg/Pillow are unavailable in this build container; ICO PNG payloads and preview sheets were rendered via pure-Python RGBA rasterization using the identical vector geometry and color palette as the SVG 2.0 sources.",
+  "svg_total": 74,
+  "svg_validated": 74,
+  "svg_failed": 0,
+  "ico_total": 6,
+  "ico_validated": 6,
+  "ico_failed": 0,
+  "previews_present": [
+    "branding_preview.png",
+    "icon_collection_preview.png",
+    "svg_asset_preview.png"
+  ],
+  "statuses_used": [
+    "PLANNED",
+    "GENERATED",
+    "VALIDATED"
+  ]
+}

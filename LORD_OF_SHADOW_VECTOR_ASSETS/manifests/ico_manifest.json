@@ -1,0 +1,120 @@
+{
+  "total": 6,
+  "validated": 6,
+  "assets": [
+    {
+      "file": "ICO/lordofshadow.ico",
+      "status": "VALIDATED",
+      "valid": true,
+      "bytes": 70849,
+      "entry_count": 7,
+      "resolutions": [
+        "16x16",
+        "24x24",
+        "32x32",
+        "48x48",
+        "64x64",
+        "128x128",
+        "256x256"
+      ],
+      "rgba_transparency": true,
+      "sha256": "b446440e803fec869db32a447b349f97e5302b472283e9a6b1e55436081c853b",
+      "errors": []
+    },
+    {
+      "file": "ICO/lordofshadow_crystal.ico",
+      "status": "VALIDATED",
+      "valid": true,
+      "bytes": 59713,
+      "entry_count": 7,
+      "resolutions": [
+        "16x16",
+        "24x24",
+        "32x32",
+        "48x48",
+        "64x64",
+        "128x128",
+        "256x256"
+      ],
+      "rgba_transparency": true,
+      "sha256": "640c3325c6117fb375f3542bb229249173f335d94ad896ad014ab35063aff30d",
+      "errors": []
+    },
+    {
+      "file": "ICO/lordofshadow_emblem.ico",
+      "status": "VALIDATED",
+      "valid": true,
+      "bytes": 81180,
+      "entry_count": 7,
+      "resolutions": [
+        "16x16",
+        "24x24",
+        "32x32",
+        "48x48",
+        "64x64",
+        "128x128",
+        "256x256"
+      ],
+      "rgba_transparency": true,
+      "sha256": "a77682f82799cd157534dac79514fda747b310b7a137f0981847c9eb471145fe",
+      "errors": []
+    },
+    {
+      "file": "ICO/lordofshadow_game_icon.ico",
+      "status": "VALIDATED",
+      "valid": true,
+      "bytes": 38998,
+      "entry_count": 7,
+      "resolutions": [
+        "16x16",
+        "24x24",
+        "32x32",
+        "48x48",
+        "64x64",
+        "128x128",
+        "256x256"
+      ],
+      "rgba_transparency": true,
+      "sha256": "4316776798075e7a0d03df7f8a595dc634599f9a4cd655f3b9c3c8d8bb07fcdf",
+      "errors": []
+    },
+    {
+      "file": "ICO/lordofshadow_logo_icon.ico",
+      "status": "VALIDATED",
+      "valid": true,
+      "bytes": 75003,
+      "entry_count": 7,
+      "resolutions": [
+        "16x16",
+        "24x24",
+        "32x32",
+        "48x48",
+        "64x64",
+        "128x128",
+        "256x256"
+      ],
+      "rgba_transparency": true,
+      "sha256": "69b553bb2d6e476f882653c0e39d916b2b93b45fa79a88a8e9179b40e0dfb73c",
+      "errors": []
+    },
+    {
+      "file": "ICO/lordofshadow_pause_icon.ico",
+      "status": "VALIDATED",
+      "valid": true,
+      "bytes": 54129,
+      "entry_count": 7,
+      "resolutions": [
+        "16x16",
+        "24x24",
+        "32x32",
+        "48x48",
+        "64x64",
+        "128x128",
+        "256x256"
+      ],
+      "rgba_transparency": true,
+      "sha256": "7efebeb8450a7de6c558fc386025dbbff0bbec0dc6911c74fef22314b46524db",
+      "errors": []
+    }
+  ]
+}

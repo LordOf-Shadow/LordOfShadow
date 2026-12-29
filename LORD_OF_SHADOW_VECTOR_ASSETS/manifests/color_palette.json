@@ -1,0 +1,32 @@
+{
+  "gold": {
+    "bright": "#FFD700",
+    "primary": "#C99538",
+    "deep": "#8A5A16",
+    "highlight": "#FFF0A6"
+  },
+  "purple": {
+    "core": "#8A2BE2",
+    "bright": "#A855F7",
+    "deep": "#4B1677",
+    "shadow": "#21152E",
+    "specular": "#F1D9FF"
+  },
+  "silver": {
+    "light": "#D9D9E2",
+    "mid": "#9696A5",
+    "dark": "#454552"
+  },
+  "red": {
+    "bright": "#DC143C",
+    "mid": "#8B1525",
+    "deep": "#3B0B13",
+    "rim_light": "#F08C96"
+  },
+  "black_metal": {
+    "base": "#17131D",
+    "mid": "#211D27",
+    "highlight": "#332B3B",
+    "abyss": "#0A0710"
+  }
+}

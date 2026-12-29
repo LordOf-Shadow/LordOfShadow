@@ -1,0 +1,99 @@
+{
+  "project": "LORD OF SHADOW",
+  "spec_version": "1.0.0",
+  "status_legend": ["PLANNED", "IN PRODUCTION", "IMPLEMENTED", "TESTED", "VALIDATED"],
+  "existing_runtime_controller": {
+    "file": "core/audio/src/main/java/com/lordofshadow/game/audio/ShadowAudioController.kt",
+    "status": "IMPLEMENTED",
+    "note": "Channel controller exists in Kotlin; audio asset directories (app/src/main/assets/audio, core/audio/src/main/res/raw) currently contain no recorded WAV/OGG files."
+  },
+  "audio_categories": [
+    { "id": "master", "label": "Master Volume", "default_gain": 1.0, "target_lufs": -14.0, "status": "IMPLEMENTED" },
+    { "id": "music", "label": "Background Music", "default_gain": 0.65, "target_lufs": -18.0, "duck_on_dialogue_db": -9.0, "status": "PLANNED" },
+    { "id": "ambience", "label": "Environmental Ambience", "default_gain": 0.45, "target_lufs": -24.0, "duck_on_dialogue_db": -4.0, "status": "PLANNED" },
+    { "id": "dialogue", "label": "Character Dialogue", "default_gain": 0.95, "target_lufs": -14.0, "overlap_allowed": false, "status": "PLANNED" },
+    { "id": "voice", "label": "Character Voice Effort/Breathing", "default_gain": 0.80, "cooldown_ms": 900, "status": "PLANNED" },
+    { "id": "combat", "label": "Combat Sounds", "default_gain": 0.80, "max_simultaneous": 3, "cooldown_ms": 140, "status": "PLANNED" },
+    { "id": "footsteps", "label": "Footsteps", "default_gain": 0.42, "surface_variants": ["stone", "wood", "dirt", "metal"], "status": "PLANNED" },
+    { "id": "weapons", "label": "Weapons", "default_gain": 0.78, "variation_count": 4, "pitch_jitter_pct": 6, "status": "PLANNED" },
+    { "id": "magic", "label": "Magic Effects", "default_gain": 0.72, "reverb_send_max": 0.25, "status": "PLANNED" },
+    { "id": "ui", "label": "UI Sounds", "default_gain": 0.55, "max_duration_ms": 220, "status": "PLANNED" },
+    { "id": "cinematic", "label": "Cinematic Audio", "default_gain": 0.85, "fade_in_ms": 600, "fade_out_ms": 800, "status": "PLANNED" },
+    { "id": "enemy", "label": "Enemy Sounds", "default_gain": 0.74, "max_distance_m": 28, "status": "PLANNED" }
+  ],
+  "environment_profiles": {
+    "prison": {
+      "status": "PLANNED",
+      "base_bed": "Subtle cold draft through stone corridors (-26 LUFS)",
+      "layers": [
+        { "event": "distant_chains", "interval_sec": [14, 34], "probability": 0.45, "max_distance_m": 32 },
+        { "event": "torch_crackle", "positional": true, "radius_m": 8, "gain": 0.30 },
+        { "event": "distant_guard_footsteps", "interval_sec": [18, 42], "probability": 0.35, "context": "guard_patrol" },
+        { "event": "heavy_iron_gate", "trigger_only": true, "context": "gate_interact" }
+      ],
+      "max_concurrent_one_shots": 2,
+      "reverb_preset": "stone_chamber_subtle"
+    },
+    "forest": {
+      "status": "PLANNED",
+      "base_bed": "Gentle night wind and rustling canopy (-25 LUFS)",
+      "layers": [
+        { "event": "leaf_gust", "interval_sec": [12, 28], "probability": 0.50 },
+        { "event": "distant_owl_or_birds", "interval_sec": [26, 55], "probability": 0.30 }
+      ],
+      "max_concurrent_one_shots": 2,
+      "reverb_preset": "open_air_minimal"
+    },
+    "castle": {
+      "status": "PLANNED",
+      "base_bed": "Large vaulted interior air tone (-27 LUFS)",
+      "layers": [
+        { "event": "high_window_wind", "interval_sec": [16, 36], "probability": 0.40 },
+        { "event": "armor_shift_or_banner", "interval_sec": [22, 48], "probability": 0.32 }
+      ],
+      "max_concurrent_one_shots": 2,
+      "reverb_preset": "hall_controlled"
+    },
+    "caves": {
+      "status": "PLANNED",
+      "base_bed": "Low natural cavern resonance (-26 LUFS)",
+      "layers": [
+        { "event": "water_drop", "interval_sec": [6, 18], "probability": 0.55, "variation_count": 5 },
+        { "event": "pebble_settle", "interval_sec": [24, 52], "probability": 0.25 }
+      ],
+      "max_concurrent_one_shots": 2,
+      "reverb_preset": "cave_short_tail"
+    }
+  },
+  "character_voice_identities": [
+    { "id": "adam", "archetype": "Young resolute hero", "register": "Baritone-tenor", "delivery": "Grounded, quiet intensity, restrained anger", "recorded_assets_status": "PLANNED" },
+    { "id": "darius", "archetype": "Shadow King antagonist", "register": "Deep commanding bass-baritone", "delivery": "Calm, regal, measured authority", "recorded_assets_status": "PLANNED" },
+    { "id": "azran", "archetype": "Crimson Warrior", "register": "Warm strong baritone", "delivery": "Direct, disciplined, tactical urgency", "recorded_assets_status": "PLANNED" },
+    { "id": "kyle", "archetype": "Loyal veteran ally", "register": "Gravelly mid-low baritone", "delivery": "Protective, dry humor, weathered", "recorded_assets_status": "PLANNED" },
+    { "id": "mira", "archetype": "Shadow Sorceress", "register": "Rich mezzo-soprano", "delivery": "Composed, sharp wit, arcane poise", "recorded_assets_status": "PLANNED" },
+    { "id": "layan", "archetype": "Blue Royal Sorceress", "register": "Clear lyrical soprano", "delivery": "Insightful, empathetic, serene resolve", "recorded_assets_status": "PLANNED" },
+    { "id": "prison_guards", "archetype": "Rank-and-file sentries", "register": "Varied mid male voices (x3)", "delivery": "Weary, alert barks, never cartoonish", "recorded_assets_status": "PLANNED" },
+    { "id": "elite_guards", "archetype": "Armored royal knights", "register": "Deep muffled helm-filtered", "delivery": "Cold, disciplined, minimal words", "recorded_assets_status": "PLANNED" },
+    { "id": "shadow_creatures", "archetype": "Void/shadow entities", "register": "Sub-harmonic whisper layers", "delivery": "Sparse, eerie, non-fatiguing", "recorded_assets_status": "PLANNED" }
+  ],
+  "combat_audio_rules": {
+    "events": ["sword_swing", "sword_impact", "block_parry", "dodge_roll", "enemy_react", "player_damage", "magic_cast", "defeat", "boss_sting"],
+    "anti_fatigue": {
+      "min_identical_cooldown_ms": 140,
+      "min_variations_per_event": 4,
+      "max_active_combat_voices": 4,
+      "peak_limiter_dbfs": -1.0,
+      "dialogue_ducking_preserved": true
+    },
+    "status": "PLANNED"
+  },
+  "mixing_policy": {
+    "true_peak_ceiling_dbfs": -1.0,
+    "dialogue_music_duck_db": -9.0,
+    "dialogue_ambience_duck_db": -4.0,
+    "duck_attack_ms": 180,
+    "duck_release_ms": 650,
+    "scene_transition_crossfade_ms": 1200,
+    "hard_cuts_allowed": false
+  }
+}

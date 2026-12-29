@@ -1,0 +1,390 @@
+{
+  "project": "LORD OF SHADOW",
+  "schema_version": "1.0.0",
+  "format": "glTF 2.0 Binary (.glb)",
+  "target_platform": "Android (OpenGL ES 2.0)",
+  "tooling_status": {
+    "blender_installed_in_container": false,
+    "python_version": "3.11.2 (stdlib only)",
+    "blender_scripts_ready": [
+      "tools/blender/common_utils.py",
+      "tools/blender/build_adam.py"
+    ],
+    "pure_python_tools_ready": [
+      "tools/validation/validate_glb.py",
+      "tools/optimization/optimize_glb_report.py",
+      "tools/export/batch_export.py",
+      "tools/export/generate_adam_procedural_glb.py"
+    ]
+  },
+  "loader_compatibility": {
+    "GlbAssetLoader": "Single-mesh/merged-primitive static GLB v2, requires bufferView on all accessors, 16-bit index limit (<= 65535). Reads first material factors only; no embedded texture sampling, skinning, or animations.",
+    "GlbCharacterParser": "Multi-primitive rigged/animated/morph-target GLB v2 (meshes[0] only). Reads POSITION, NORMAL, TEXCOORD_0, JOINTS_0, WEIGHTS_0, skins[0], animations (rotation channels), embedded image metadata count."
+  },
+  "legacy_name_discrepancies": [
+    "adam_blockout.glb -> actual runtime file is app/src/main/assets/models/adam_hero.glb",
+    "guard_blockout.glb -> actual runtime file is app/src/main/assets/models/prison_guard.glb",
+    "cell_gate.glb -> actual runtime file is app/src/main/assets/models/prison_arch_gate.glb",
+    "prison_corridor.glb -> not present as standalone GLB on disk",
+    "shadow_cloak.glb -> not present as standalone GLB on disk (cloak integrated inside character meshes)",
+    "shadow_sanctum.glb -> not present as standalone GLB on disk (string ID 'shadow_sanctum' referenced in GameModels.kt)"
+  ],
+  "statuses": [
+    "PLANNED",
+    "GENERATED",
+    "VALIDATED",
+    "INTEGRATED"
+  ],
+  "assets": [
+    {
+      "id": "adam_hero_legacy_world",
+      "category": "character_world",
+      "status": "INTEGRATED",
+      "path": "app/src/main/assets/models/adam_hero.glb",
+      "source_script": "tools/assets/generate_3d_assets.py",
+      "vertices": 453,
+      "triangles": 360,
+      "bytes": 17836,
+      "loader": "GlbAssetLoader",
+      "notes": "Existing world-scene static mesh loaded by ShadowWorld3DRenderer."
+    },
+    {
+      "id": "prison_guard_legacy_world",
+      "category": "enemy_world",
+      "status": "INTEGRATED",
+      "path": "app/src/main/assets/models/prison_guard.glb",
+      "source_script": "tools/assets/generate_3d_assets.py",
+      "vertices": 357,
+      "triangles": 340,
+      "bytes": 14656,
+      "loader": "GlbAssetLoader"
+    },
+    {
+      "id": "warden_boss_legacy_world",
+      "category": "boss_world",
+      "status": "INTEGRATED",
+      "path": "app/src/main/assets/models/warden_boss.glb",
+      "source_script": "tools/assets/generate_3d_assets.py",
+      "vertices": 369,
+      "triangles": 360,
+      "bytes": 15156,
+      "loader": "GlbAssetLoader"
+    },
+    {
+      "id": "shadow_sword_legacy_world",
+      "category": "weapon_world",
+      "status": "INTEGRATED",
+      "path": "app/src/main/assets/models/shadow_sword.glb",
+      "source_script": "tools/assets/generate_3d_assets.py",
+      "vertices": 147,
+      "triangles": 152,
+      "bytes": 6812,
+      "loader": "GlbAssetLoader"
+    },
+    {
+      "id": "brazier",
+      "category": "prop",
+      "status": "INTEGRATED",
+      "path": "app/src/main/assets/models/brazier.glb",
+      "source_script": "tools/assets/generate_3d_assets.py",
+      "vertices": 120,
+      "triangles": 100,
+      "bytes": 5604,
+      "loader": "GlbAssetLoader"
+    },
+    {
+      "id": "iron_cage",
+      "category": "prop",
+      "status": "INTEGRATED",
+      "path": "app/src/main/assets/models/iron_cage.glb",
+      "source_script": "tools/assets/generate_3d_assets.py",
+      "vertices": 608,
+      "triangles": 504,
+      "bytes": 23656,
+      "loader": "GlbAssetLoader"
+    },
+    {
+      "id": "knight_statue",
+      "category": "prop",
+      "status": "INTEGRATED",
+      "path": "app/src/main/assets/models/knight_statue.glb",
+      "source_script": "tools/assets/generate_3d_assets.py",
+      "vertices": 333,
+      "triangles": 300,
+      "bytes": 13652,
+      "loader": "GlbAssetLoader"
+    },
+    {
+      "id": "prison_arch_gate",
+      "category": "environment",
+      "status": "INTEGRATED",
+      "path": "app/src/main/assets/models/prison_arch_gate.glb",
+      "source_script": "tools/assets/generate_3d_assets.py",
+      "vertices": 120,
+      "triangles": 60,
+      "bytes": 5396,
+      "loader": "GlbAssetLoader"
+    },
+    {
+      "id": "wooden_crate",
+      "category": "prop",
+      "status": "INTEGRATED",
+      "path": "app/src/main/assets/models/wooden_crate.glb",
+      "source_script": "tools/assets/generate_3d_assets.py",
+      "vertices": 120,
+      "triangles": 60,
+      "bytes": 5388,
+      "loader": "GlbAssetLoader"
+    },
+    {
+      "id": "blue_sorceress_gallery",
+      "category": "character_gallery",
+      "status": "INTEGRATED",
+      "paths": [
+        "app/src/main/assets/models/characters/blue_sorceress_lod0.glb",
+        "app/src/main/assets/models/characters/blue_sorceress_lod1.glb",
+        "app/src/main/assets/models/characters/blue_sorceress_lod2.glb"
+      ],
+      "reference": "public/assets/aistudio/file_00000000fb349210b62167f13a2e2c57_7c85181d.png",
+      "loader": "GlbCharacterParser",
+      "lods_triangles": {
+        "lod0": 6166,
+        "lod1": 3068,
+        "lod2": 2388
+      },
+      "bones": 40,
+      "animations": 21
+    },
+    {
+      "id": "shadow_sorceress_gallery",
+      "category": "character_gallery",
+      "status": "INTEGRATED",
+      "paths": [
+        "app/src/main/assets/models/characters/shadow_sorceress_lod0.glb",
+        "app/src/main/assets/models/characters/shadow_sorceress_lod1.glb",
+        "app/src/main/assets/models/characters/shadow_sorceress_lod2.glb"
+      ],
+      "reference": "public/assets/aistudio/file_000000000bd491f485f6fcd50020bbc8_ceda9cc7.png",
+      "loader": "GlbCharacterParser",
+      "lods_triangles": {
+        "lod0": 6134,
+        "lod1": 3036,
+        "lod2": 2356
+      },
+      "bones": 40,
+      "animations": 21
+    },
+    {
+      "id": "crimson_warrior_gallery",
+      "category": "character_gallery",
+      "status": "INTEGRATED",
+      "paths": [
+        "app/src/main/assets/models/characters/crimson_warrior_lod0.glb",
+        "app/src/main/assets/models/characters/crimson_warrior_lod1.glb",
+        "app/src/main/assets/models/characters/crimson_warrior_lod2.glb"
+      ],
+      "reference": "public/assets/aistudio/file_0000000014fc91f48e307a82a8903c2a_7abe449c.png",
+      "loader": "GlbCharacterParser",
+      "lods_triangles": {
+        "lod0": 4616,
+        "lod1": 2512,
+        "lod2": 1880
+      },
+      "bones": 40,
+      "animations": 21
+    },
+    {
+      "id": "shadow_king_gallery",
+      "category": "character_gallery",
+      "status": "INTEGRATED",
+      "paths": [
+        "app/src/main/assets/models/characters/shadow_king_lod0.glb",
+        "app/src/main/assets/models/characters/shadow_king_lod1.glb",
+        "app/src/main/assets/models/characters/shadow_king_lod2.glb"
+      ],
+      "reference": "public/assets/aistudio/file_00000000b45c91f4bcc4a74a3d3c18de_8396e62d.png",
+      "loader": "GlbCharacterParser",
+      "lods_triangles": {
+        "lod0": 5578,
+        "lod1": 3156,
+        "lod2": 2540
+      },
+      "bones": 40,
+      "animations": 21
+    },
+    {
+      "id": "adam_hero_v2",
+      "category": "hero",
+      "phase": 2,
+      "status": "VALIDATED",
+      "paths": [
+        "app/src/main/assets/models/characters/heroes/adam_lod0.glb",
+        "app/src/main/assets/models/characters/heroes/adam_lod1.glb",
+        "app/src/main/assets/models/characters/heroes/adam_lod2.glb"
+      ],
+      "exports": [
+        "production/exports/adam_lod0.glb",
+        "production/exports/adam_lod1.glb",
+        "production/exports/adam_lod2.glb"
+      ],
+      "blender_script": "tools/blender/build_adam.py",
+      "baseline_generator": "tools/export/generate_adam_procedural_glb.py",
+      "reference": "public/assets/aistudio/file_0000000009849210bdb0a2cce1f5162d_d6a854ad.png",
+      "target_poly_budget": {
+        "lod0": "12000-20000",
+        "lod1": "6000-10000",
+        "lod2": "2500-5000"
+      },
+      "actual_triangles": {
+        "lod0": 4616,
+        "lod1": 2512,
+        "lod2": 1880
+      },
+      "actual_bytes": {
+        "lod0": 1792176,
+        "lod1": 1665444,
+        "lod2": 638188
+      },
+      "bones": 40,
+      "animations": 21,
+      "authoring_note": "Procedural Python baseline validated for GlbAssetLoader and GlbCharacterParser. Run tools/blender/build_adam.py in Blender 4.0+ to produce sculpted organic hero geometry."
+    },
+    {
+      "id": "adam_shadow_sword",
+      "category": "weapon",
+      "phase": 2,
+      "status": "VALIDATED",
+      "path": "app/src/main/assets/models/weapons/adam_shadow_sword.glb",
+      "export": "production/exports/adam_shadow_sword.glb",
+      "blender_script": "tools/blender/build_adam.py",
+      "baseline_generator": "tools/export/generate_adam_procedural_glb.py",
+      "reference": "public/assets/aistudio/file_0000000009849210bdb0a2cce1f5162d_d6a854ad.png",
+      "target_poly_budget": "500-3000",
+      "actual_vertices": 471,
+      "actual_triangles": 157,
+      "actual_bytes": 17164,
+      "loader": "GlbAssetLoader",
+      "authoring_note": "Standalone dark runed greatsword procedural baseline with grip origin at (0,0,0)."
+    },
+    {
+      "id": "darius_shadow_king_v2",
+      "category": "villain",
+      "phase": 3,
+      "status": "PLANNED",
+      "target_path": "app/src/main/assets/models/characters/villains/darius_lod0.glb",
+      "reference": "public/assets/aistudio/file_00000000b45c91f4bcc4a74a3d3c18de_8396e62d.png",
+      "notes": "See integrated procedural gallery asset shadow_king_lod{0,1,2}.glb."
+    },
+    {
+      "id": "azran_crimson_warrior_v2",
+      "category": "ally",
+      "phase": 3,
+      "status": "PLANNED",
+      "target_path": "app/src/main/assets/models/characters/allies/azran_lod0.glb",
+      "reference": "public/assets/aistudio/file_0000000014fc91f48e307a82a8903c2a_7abe449c.png",
+      "notes": "See integrated procedural gallery asset crimson_warrior_lod{0,1,2}.glb."
+    },
+    {
+      "id": "kyle_v2",
+      "category": "ally",
+      "phase": 3,
+      "status": "PLANNED",
+      "target_path": "app/src/main/assets/models/characters/allies/kyle_lod0.glb"
+    },
+    {
+      "id": "mira_shadow_sorceress_v2",
+      "category": "ally",
+      "phase": 3,
+      "status": "PLANNED",
+      "target_path": "app/src/main/assets/models/characters/allies/mira_lod0.glb",
+      "reference": "public/assets/aistudio/file_000000000bd491f485f6fcd50020bbc8_ceda9cc7.png",
+      "notes": "See integrated procedural gallery asset shadow_sorceress_lod{0,1,2}.glb."
+    },
+    {
+      "id": "lian_blue_sorceress_v2",
+      "category": "ally",
+      "phase": 3,
+      "status": "PLANNED",
+      "target_path": "app/src/main/assets/models/characters/allies/lian_lod0.glb",
+      "reference": "public/assets/aistudio/file_00000000fb349210b62167f13a2e2c57_7c85181d.png",
+      "notes": "See integrated procedural gallery asset blue_sorceress_lod{0,1,2}.glb."
+    },
+    {
+      "id": "shadow_stalker",
+      "category": "enemy",
+      "phase": 4,
+      "status": "PLANNED",
+      "target_path": "app/src/main/assets/models/characters/enemies/shadow_stalker_lod0.glb"
+    },
+    {
+      "id": "darius_sword",
+      "category": "weapon",
+      "phase": 5,
+      "status": "PLANNED",
+      "target_path": "app/src/main/assets/models/weapons/darius_sword.glb"
+    },
+    {
+      "id": "darius_staff",
+      "category": "weapon",
+      "phase": 5,
+      "status": "PLANNED",
+      "target_path": "app/src/main/assets/models/weapons/darius_staff.glb"
+    },
+    {
+      "id": "chains_prop",
+      "category": "prop",
+      "phase": 5,
+      "status": "PLANNED",
+      "target_path": "app/src/main/assets/models/props/chains.glb"
+    },
+    {
+      "id": "wall_torch",
+      "category": "prop",
+      "phase": 5,
+      "status": "PLANNED",
+      "target_path": "app/src/main/assets/models/props/wall_torch.glb"
+    },
+    {
+      "id": "shadow_throne",
+      "category": "prop",
+      "phase": 5,
+      "status": "PLANNED",
+      "target_path": "app/src/main/assets/models/props/shadow_throne.glb"
+    },
+    {
+      "id": "prison_corridor",
+      "category": "environment",
+      "phase": 6,
+      "status": "PLANNED",
+      "target_path": "app/src/main/assets/models/environments/prison_corridor.glb"
+    },
+    {
+      "id": "cell_gate",
+      "category": "environment",
+      "phase": 6,
+      "status": "PLANNED",
+      "target_path": "app/src/main/assets/models/environments/cell_gate.glb"
+    },
+    {
+      "id": "shadow_sanctum",
+      "category": "environment",
+      "phase": 6,
+      "status": "PLANNED",
+      "target_path": "app/src/main/assets/models/environments/shadow_sanctum.glb"
+    },
+    {
+      "id": "shadow_orb_fx",
+      "category": "effect",
+      "phase": 7,
+      "status": "PLANNED",
+      "target_path": "app/src/main/assets/models/effects/shadow_orb.glb"
+    },
+    {
+      "id": "magic_rune_ring_fx",
+      "category": "effect",
+      "phase": 7,
+      "status": "PLANNED",
+      "target_path": "app/src/main/assets/models/effects/magic_rune_ring.glb"
+    }
+  ]
+}

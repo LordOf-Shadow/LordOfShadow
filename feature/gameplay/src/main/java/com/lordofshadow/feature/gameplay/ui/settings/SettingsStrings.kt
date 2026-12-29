@@ -94,7 +94,13 @@ data class SettingsCopy(
     val creditsBody: String,
     val licensesHeading: String,
     val licensesBody: String,
-    val followDeveloper: String
+    val followDeveloper: String,
+    val aboutWelcome: String,
+    val aboutDescription: String,
+    val aboutDeveloperShortLabel: String,
+    val connectWithUsLabel: String,
+    val backToSettingsLabel: String,
+    val copyrightShortText: String
 )
 
 fun settingsCopy(lang: GameLanguage): SettingsCopy = when (lang) {
@@ -190,7 +196,13 @@ fun settingsCopy(lang: GameLanguage): SettingsCopy = when (lang) {
         creditsBody = "تصميم وتطوير المحرك والواجهات: ALSTATH DEVE\n4 شخصيات ثلاثية الأبعاد (glTF 2.0) ومعرض تفاعلي\n20 مقطعاً صوتياً مدمجاً (موسيقى تفاعلية، طقس، مؤثرات)",
         licensesHeading = "الخطوط وتراخيص الأيقونات",
         licensesBody = "الخطوط: Cairo, Cinzel, Amiri — SIL Open Font License 1.1\nالأيقونات المرسومة: حزمة أصلية مستوحاة من أسلوب الخطوط الموحدة (ISC / Apache-2.0 / CC0 للعلامات).",
-        followDeveloper = "تابع حسابات المطور الرسمية"
+        followDeveloper = "تابع حسابات المطور الرسمية",
+        aboutWelcome = "مرحباً بك في عالم الظلال...",
+        aboutDescription = "لعبة Lord of Shadow هي تجربة ملحمية تجمع بين المغامرة، والاستكشاف، والمعارك في عالم مفتوح مليء بالأسرار والتحديات. استكشف العوالم، وواجه الأعداء، واكتب قصتك الخاصة في مملكة الظلال.",
+        aboutDeveloperShortLabel = "المطور",
+        connectWithUsLabel = "تواصل معنا",
+        backToSettingsLabel = "العودة إلى الإعدادات",
+        copyrightShortText = "جميع الحقوق محفوظة © 2026"
     )
     GameLanguage.FR -> SettingsCopy(
         windowTitle = "Paramètres", tabGeneral = "Général", tabGraphics = "Graphismes",
@@ -238,7 +250,13 @@ fun settingsCopy(lang: GameLanguage): SettingsCopy = when (lang) {
         copyrightText = "© 2026 ALSTATH DEVE — Tous droits réservés.",
         creditsHeading = "Crédits", creditsBody = "ALSTATH DEVE — Moteur OpenGL ES 2.0, 4 personnages glTF 2.0 et 20 pistes WAV.",
         licensesHeading = "Licences open-source", licensesBody = "Polices Cairo/Cinzel/Amiri (SIL OFL 1.1). Icônes vectorielles originales (ISC / Apache-2.0 / CC0).",
-        followDeveloper = "Suivre le développeur"
+        followDeveloper = "Suivre le développeur",
+        aboutWelcome = "Bienvenue dans le Monde des Ombres...",
+        aboutDescription = "Lord of Shadow est une aventure épique mêlant exploration et combat dans un monde ouvert rempli de secrets et de défis. Explorez les royaumes, affrontez vos ennemis et écrivez votre légende.",
+        aboutDeveloperShortLabel = "Développeur",
+        connectWithUsLabel = "Nous contacter",
+        backToSettingsLabel = "Retour aux paramètres",
+        copyrightShortText = "Tous droits réservés © 2026"
     )
     GameLanguage.DE -> SettingsCopy(
         windowTitle = "Einstellungen", tabGeneral = "Allgemein", tabGraphics = "Grafik",
@@ -286,7 +304,13 @@ fun settingsCopy(lang: GameLanguage): SettingsCopy = when (lang) {
         copyrightText = "© 2026 ALSTATH DEVE — Alle Rechte vorbehalten.",
         creditsHeading = "Credits", creditsBody = "ALSTATH DEVE — OpenGL ES 2.0 Engine, 4 glTF 2.0 Modelle und 20 WAV-Dateien.",
         licensesHeading = "Open-Source-Lizenzen", licensesBody = "Schriften Cairo/Cinzel/Amiri (SIL OFL 1.1). Vektor-Icons (ISC / Apache-2.0 / CC0).",
-        followDeveloper = "Entwickler folgen"
+        followDeveloper = "Entwickler folgen",
+        aboutWelcome = "Willkommen in der Welt der Schatten...",
+        aboutDescription = "Lord of Shadow ist ein episches Dark-Fantasy-Erlebnis voller Abenteuer, Erkundung und Kämpfe in einer offenen Welt voller Geheimnisse. Erkunde Reiche, stelle dich Feinden und schreibe deine Geschichte.",
+        aboutDeveloperShortLabel = "Entwickler",
+        connectWithUsLabel = "Kontakt",
+        backToSettingsLabel = "Zurück zu Einstellungen",
+        copyrightShortText = "Alle Rechte vorbehalten © 2026"
     )
     GameLanguage.ES -> SettingsCopy(
         windowTitle = "Ajustes", tabGeneral = "General", tabGraphics = "Gráficos",
@@ -334,7 +358,13 @@ fun settingsCopy(lang: GameLanguage): SettingsCopy = when (lang) {
         copyrightText = "© 2026 ALSTATH DEVE — Todos los derechos reservados.",
         creditsHeading = "Créditos", creditsBody = "ALSTATH DEVE — Motor OpenGL ES 2.0, 4 personajes glTF 2.0 y 20 pistas WAV.",
         licensesHeading = "Licencias open-source", licensesBody = "Fuentes Cairo/Cinzel/Amiri (SIL OFL 1.1). Iconos vectoriales (ISC / Apache-2.0 / CC0).",
-        followDeveloper = "Seguir al desarrollador"
+        followDeveloper = "Seguir al desarrollador",
+        aboutWelcome = "Bienvenido al Mundo de las Sombras...",
+        aboutDescription = "Lord of Shadow es una experiencia épica que combina aventura, exploración y combate en un mundo abierto lleno de secretos y desafíos. Explora reinos, enfrenta enemigos y escribe tu propia historia.",
+        aboutDeveloperShortLabel = "Desarrollador",
+        connectWithUsLabel = "Conéctate",
+        backToSettingsLabel = "Volver a Ajustes",
+        copyrightShortText = "Todos los derechos reservados © 2026"
     )
     GameLanguage.RU -> SettingsCopy(
         windowTitle = "Настройки", tabGeneral = "Общие", tabGraphics = "Графика",
@@ -382,7 +412,13 @@ fun settingsCopy(lang: GameLanguage): SettingsCopy = when (lang) {
         copyrightText = "© 2026 ALSTATH DEVE — Все права защищены.",
         creditsHeading = "Авторы", creditsBody = "ALSTATH DEVE — Движок OpenGL ES 2.0, 4 модели glTF 2.0 и 20 WAV-файлов.",
         licensesHeading = "Лицензии open-source", licensesBody = "Шрифты Cairo/Cinzel/Amiri (SIL OFL 1.1). Векторные иконки (ISC / Apache-2.0 / CC0).",
-        followDeveloper = "Подписаться на разработчика"
+        followDeveloper = "Подписаться на разработчика",
+        aboutWelcome = "Добро пожаловать в Мир Теней...",
+        aboutDescription = "Lord of Shadow — эпическое приключение в открытом мире, объединяющее исследование и сражения. Открывайте тайны, побеждайте врагов и создайте свою легенду в королевстве теней.",
+        aboutDeveloperShortLabel = "Разработчик",
+        connectWithUsLabel = "Свяжитесь с нами",
+        backToSettingsLabel = "Назад к настройкам",
+        copyrightShortText = "Все права защищены © 2026"
     )
     else -> SettingsCopy(
         windowTitle = "Settings",
@@ -392,7 +428,7 @@ fun settingsCopy(lang: GameLanguage): SettingsCopy = when (lang) {
         tabControls = "Controls",
         tabGameplay = "Gameplay",
         tabLanguage = "Language",
-        tabAbout = "About",
+        tabAbout = "About Game",
         saveSettings = "Save Settings",
         resetDefaults = "Reset Defaults",
         savedToast = "Saved",
@@ -476,6 +512,12 @@ fun settingsCopy(lang: GameLanguage): SettingsCopy = when (lang) {
         creditsBody = "Engine, UI & Assets: ALSTATH DEVE\n4 rigged 3D characters (glTF 2.0) + live Gallery\n20 bundled WAV audio cues (adaptive music, weather, SFX)",
         licensesHeading = "Fonts & Open-Source Attributions",
         licensesBody = "Fonts: Cairo, Cinzel, Amiri — SIL Open Font License 1.1\nIcons: Original minimal vector set following unified geometric standards (ISC / Apache-2.0 / CC0 brand marks).",
-        followDeveloper = "Follow the Developer"
+        followDeveloper = "Follow the Developer",
+        aboutWelcome = "Welcome to the World of Shadows...",
+        aboutDescription = "Lord of Shadow is an epic dark fantasy experience combining adventure, exploration, and combat in an open world filled with secrets and challenges. Explore realms, face enemies, and write your own story in the Kingdom of Shadows.",
+        aboutDeveloperShortLabel = "Developer",
+        connectWithUsLabel = "Connect With Us",
+        backToSettingsLabel = "Back to Settings",
+        copyrightShortText = "All rights reserved © 2026"
     )
 }

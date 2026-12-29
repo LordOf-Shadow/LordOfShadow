@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" version="2.0" width="64" height="64" viewBox="0 0 64 64">
+  <title>icon_sword</title>
+  <defs>
+    <!-- Gold Metallic Ramps -->
+    <linearGradient id="gold_metal_v" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFF0A6"/>
+      <stop offset="28%" stop-color="#FFD700"/>
+      <stop offset="68%" stop-color="#C99538"/>
+      <stop offset="100%" stop-color="#8A5A16"/>
+    </linearGradient>
+    <linearGradient id="gold_fill_h" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#6B3E0B"/>
+      <stop offset="22%" stop-color="#A86B14"/>
+      <stop offset="50%" stop-color="#E5A926"/>
+      <stop offset="78%" stop-color="#A86B14"/>
+      <stop offset="100%" stop-color="#6B3E0B"/>
+    </linearGradient>
+    <linearGradient id="gold_fill_selected" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#8A5A16"/>
+      <stop offset="24%" stop-color="#C99538"/>
+      <stop offset="50%" stop-color="#FFD700"/>
+      <stop offset="76%" stop-color="#C99538"/>
+      <stop offset="100%" stop-color="#8A5A16"/>
+    </linearGradient>
+    <linearGradient id="gold_fill_pressed" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#3F2407"/>
+      <stop offset="35%" stop-color="#7D4C0E"/>
+      <stop offset="50%" stop-color="#A66916"/>
+      <stop offset="65%" stop-color="#7D4C0E"/>
+      <stop offset="100%" stop-color="#3F2407"/>
+    </linearGradient>
+    <radialGradient id="gold_aura" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FFD700" stop-opacity="0.72"/>
+      <stop offset="55%" stop-color="#C99538" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#8A5A16" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Silver & Engraved Metallic Ramps -->
+    <linearGradient id="silver_metal_v" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#D9D9E2"/>
+      <stop offset="48%" stop-color="#9696A5"/>
+      <stop offset="100%" stop-color="#454552"/>
+    </linearGradient>
+    <linearGradient id="silver_metal_d" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#D9D9E2"/>
+      <stop offset="35%" stop-color="#9696A5"/>
+      <stop offset="70%" stop-color="#454552"/>
+      <stop offset="100%" stop-color="#D9D9E2"/>
+    </linearGradient>
+
+    <!-- Black Metallic Stone Surfaces -->
+    <linearGradient id="stone_panel_v" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#211D27"/>
+      <stop offset="40%" stop-color="#17131D"/>
+      <stop offset="80%" stop-color="#0E0A14"/>
+      <stop offset="100%" stop-color="#17131D"/>
+    </linearGradient>
+    <linearGradient id="secondary_fill_v" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#332B3B"/>
+      <stop offset="45%" stop-color="#21152E"/>
+      <stop offset="100%" stop-color="#17131D"/>
+    </linearGradient>
+    <linearGradient id="secondary_fill_selected" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#4B1677"/>
+      <stop offset="50%" stop-color="#2E1547"/>
+      <stop offset="100%" stop-color="#21152E"/>
+    </linearGradient>
+    <linearGradient id="disabled_fill_v" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#2B2830"/>
+      <stop offset="100%" stop-color="#17131D"/>
+    </linearGradient>
+
+    <!-- Purple Crystal & Arcane Ramps -->
+    <linearGradient id="purple_crystal_v" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#F1D9FF"/>
+      <stop offset="30%" stop-color="#A855F7"/>
+      <stop offset="70%" stop-color="#8A2BE2"/>
+      <stop offset="100%" stop-color="#4B1677"/>
+    </linearGradient>
+    <linearGradient id="purple_facet_l" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F1D9FF"/>
+      <stop offset="100%" stop-color="#A855F7"/>
+    </linearGradient>
+    <linearGradient id="purple_facet_r" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#8A2BE2"/>
+      <stop offset="100%" stop-color="#21152E"/>
+    </linearGradient>
+    <radialGradient id="purple_glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#A855F7" stop-opacity="0.82"/>
+      <stop offset="45%" stop-color="#8A2BE2" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#4B1677" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="purple_divider_h" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#4B1677" stop-opacity="0"/>
+      <stop offset="25%" stop-color="#8A2BE2" stop-opacity="0.7"/>
+      <stop offset="50%" stop-color="#F1D9FF" stop-opacity="1"/>
+      <stop offset="75%" stop-color="#8A2BE2" stop-opacity="0.7"/>
+      <stop offset="100%" stop-color="#4B1677" stop-opacity="0"/>
+    </linearGradient>
+
+    <!-- Crimson / Red Main Menu Ramps -->
+    <linearGradient id="red_fill_v" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#8B1525"/>
+      <stop offset="48%" stop-color="#5C0D18"/>
+      <stop offset="100%" stop-color="#3B0B13"/>
+    </linearGradient>
+    <linearGradient id="red_fill_selected" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#DC143C"/>
+      <stop offset="52%" stop-color="#8B1525"/>
+      <stop offset="100%" stop-color="#3B0B13"/>
+    </linearGradient>
+    <linearGradient id="red_metal_v" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#F08C96"/>
+      <stop offset="48%" stop-color="#DC143C"/>
+      <stop offset="100%" stop-color="#8B1525"/>
+    </linearGradient>
+    <radialGradient id="red_aura" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#DC143C" stop-opacity="0.62"/>
+      <stop offset="55%" stop-color="#8B1525" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#3B0B13" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Top Specular Sheen -->
+    <linearGradient id="sheen_v" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.30"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <path d="M46,10 L54,18 L24,48 L16,40 Z" fill="url(#silver_metal_v)" stroke="#17131D" stroke-width="1.6"/><path d="M12,34 L30,52" stroke="url(#gold_metal_v)" stroke-width="5" stroke-linecap="round"/><path d="M10,54 L20,44" stroke="#8A5A16" stroke-width="5" stroke-linecap="round"/><circle cx="10" cy="54" r="3.5" fill="#A855F7"/>
+</svg>

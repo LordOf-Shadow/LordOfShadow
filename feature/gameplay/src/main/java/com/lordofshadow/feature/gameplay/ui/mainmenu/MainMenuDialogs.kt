@@ -204,6 +204,8 @@ fun GothicSettingsDialog(
     previewBackground: (@Composable (Modifier) -> Unit)? = null,
     onPreviewCue: (AudioCue) -> Unit = {},
     onOpenSocial: (SocialPlatform) -> Unit = {},
+    onOpenAbout: () -> Unit = {},
+    onTabChanged: (Int) -> Unit = {},
     onUpdateSettings: (GameSettings) -> Unit,
     onDismiss: () -> Unit
 ) {
@@ -215,6 +217,8 @@ fun GothicSettingsDialog(
         previewBackground = previewBackground,
         onPreviewCue = onPreviewCue,
         onOpenSocial = onOpenSocial,
+        onOpenAbout = onOpenAbout,
+        onTabChanged = onTabChanged,
         onUpdateSettings = onUpdateSettings,
         onDismiss = onDismiss
     )

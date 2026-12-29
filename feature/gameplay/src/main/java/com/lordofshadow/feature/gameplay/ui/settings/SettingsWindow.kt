@@ -49,10 +49,12 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.lordofshadow.feature.gameplay.R
@@ -81,11 +83,13 @@ fun SettingsWindow(
     previewBackground: (@Composable (Modifier) -> Unit)? = null,
     onPreviewCue: (AudioCue) -> Unit = {},
     onOpenSocial: (SocialPlatform) -> Unit = {},
+    onOpenAbout: () -> Unit = {},
+    onTabChanged: (Int) -> Unit = {},
     onUpdateSettings: (GameSettings) -> Unit,
     onDismiss: () -> Unit
 ) {
     val copy = remember(settings.language) { settingsCopy(settings.language) }
-    var selectedTab by remember(initialTab) { mutableIntStateOf(initialTab.coerceIn(0, 6)) }
+    var selectedTab by remember(initialTab) { mutableIntStateOf(initialTab.coerceIn(0, 5)) }
     var visible by remember { mutableStateOf(settings.reducedMotion) }
     var showSavedToast by remember { mutableStateOf(false) }
 
@@ -116,9 +120,11 @@ fun SettingsWindow(
             SettingsNavItem(SettingsTab.AUDIO, R.drawable.ic_set_volume, copy.tabAudio),
             SettingsNavItem(SettingsTab.CONTROLS, R.drawable.ic_set_gamepad, copy.tabControls),
             SettingsNavItem(SettingsTab.GAMEPLAY, R.drawable.ic_set_attack, copy.tabGameplay),
-            SettingsNavItem(SettingsTab.LANGUAGE, R.drawable.ic_set_globe, copy.tabLanguage),
-            SettingsNavItem(SettingsTab.ABOUT, R.drawable.ic_set_info, copy.tabAbout)
+            SettingsNavItem(SettingsTab.LANGUAGE, R.drawable.ic_set_globe, copy.tabLanguage)
         )
+    }
+    val aboutNavItem = remember(copy) {
+        SettingsNavItem(SettingsTab.ABOUT, R.drawable.ic_set_info, copy.tabAbout)
     }
 
     Box(
@@ -259,8 +265,7 @@ fun SettingsWindow(
                                     SettingsTab.AUDIO -> AudioSettingsTab(settings, copy, onPreviewCue, onUpdateSettings)
                                     SettingsTab.CONTROLS -> ControlsSettingsTab(settings, copy, onUpdateSettings)
                                     SettingsTab.GAMEPLAY -> GameplaySettingsTab(settings, copy, onUpdateSettings)
-                                    SettingsTab.LANGUAGE -> LanguageSettingsTab(settings, copy, onUpdateSettings)
-                                    else -> AboutSettingsTab(gameTitle, copy, onOpenSocial)
+                                    else -> LanguageSettingsTab(settings, copy, onUpdateSettings)
                                 }
                             }
                         }
@@ -281,10 +286,24 @@ fun SettingsWindow(
                                         selected = selectedTab == item.index,
                                         onClick = {
                                             selectedTab = item.index
+                                            onTabChanged(item.index)
                                             onPreviewCue(AudioCue.SFX_UI_SELECT)
                                         }
                                     )
                                 }
+                                GoldDivider(
+                                    withVioletGem = false,
+                                    height = 10.dp,
+                                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                                )
+                                SidebarAboutButton(
+                                    item = aboutNavItem,
+                                    onClick = {
+                                        onPreviewCue(AudioCue.SFX_UI_SELECT)
+                                        onTabChanged(selectedTab)
+                                        onOpenAbout()
+                                    }
+                                )
                             }
                             tabContent(Modifier.weight(1f).fillMaxHeight())
                         }
@@ -300,10 +319,20 @@ fun SettingsWindow(
                                         selected = selectedTab == item.index,
                                         onClick = {
                                             selectedTab = item.index
+                                            onTabChanged(item.index)
                                             onPreviewCue(AudioCue.SFX_UI_SELECT)
                                         }
                                     )
                                 }
+                                CompactTopTabChip(
+                                    item = aboutNavItem,
+                                    selected = false,
+                                    onClick = {
+                                        onPreviewCue(AudioCue.SFX_UI_SELECT)
+                                        onTabChanged(selectedTab)
+                                        onOpenAbout()
+                                    }
+                                )
                             }
                             tabContent(Modifier.weight(1f).fillMaxWidth())
                         }
@@ -385,6 +414,59 @@ private fun SidebarNavButton(item: SettingsNavItem, selected: Boolean, onClick: 
                 color = if (selected) GameColors.SettingsGoldBright else GameColors.SettingsText,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
+            )
+        }
+    }
+}
+
+@Composable
+private fun SidebarAboutButton(item: SettingsNavItem, onClick: () -> Unit) {
+    Surface(
+        color = GameColors.SettingsCardBg,
+        shape = RoundedCornerShape(12.dp),
+        border = BorderStroke(1.dp, GameColors.SettingsGold.copy(alpha = 0.42f)),
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(48.dp)
+            .clip(RoundedCornerShape(12.dp))
+            .clickable(onClick = onClick)
+            .testTag("settings_open_about_button")
+    ) {
+        Row(
+            modifier = Modifier.fillMaxSize().padding(horizontal = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                modifier = Modifier.weight(1f)
+            ) {
+                Icon(
+                    painter = painterResource(id = item.iconRes),
+                    contentDescription = null,
+                    tint = GameColors.SettingsGoldBright,
+                    modifier = Modifier.size(19.dp)
+                )
+                Text(
+                    text = item.label,
+                    fontSize = 12.5.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = GameColors.SettingsGoldBright,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+            val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+            Icon(
+                painter = painterResource(id = R.drawable.ic_arrow_chevron),
+                contentDescription = null,
+                tint = GameColors.SettingsGold.copy(alpha = 0.8f),
+                modifier = Modifier
+                    .size(16.dp)
+                    .graphicsLayer {
+                        if (isRtl) rotationZ = 180f
+                    }
             )
         }
     }
