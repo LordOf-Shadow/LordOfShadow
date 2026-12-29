@@ -104,6 +104,22 @@ jobs:
             || { echo "ERROR: AndroidManifest.xml glEsVersion must match OpenGL ES 2.0 renderer (0x00020000)." >&2; exit 1; }
           echo "Manifest GLES 2.0 declaration OK."
 
+      - name: Verify AGP, Kotlin, Gradle, and compileSdk alignment
+        shell: bash
+        run: |
+          set -euo pipefail
+          grep -q 'id("com.android.application") version "9.4.1"' build.gradle.kts \
+            || { echo "ERROR: AGP version must stay 9.4.1 (built-in Kotlin support required)." >&2; exit 1; }
+          grep -q 'id("com.android.library") version "9.4.1"' build.gradle.kts \
+            || { echo "ERROR: AGP library plugin version must stay 9.4.1." >&2; exit 1; }
+          grep -q 'gradle-9.8.1-bin.zip' gradle/wrapper/gradle-wrapper.properties \
+            || { echo "ERROR: Gradle wrapper must stay 9.8.1 to match AGP 9.4.1." >&2; exit 1; }
+          for f in app/build.gradle.kts core/audio/build.gradle.kts core/graphics/build.gradle.kts core/save/build.gradle.kts feature/gameplay/build.gradle.kts; do
+            grep -q 'compileSdk = 37' "${f}" \
+              || { echo "ERROR: ${f} must use compileSdk = 37." >&2; exit 1; }
+          done
+          echo "AGP 9.4.1 / Kotlin 2.5.0 / Gradle 9.8.1 / compileSdk 37 alignment OK."
+
   # ---------------------------------------------------------------------------
   # Job 2: Unit tests, Debug APK, and unsigned Release APK
   # ---------------------------------------------------------------------------

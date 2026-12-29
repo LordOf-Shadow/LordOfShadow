@@ -5,7 +5,7 @@ plugins {
 
 android {
     namespace = "com.lordofshadow.feature.gameplay"
-    compileSdk = 36
+    compileSdk = 37
 
     defaultConfig {
         minSdk = 24
