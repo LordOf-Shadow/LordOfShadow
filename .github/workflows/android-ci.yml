@@ -1,3 +1,4 @@
+
 name: CinematicLife Android CI
 
 on:
@@ -17,153 +18,68 @@ jobs:
   validate-and-build:
     runs-on: ubuntu-latest
     timeout-minutes: 45
+
     steps:
-      - name: Checkout repository
+      # ------------------------------------------
+      # 1. Checkout repository
+      # ------------------------------------------
+      - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Set up JDK 21 (Temurin)
+      # ------------------------------------------
+      # 2. Java 21
+      # ------------------------------------------
+      - name: Set up JDK 21
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '21'
 
-      - name: Configure preinstalled Android SDK and install API 37
-        shell: bash
-        run: |
-          set -euo pipefail
-          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
-          echo "ANDROID_HOME=${SDK_ROOT}" >> "$GITHUB_ENV"
-          echo "ANDROID_SDK_ROOT=${SDK_ROOT}" >> "$GITHUB_ENV"
+      # ------------------------------------------
+      # 3. Android SDK
+      # ------------------------------------------
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
 
-          # Locate the newest preinstalled cmdline-tools without calling deprecated 'tools' package
-          if [ -x "${SDK_ROOT}/cmdline-tools/latest/bin/sdkmanager" ]; then
-            SDKMANAGER="${SDK_ROOT}/cmdline-tools/latest/bin/sdkmanager"
-          else
-            SDKMANAGER="$(find "${SDK_ROOT}/cmdline-tools" -name sdkmanager -type f 2>/dev/null | sort -V | tail -n 1)"
-          fi
+      - name: Install Android SDK 37
+        run: sdkmanager 'platforms;android-37' 'build-tools;37.0.0' 'platform-tools'
 
-          if [ -z "${SDKMANAGER}" ] || [ ! -x "${SDKMANAGER}" ]; then
-            echo "ERROR: sdkmanager not found under ${SDK_ROOT}/cmdline-tools"
-            exit 1
-          fi
+      # ------------------------------------------
+      # 4. Gradle
+      # ------------------------------------------
+      - name: Set up Gradle and cache
+        uses: gradle/actions/setup-gradle@v4
 
-          echo "Using sdkmanager: ${SDKMANAGER}"
-          yes | "${SDKMANAGER}" --licenses >/dev/null || true
-
-          # Prefer platforms;android-37.0 if listed, otherwise fall back to platforms;android-37
-          PLATFORM_PKG="platforms;android-37"
-          if "${SDKMANAGER}" --list 2>/dev/null | grep -q "platforms;android-37.0"; then
-            PLATFORM_PKG="platforms;android-37.0"
-          fi
-
-          echo "Installing ${PLATFORM_PKG}, build-tools;37.0.0, platform-tools..."
-          "${SDKMANAGER}" --install "${PLATFORM_PKG}" "build-tools;37.0.0" "platform-tools"
-          echo "$(dirname "${SDKMANAGER}")" >> "$GITHUB_PATH"
-          echo "${SDK_ROOT}/platform-tools" >> "$GITHUB_PATH"
-
-      - name: Make Gradle wrapper executable
+      - name: Make wrapper executable
         run: chmod +x ./gradlew
 
-      - name: Set up Gradle cache
-        uses: gradle/actions/setup-gradle@v4
-        with:
-          cache-read-only: false
+      # ------------------------------------------
+      # 5. Validate assets
+      # ------------------------------------------
+      - name: Validate production manifests and assets
+        run: python3 tools/validate_assets.py
 
-      - name: Clean stale pre-migration Kotlin files (ephemeral CI workspace)
-        shell: bash
-        run: |
-          set -euo pipefail
-          CANONICAL_FILES="$(mktemp)"
-          cat > "${CANONICAL_FILES}" << 'EOF'
-          app/src/main/java/com/lordofshadow/game/MainActivity.kt
-          core/ai/src/main/java/com/lordofshadow/game/ai/GuardPerception.kt
-          core/ai/src/test/java/com/lordofshadow/game/ai/GuardPerceptionTest.kt
-          core/animation/src/main/java/com/lordofshadow/core/animation/AnimationStateMachine.kt
-          core/assets/src/main/java/com/lordofshadow/core/assets/AssetRegistry.kt
-          core/audio/src/main/java/com/lordofshadow/game/audio/ShadowAudioController.kt
-          core/common/src/main/java/com/lordofshadow/core/common/Primitives.kt
-          core/engine/src/main/java/com/lordofshadow/core/engine/FrameClock.kt
-          core/engine/src/test/java/com/lordofshadow/core/engine/FrameClockTest.kt
-          core/graphics/src/main/java/com/lordofshadow/core/graphics/ShadowWorldCanvas.kt
-          core/graphics/src/main/java/com/lordofshadow/core/graphics/gl/CharacterViewer3DView.kt
-          core/graphics/src/main/java/com/lordofshadow/core/graphics/gl/GlbAssetLoader.kt
-          core/graphics/src/main/java/com/lordofshadow/core/graphics/gl/GlbCharacterParser.kt
-          core/graphics/src/main/java/com/lordofshadow/core/graphics/gl/Shadow3DMeshes.kt
-          core/graphics/src/main/java/com/lordofshadow/core/graphics/gl/Shadow3DShaders.kt
-          core/graphics/src/main/java/com/lordofshadow/core/graphics/gl/ShadowProceduralTextures.kt
-          core/graphics/src/main/java/com/lordofshadow/core/graphics/gl/ShadowWorld3DRenderer.kt
-          core/graphics/src/main/java/com/lordofshadow/core/graphics/gl/ShadowWorld3DView.kt
-          core/graphics/src/main/java/com/lordofshadow/core/graphics/gl/ThirdPersonCamera.kt
-          core/graphics/src/test/java/com/lordofshadow/core/graphics/gl/CharacterPipelineTest.kt
-          core/graphics/src/test/java/com/lordofshadow/core/graphics/gl/ThirdPersonEngineTest.kt
-          core/input/src/main/java/com/lordofshadow/core/input/TouchInputMapper.kt
-          core/input/src/test/java/com/lordofshadow/core/input/TouchInputMapperTest.kt
-          core/physics/src/main/java/com/lordofshadow/game/world/CollisionResolver.kt
-          core/physics/src/test/java/com/lordofshadow/game/world/CollisionResolverTest.kt
-          core/save/src/main/java/com/lordofshadow/game/save/CheckpointRepository.kt
-          data/src/main/java/com/lordofshadow/data/content/ContentRepository.kt
-          data/src/test/java/com/lordofshadow/data/content/ContentRepositoryTest.kt
-          domain/src/main/java/com/lordofshadow/game/gameplay/GameModels.kt
-          domain/src/main/java/com/lordofshadow/game/gameplay/GameSimulation.kt
-          domain/src/main/java/com/lordofshadow/game/gameplay/WorldBlueprint.kt
-          domain/src/test/java/com/lordofshadow/game/gameplay/GameSimulationTest.kt
-          domain/src/test/java/com/lordofshadow/game/gameplay/TpsSystemsTest.kt
-          feature/gameplay/src/main/java/com/lordofshadow/feature/gameplay/GameStrings.kt
-          feature/gameplay/src/main/java/com/lordofshadow/feature/gameplay/LordOfShadowGameRoot.kt
-          feature/gameplay/src/main/java/com/lordofshadow/feature/gameplay/ShadowTheme.kt
-          feature/gameplay/src/main/java/com/lordofshadow/feature/gameplay/config/SocialLinksConfig.kt
-          feature/gameplay/src/main/java/com/lordofshadow/feature/gameplay/ui/components/AnimatedBackground.kt
-          feature/gameplay/src/main/java/com/lordofshadow/feature/gameplay/ui/components/FantasyButton.kt
-          feature/gameplay/src/main/java/com/lordofshadow/feature/gameplay/ui/components/GameLogo.kt
-          feature/gameplay/src/main/java/com/lordofshadow/feature/gameplay/ui/components/GoldDivider.kt
-          feature/gameplay/src/main/java/com/lordofshadow/feature/gameplay/ui/components/UtilityIconButton.kt
-          feature/gameplay/src/main/java/com/lordofshadow/feature/gameplay/ui/components/VersionLabel.kt
-          feature/gameplay/src/main/java/com/lordofshadow/feature/gameplay/ui/dialogs/CharacterGalleryDialog.kt
-          feature/gameplay/src/main/java/com/lordofshadow/feature/gameplay/ui/hud/GameplayHud.kt
-          feature/gameplay/src/main/java/com/lordofshadow/feature/gameplay/ui/mainmenu/MainMenuAnimations.kt
-          feature/gameplay/src/main/java/com/lordofshadow/feature/gameplay/ui/mainmenu/MainMenuComponents.kt
-          feature/gameplay/src/main/java/com/lordofshadow/feature/gameplay/ui/mainmenu/MainMenuDialogs.kt
-          feature/gameplay/src/main/java/com/lordofshadow/feature/gameplay/ui/mainmenu/MainMenuExtrasDialogs.kt
-          feature/gameplay/src/main/java/com/lordofshadow/feature/gameplay/ui/mainmenu/MainMenuScreen.kt
-          feature/gameplay/src/main/java/com/lordofshadow/feature/gameplay/ui/mainmenu/MainMenuState.kt
-          feature/gameplay/src/main/java/com/lordofshadow/feature/gameplay/ui/theme/GameColors.kt
-          feature/gameplay/src/main/java/com/lordofshadow/feature/gameplay/ui/theme/GameDimensions.kt
-          feature/gameplay/src/main/java/com/lordofshadow/feature/gameplay/ui/theme/GameTheme.kt
-          feature/gameplay/src/main/java/com/lordofshadow/feature/gameplay/ui/theme/GameTypography.kt
-          EOF
+      # ------------------------------------------
+      # 6. Asset pipeline tests
+      # ------------------------------------------
+      - name: Test asset-pipeline safety
+        run: python3 -m unittest discover -s tools/tests -v
 
-          REMOVED=0
-          while IFS= read -r file; do
-            rel="${file#./}"
-            if ! grep -qxF "${rel}" "${CANONICAL_FILES}"; then
-              echo "Removing stale legacy Kotlin file in CI workspace: ${rel}"
-              rm -f "${file}"
-              REMOVED=$((REMOVED + 1))
-            fi
-          done < <(find . -type f -name "*.kt" -not -path "*/build/*" -not -path "./.gradle/*" | sort)
-          rm -f "${CANONICAL_FILES}"
-          echo "Stale legacy Kotlin files removed in CI workspace: ${REMOVED}"
+      # ------------------------------------------
+      # 7. Gameplay smoke test
+      # ------------------------------------------
+      - name: Smoke-test prison escape and progression
+        run: ./scripts/run_gameplay_smoke.sh
 
-          # Print any .java files for quick diagnostics (none expected)
-          find . -type f -name "*.java" -not -path "*/build/*" -not -path "./.gradle/*" | sort || true
+      # ------------------------------------------
+      # 8. Core systems smoke test
+      # ------------------------------------------
+      - name: Smoke-test core services and content repository
+        run: ./scripts/run_core_systems_smoke.sh
 
-      - name: Ensure debug.keystore exists for CI debug APK signing
-        shell: bash
-        run: |
-          set -euo pipefail
-          if [ ! -f debug.keystore ]; then
-            echo "Generating ephemeral debug.keystore for CI debug build..."
-            keytool -genkeypair -noprompt \
-              -keystore debug.keystore \
-              -storepass android \
-              -alias androiddebugkey \
-              -keypass android \
-              -keyalg RSA -keysize 2048 -validity 10000 \
-              -dname "CN=Android Debug,O=Android,C=US"
-          else
-            echo "Using repository debug.keystore."
-          fi
-
+      # ------------------------------------------
+      # 9. JVM unit tests
+      # ------------------------------------------
       - name: Run JVM unit tests across core, domain, and data modules
         run: >-
           ./gradlew --no-daemon --stacktrace
@@ -178,30 +94,92 @@ jobs:
           :domain:test
           :data:test
 
-      - name: Assemble Android Debug APK and unsigned Release APK
-        run: ./gradlew --no-daemon --stacktrace :app:assembleDebug :app:assembleRelease
-
-      - name: Verify APK outputs
+      # ------------------------------------------
+      # 10. GLB failure diagnostics
+      # Runs even when JVM tests fail.
+      # ------------------------------------------
+      - name: Print GLB Test Failure Details
+        if: always()
         shell: bash
         run: |
-          set -euo pipefail
-          ls -lh app/build/outputs/apk/debug/*.apk
-          ls -lh app/build/outputs/apk/release/*.apk
+          set -u
 
-      - name: Upload Debug APK artifact
+          echo "=========================================="
+          echo "LORD OF SHADOW - GLB TEST FAILURE DETAILS"
+          echo "=========================================="
+
+          REPORT_DIR="core/graphics/build/test-results/testDebugUnitTest"
+
+          if [ ! -d "$REPORT_DIR" ]; then
+            echo "ERROR: Test results directory not found."
+            echo "Searching for available test reports..."
+
+            find core/graphics/build \
+              -type d \
+              -name "test-results" \
+              -print 2>/dev/null || true
+
+            exit 0
+          fi
+
+          XML_COUNT=0
+
+          while IFS= read -r -d '' file; do
+            XML_COUNT=$((XML_COUNT + 1))
+
+            echo ""
+            echo "------------------------------------------"
+            echo "REPORT FILE: $file"
+            echo "------------------------------------------"
+
+            cat "$file"
+
+            echo ""
+          done < <(
+            find "$REPORT_DIR" \
+              -type f \
+              -name "*.xml" \
+              -print0
+          )
+
+          echo ""
+          echo "=========================================="
+          echo "XML REPORTS FOUND: $XML_COUNT"
+          echo "GLB DIAGNOSTICS COMPLETED"
+          echo "=========================================="
+
+      # ------------------------------------------
+      # 11. Resolve Android dependencies
+      # ------------------------------------------
+      - name: Resolve Android dependency graph
+        run: ./gradlew --no-daemon :app:dependencies
+
+      # ------------------------------------------
+      # 12. Build Debug and Release APK
+      # ------------------------------------------
+      - name: Assemble Android debug and release APKs
+        run: ./gradlew --no-daemon :app:assembleDebug :app:assembleRelease
+
+      # ------------------------------------------
+      # 13. Upload Debug APK
+      # ------------------------------------------
+      - name: Upload debug APK
         if: success()
         uses: actions/upload-artifact@v4
         with:
-          name: lord-of-shadow-debug-apk
+          name: cinematiclife-debug-apk
           path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 14
 
-      - name: Upload Release APK artifact (unsigned)
+      # ------------------------------------------
+      # 14. Upload Release APK
+      # ------------------------------------------
+      - name: Upload release APK (unsigned unless signing is configured)
         if: success()
         uses: actions/upload-artifact@v4
         with:
-          name: lord-of-shadow-release-unsigned-apk
+          name: cinematiclife-release-apk
           path: app/build/outputs/apk/release/*.apk
           if-no-files-found: error
           retention-days: 14
