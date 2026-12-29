@@ -15,7 +15,7 @@
   "textures": [],
   "materials": [],
   "lighting_profile": null,
-  "collision_geometry": "core/physics/src/main/kotlin/com/lordofshadow/game/world/WorldCollision.kt",
+  "collision_geometry": "core/physics/src/main/java/com/lordofshadow/game/world/WorldCollision.kt",
   "navigation_data": null,
   "ambient_audio": [
     "prison_drone",
