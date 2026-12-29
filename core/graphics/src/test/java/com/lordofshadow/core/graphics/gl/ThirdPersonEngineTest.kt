@@ -1,4 +1,3 @@
-
 package com.lordofshadow.core.graphics.gl
 
 import org.junit.Assert.assertEquals
