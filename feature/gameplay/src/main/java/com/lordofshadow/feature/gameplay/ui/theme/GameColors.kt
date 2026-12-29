@@ -50,4 +50,17 @@ object GameColors {
     val BrandYouTube = Color(0xFFFF0000)
     val BrandTelegram = Color(0xFF229ED9)
     val BrandWhatsApp = Color(0xFF25D366)
+
+    // Unified Settings Window Design System
+    val SettingsBg = Color(0xFF08070D)
+    val SettingsSecondaryBg = Color(0xFF12101A)
+    val SettingsCardBg = Color(0xFF17131F)
+    val SettingsGold = Color(0xFFD8B46A)
+    val SettingsGoldBright = Color(0xFFF3D58B)
+    val SettingsPurple = Color(0xFF8129E8)
+    val SettingsPurpleLight = Color(0xFFB66AFF)
+    val SettingsText = Color(0xFFF4EFE6)
+    val SettingsTextSecondary = Color(0xFFA9A0B2)
+    val SettingsDanger = Color(0xFFC94A55)
+    val SettingsSuccess = Color(0xFF55B98A)
 }

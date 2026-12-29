@@ -208,29 +208,76 @@ data class CheckpointData(
 )
 
 data class GameSettings(
+    // General
+    val autoSaveEnabled: Boolean = true,
+    val notificationsEnabled: Boolean = true,
+    val combatAssistEnabled: Boolean = true,
+    val vibrationEnabled: Boolean = true,
+    val subtitlesEnabled: Boolean = true,
+    val autoCameraFollow: Boolean = true,
+    val uiScale: Float = 1.0f,
+    // Audio (9 independent channels + global mute)
+    val muteAll: Boolean = false,
     val masterVolume: Float = 1.0f,
     val musicEnabled: Boolean = true,
+    val adaptiveMusicEnabled: Boolean = true,
+    val combatSfxEnabled: Boolean = true,
+    val swordSfxEnabled: Boolean = true,
+    val enemySfxEnabled: Boolean = true,
     val ambienceEnabled: Boolean = true,
     val sfxEnabled: Boolean = true,
+    val uiSfxEnabled: Boolean = true,
     val dialogueEnabled: Boolean = true,
     val musicVolume: Float = 0.72f,
+    val adaptiveMusicVolume: Float = 0.78f,
+    val combatSfxVolume: Float = 0.88f,
+    val swordSfxVolume: Float = 0.90f,
+    val enemySfxVolume: Float = 0.80f,
     val ambienceVolume: Float = 0.50f,
     val sfxVolume: Float = 0.85f,
+    val uiSfxVolume: Float = 0.70f,
     val dialogueVolume: Float = 0.90f,
+    // Graphics
+    val quality: GraphicsQuality = GraphicsQuality.HIGH,
     val renderScale: Float = 1.0f,
+    val shadowQuality: Int = 2, // 0=Off, 1=Low, 2=High, 3=Ultra
+    val textureQuality: Int = 2, // 0=Low, 1=Medium, 2=High
+    val antiAliasingEnabled: Boolean = false,
     val effectsEnabled: Boolean = true,
-    val frameRateLimit: Int = 60,
+    val viewDistance: Float = 1.0f,
+    val frameRateLimit: Int = 60, // 30, 45, 60, 90
+    // Controls
     val hudButtonScale: Float = 1.0f,
     val hudButtonOpacity: Float = 0.92f,
+    val joystickSize: Float = 1.0f,
+    val joystickSensitivity: Float = 1.0f,
     val touchSensitivity: Float = 1.0f,
     val cameraSensitivity: Float = 1.0f,
-    val vibrationEnabled: Boolean = true,
+    val showAttackBtn: Boolean = true,
+    val showHeavyAttackBtn: Boolean = true,
+    val showDodgeBtn: Boolean = true,
+    val showBlockBtn: Boolean = true,
+    val showJumpBtn: Boolean = true,
+    val showSprintBtn: Boolean = true,
+    val showShadowBtn: Boolean = true,
+    val showInteractBtn: Boolean = true,
+    val hudLayoutOffsets: String = "",
+    // Gameplay
+    val targetLockEnabled: Boolean = true,
+    val damageIndicatorsEnabled: Boolean = true,
+    val tutorialHintsEnabled: Boolean = true,
+    val autoInteractEnabled: Boolean = false,
+    // Accessibility & misc
     val reducedMotion: Boolean = false,
     val notificationsRead: Boolean = false,
     val dailyRewardClaimedEpochDay: Long = 0L,
-    val quality: GraphicsQuality = GraphicsQuality.HIGH,
     val language: GameLanguage = GameLanguage.AR
-)
+) {
+    companion object {
+        fun defaults(keepLanguage: GameLanguage = GameLanguage.AR): GameSettings =
+            GameSettings(language = keepLanguage)
+    }
+}
 
 data class InteractPrompt(
     val label: String,

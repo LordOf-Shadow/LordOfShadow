@@ -24,6 +24,12 @@ fun ShadowWorld3DView(
     cameraPitchRadians: Float,
     quality: GraphicsQuality,
     modifier: Modifier = Modifier,
+    renderScale: Float = 1.0f,
+    effectsEnabled: Boolean = true,
+    shadowQuality: Int = 2,
+    textureQuality: Int = 2,
+    viewDistance: Float = 1.0f,
+    frameRateLimit: Int = 60,
     onTelemetry: ((RenderTelemetry) -> Unit)? = null
 ) {
     val context = LocalContext.current
@@ -47,6 +53,12 @@ fun ShadowWorld3DView(
     renderer.cameraYawRadians = cameraYawRadians
     renderer.cameraPitchRadians = cameraPitchRadians
     renderer.graphicsQuality = quality
+    renderer.renderScale = renderScale
+    renderer.effectsEnabled = effectsEnabled
+    renderer.shadowQuality = shadowQuality
+    renderer.textureQuality = textureQuality
+    renderer.viewDistance = viewDistance
+    renderer.frameRateLimit = frameRateLimit
 
     DisposableEffect(lifecycleOwner, glSurfaceView) {
         val observer = LifecycleEventObserver { _, event ->

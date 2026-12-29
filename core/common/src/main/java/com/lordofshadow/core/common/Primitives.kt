@@ -28,11 +28,18 @@ enum class GameLanguage(val code: String, val label: String) {
     DE("de", "Deutsch"),
     ES("es", "Español"),
     FR("fr", "Français"),
-    TR("tr", "Türkçe")
+    RU("ru", "Русский"),
+    TR("tr", "Türkçe");
+
+    companion object {
+        /** Exact 6 locales exposed in the unified Settings Language tab. */
+        val settingsLocales: List<GameLanguage> = listOf(AR, EN, FR, DE, ES, RU)
+    }
 }
 
 enum class GraphicsQuality(val label: String, val fogLayers: Int, val particleScale: Float) {
     LOW("Low", 1, 0.4f),
     MEDIUM("Balanced", 2, 0.75f),
-    HIGH("Cinematic", 3, 1.0f)
+    HIGH("Cinematic", 3, 1.0f),
+    ULTRA("Ultra", 4, 1.35f)
 }

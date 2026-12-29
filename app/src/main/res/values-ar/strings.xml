@@ -25,6 +25,14 @@
     <string name="label_quality">جودة الرسوم</string>
     <string name="label_language">اللغة</string>
     <string name="label_checkpoint">تم حفظ نقطة التفتيش</string>
+    <string name="cd_joystick">عصا التحكم في الحركة</string>
+    <string name="cd_pause">إيقاف اللعبة مؤقتاً</string>
+    <string name="cd_interact">التفاعل مع العنصر القريب</string>
+    <string name="cd_distract">رمي حجر التشتيت</string>
+    <string name="cd_strike">ضربة بالسيف</string>
+    <string name="cd_dash">قدرة اندفاع الظل</string>
+    <string name="cd_stealth">تبديل وضع التسلل</string>
+    <string name="cd_emblem">شعار سيد الظلال</string>
     <string name="victory_title">العباءة تتذكّر</string>
     <string name="victory_body">استجابت الأختام الثلاثة لسلالتك. قبلت عباءة الظل آدم وأيقظت اندفاع الظل أسفل قلعة الكسوف.</string>
     <string name="caught_title">تم أسرك</string>

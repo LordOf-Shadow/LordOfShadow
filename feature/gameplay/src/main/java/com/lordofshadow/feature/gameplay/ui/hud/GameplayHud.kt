@@ -102,7 +102,15 @@ fun GameplayHud(
     onPause: () -> Unit,
     hudButtonScale: Float = 1f,
     hudButtonOpacity: Float = 1f,
-    vibrationEnabled: Boolean = true
+    joystickSize: Float = 1f,
+    joystickSensitivity: Float = 1f,
+    vibrationEnabled: Boolean = true,
+    subtitlesEnabled: Boolean = true,
+    showAttackBtn: Boolean = true,
+    showDodgeBtn: Boolean = true,
+    showBlockBtn: Boolean = true,
+    showShadowBtn: Boolean = true,
+    showInteractBtn: Boolean = true
 ) {
     val haptics = LocalHapticFeedback.current
     val safeScale = hudButtonScale.coerceIn(0.75f, 1.3f)
@@ -212,42 +220,44 @@ fun GameplayHud(
                     }
                 }
 
-                // Main Quest Card
-                CompositionLocalProvider(LocalLayoutDirection provides layoutDir) {
-                    Surface(
-                        color = GameColors.Obsidian.copy(alpha = 0.72f),
-                        shape = RoundedCornerShape(10.dp),
-                        border = BorderStroke(1.dp, GameColors.AntiqueGold.copy(alpha = 0.45f)),
-                        modifier = Modifier.widthIn(min = 210.dp, max = 265.dp)
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                // Main Quest Card (honors subtitlesEnabled toggle)
+                if (subtitlesEnabled) {
+                    CompositionLocalProvider(LocalLayoutDirection provides layoutDir) {
+                        Surface(
+                            color = GameColors.Obsidian.copy(alpha = 0.72f),
+                            shape = RoundedCornerShape(10.dp),
+                            border = BorderStroke(1.dp, GameColors.AntiqueGold.copy(alpha = 0.45f)),
+                            modifier = Modifier.widthIn(min = 210.dp, max = 265.dp)
                         ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(26.dp)
-                                    .clip(CircleShape)
-                                    .border(1.5.dp, GameColors.AntiqueGold, CircleShape),
-                                contentAlignment = Alignment.Center
+                            Row(
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
-                                Text("!", color = GameColors.RoyalGoldLight, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                            }
-                            Column {
-                                Text(
-                                    text = if (isArabic) "المهمة الرئيسية" else "Main Quest",
-                                    fontSize = 11.5.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    color = GameColors.RoyalGoldLight
-                                )
-                                Text(
-                                    text = world.objectiveText,
-                                    fontSize = 10.5.sp,
-                                    color = GameColors.Ivory.copy(alpha = 0.92f),
-                                    maxLines = 2,
-                                    overflow = TextOverflow.Ellipsis
-                                )
+                                Box(
+                                    modifier = Modifier
+                                        .size(26.dp)
+                                        .clip(CircleShape)
+                                        .border(1.5.dp, GameColors.AntiqueGold, CircleShape),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Text("!", color = GameColors.RoyalGoldLight, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                                }
+                                Column {
+                                    Text(
+                                        text = if (isArabic) "المهمة الرئيسية" else "Main Quest",
+                                        fontSize = 11.5.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        color = GameColors.RoyalGoldLight
+                                    )
+                                    Text(
+                                        text = world.objectiveText,
+                                        fontSize = 10.5.sp,
+                                        color = GameColors.Ivory.copy(alpha = 0.92f),
+                                        maxLines = 2,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                }
                             }
                         }
                     }
@@ -405,6 +415,8 @@ fun GameplayHud(
             ) {
                 OrnateVirtualJoystick(
                     onInputChanged = onMoveInput,
+                    sizeScale = joystickSize,
+                    sensitivity = joystickSensitivity,
                     modifier = Modifier.testTag("virtual_joystick")
                 )
 
@@ -413,32 +425,36 @@ fun GameplayHud(
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                     verticalAlignment = Alignment.Bottom
                 ) {
-                    HudCircleButton(
-                        iconRes = R.drawable.ic_block,
-                        label = strings.parry,
-                        active = world.player.parryCooldown <= 0f,
-                        cooldownRatio = (world.player.parryCooldown / 0.65f).coerceIn(0f, 1f),
-                        ringColor = GameColors.AntiqueGold,
-                        size = 50.dp,
-                        testTag = "parry_button",
-                        onClick = {
-                            triggerHaptic(HapticFeedbackType.TextHandleMove)
-                            onParry()
-                        }
-                    )
-                    HudCircleButton(
-                        iconRes = R.drawable.ic_dodge,
-                        label = strings.dodge,
-                        active = world.player.dashCooldown <= 0f,
-                        cooldownRatio = (world.player.dashCooldown / 1.05f).coerceIn(0f, 1f),
-                        ringColor = GameColors.AntiqueGold,
-                        size = 50.dp,
-                        testTag = "dodge_button",
-                        onClick = {
-                            triggerHaptic(HapticFeedbackType.TextHandleMove)
-                            onDash()
-                        }
-                    )
+                    if (showBlockBtn) {
+                        HudCircleButton(
+                            iconRes = R.drawable.ic_block,
+                            label = strings.parry,
+                            active = world.player.parryCooldown <= 0f,
+                            cooldownRatio = (world.player.parryCooldown / 0.65f).coerceIn(0f, 1f),
+                            ringColor = GameColors.AntiqueGold,
+                            size = 50.dp,
+                            testTag = "parry_button",
+                            onClick = {
+                                triggerHaptic(HapticFeedbackType.TextHandleMove)
+                                onParry()
+                            }
+                        )
+                    }
+                    if (showDodgeBtn) {
+                        HudCircleButton(
+                            iconRes = R.drawable.ic_dodge,
+                            label = strings.dodge,
+                            active = world.player.dashCooldown <= 0f,
+                            cooldownRatio = (world.player.dashCooldown / 1.05f).coerceIn(0f, 1f),
+                            ringColor = GameColors.AntiqueGold,
+                            size = 50.dp,
+                            testTag = "dodge_button",
+                            onClick = {
+                                triggerHaptic(HapticFeedbackType.TextHandleMove)
+                                onDash()
+                            }
+                        )
+                    }
                     HudCircleButton(
                         iconRes = R.drawable.ic_stealth,
                         label = if (world.player.isCrouching) strings.hidden else strings.stealth,
@@ -469,22 +485,24 @@ fun GameplayHud(
                 horizontalAlignment = Alignment.End,
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                AnimatedVisibility(visible = world.interactPrompt != null, enter = fadeIn(), exit = fadeOut()) {
-                    world.interactPrompt?.let { prompt ->
-                        Button(
-                            onClick = {
-                                triggerHaptic(HapticFeedbackType.LongPress)
-                                onInteract()
-                            },
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = GameColors.AntiqueGold,
-                                contentColor = GameColors.Obsidian
-                            ),
-                            modifier = Modifier
-                                .height(48.dp)
-                                .testTag("interact_button")
-                        ) {
-                            Text(prompt.label, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                if (showInteractBtn) {
+                    AnimatedVisibility(visible = world.interactPrompt != null, enter = fadeIn(), exit = fadeOut()) {
+                        world.interactPrompt?.let { prompt ->
+                            Button(
+                                onClick = {
+                                    triggerHaptic(HapticFeedbackType.LongPress)
+                                    onInteract()
+                                },
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = GameColors.AntiqueGold,
+                                    contentColor = GameColors.Obsidian
+                                ),
+                                modifier = Modifier
+                                    .height(48.dp)
+                                    .testTag("interact_button")
+                            ) {
+                                Text(prompt.label, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                            }
                         }
                     }
                 }
@@ -558,22 +576,24 @@ fun GameplayHud(
                     horizontalArrangement = Arrangement.spacedBy(14.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    HudCircleButton(
-                        iconRes = R.drawable.ic_shadow_strike,
-                        label = null,
-                        active = world.player.shadowStrikeCooldown <= 0f && world.player.energy >= 30f,
-                        cooldownRatio = (world.player.shadowStrikeCooldown / 4.2f).coerceIn(0f, 1f),
-                        ringColor = GameColors.VioletBright,
-                        glowFill = Color(0x665B1BA6),
-                        size = 62.dp,
-                        testTag = "shadow_strike_button",
-                        onClick = {
-                            triggerHaptic(HapticFeedbackType.LongPress)
-                            onShadowStrike()
-                        }
-                    )
+                    if (showShadowBtn) {
+                        HudCircleButton(
+                            iconRes = R.drawable.ic_shadow_strike,
+                            label = null,
+                            active = world.player.shadowStrikeCooldown <= 0f && world.player.energy >= 30f,
+                            cooldownRatio = (world.player.shadowStrikeCooldown / 4.2f).coerceIn(0f, 1f),
+                            ringColor = GameColors.VioletBright,
+                            glowFill = Color(0x665B1BA6),
+                            size = 62.dp,
+                            testTag = "shadow_strike_button",
+                            onClick = {
+                                triggerHaptic(HapticFeedbackType.LongPress)
+                                onShadowStrike()
+                            }
+                        )
+                    }
                     // Primary Ornate Gold-Rimmed Attack Button
-                    Box(
+                    if (showAttackBtn) Box(
                         modifier = Modifier
                             .size(82.dp)
                             .clip(CircleShape)
@@ -741,18 +761,22 @@ private fun HudCircleButton(
 @Composable
 private fun OrnateVirtualJoystick(
     onInputChanged: (MoveInput) -> Unit,
+    sizeScale: Float = 1f,
+    sensitivity: Float = 1f,
     modifier: Modifier = Modifier
 ) {
-    val maxRadius = 64f
+    val safeSizeScale = sizeScale.coerceIn(0.75f, 1.35f)
+    val safeSensitivity = sensitivity.coerceIn(0.5f, 1.8f)
+    val maxRadius = 64f * safeSizeScale
     var knobX by remember { mutableFloatStateOf(0f) }
     var knobY by remember { mutableFloatStateOf(0f) }
 
     Box(
         modifier = modifier
-            .size(124.dp)
+            .size((124f * safeSizeScale).dp)
             .clip(CircleShape)
             .background(Color(0x990D0A14))
-            .pointerInput(Unit) {
+            .pointerInput(safeSizeScale, safeSensitivity) {
                 detectDragGestures(
                     onDragEnd = {
                         knobX = 0f; knobY = 0f
@@ -763,8 +787,8 @@ private fun OrnateVirtualJoystick(
                         onInputChanged(MoveInput.Zero)
                     },
                     onDrag = { _, dragAmount ->
-                        val nx = knobX + dragAmount.x
-                        val ny = knobY + dragAmount.y
+                        val nx = knobX + dragAmount.x * safeSensitivity
+                        val ny = knobY + dragAmount.y * safeSensitivity
                         val dist = sqrt(nx * nx + ny * ny)
                         if (dist > maxRadius) {
                             val s = maxRadius / dist

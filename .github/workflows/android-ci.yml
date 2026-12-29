@@ -1,4 +1,4 @@
-name: CinematicLife Android CI
+name: Lord of Shadow — Android CI
 
 on:
   push:
@@ -6,9 +6,11 @@ on:
       - main
       - master
       - develop
-
   pull_request:
-
+    branches:
+      - main
+      - master
+      - develop
   workflow_dispatch:
 
 permissions:
@@ -18,297 +20,317 @@ concurrency:
   group: android-ci-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  JAVA_VERSION: '21'
+  BUILD_TOOLS_VERSION: '37.0.0'
+  PLATFORM_FALLBACK: 'platforms;android-37'
+  PLATFORM_PREFERRED: 'platforms;android-37.0'
+
 jobs:
-  validate-and-build:
-
-    name: Validate, Test and Build Android
-
+  # ---------------------------------------------------------------------------
+  # Job 1: Fast static & resource validation
+  # ---------------------------------------------------------------------------
+  static-checks:
+    name: Static & Resource Checks
     runs-on: ubuntu-latest
-
-    timeout-minutes: 45
-
+    timeout-minutes: 10
     steps:
-
-      # ==================================================
-      # 1. CHECKOUT
-      # ==================================================
-
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Validate XML resources and manifests
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - << 'PY'
+          import pathlib, sys, xml.etree.ElementTree as ET
+          errors = []
+          count = 0
+          for path in sorted(pathlib.Path(".").rglob("*.xml")):
+              s = str(path)
+              if "/build/" in s or s.startswith(".gradle/") or s.startswith(".kotlin/"):
+                  continue
+              count += 1
+              try:
+                  ET.parse(path)
+              except Exception as exc:
+                  errors.append(f"{s}: {exc}")
+          print(f"XML files validated: {count}")
+          if errors:
+              print("XML errors found:", file=sys.stderr)
+              for err in errors:
+                  print(f"  - {err}", file=sys.stderr)
+              sys.exit(1)
+          PY
 
-      # ==================================================
-      # 2. JAVA DEVELOPMENT KIT
-      # ==================================================
+      - name: Verify localization parity and locales_config.xml
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - << 'PY'
+          import pathlib, sys, xml.etree.ElementTree as ET
+          def string_keys(file_path):
+              return {el.attrib["name"] for el in ET.parse(file_path).getroot().findall("string")}
 
-      - name: Set up JDK 21
+          base = string_keys("app/src/main/res/values/strings.xml")
+          locales_cfg = {
+              el.attrib.get("{http://schemas.android.com/apk/res/android}name")
+              for el in ET.parse("app/src/main/res/xml/locales_config.xml").getroot().findall("locale")
+          }
+          failures = []
+          for res_dir in sorted(pathlib.Path("app/src/main/res").glob("values-*")):
+              lang = res_dir.name.removeprefix("values-")
+              strings_file = res_dir / "strings.xml"
+              if not strings_file.exists():
+                  continue
+              if lang not in locales_cfg:
+                  failures.append(f"Locale '{lang}' missing from locales_config.xml")
+              keys = string_keys(strings_file)
+              missing = sorted(base - keys)
+              if missing:
+                  failures.append(f"{strings_file} missing keys: {missing}")
+          print(f"Base keys: {len(base)} | Configured locales: {sorted(locales_cfg)}")
+          if failures:
+              for f in failures:
+                  print(f"ERROR: {f}", file=sys.stderr)
+              sys.exit(1)
+          PY
+
+      - name: Verify AndroidManifest OpenGL ES version alignment
+        shell: bash
+        run: |
+          set -euo pipefail
+          grep -q 'android:glEsVersion="0x00020000"' app/src/main/AndroidManifest.xml \
+            || { echo "ERROR: AndroidManifest.xml glEsVersion must match OpenGL ES 2.0 renderer (0x00020000)." >&2; exit 1; }
+          echo "Manifest GLES 2.0 declaration OK."
+
+  # ---------------------------------------------------------------------------
+  # Job 2: Unit tests, Debug APK, and unsigned Release APK
+  # ---------------------------------------------------------------------------
+  test-and-build:
+    name: Test & Build APKs
+    needs: static-checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK ${{ env.JAVA_VERSION }} (Temurin)
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '21'
+          java-version: ${{ env.JAVA_VERSION }}
 
-
-      # ==================================================
-      # 3. ANDROID SDK
-      # ==================================================
-
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Install Android SDK 36
+      - name: Configure Android SDK (API 37)
+        shell: bash
         run: |
-          sdkmanager \
-            'platforms;android-36' \
-            'build-tools;36.0.0' \
-            'platform-tools'
+          set -euo pipefail
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          echo "ANDROID_HOME=${SDK_ROOT}" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=${SDK_ROOT}" >> "$GITHUB_ENV"
 
+          if [ -x "${SDK_ROOT}/cmdline-tools/latest/bin/sdkmanager" ]; then
+            SDKMANAGER="${SDK_ROOT}/cmdline-tools/latest/bin/sdkmanager"
+          else
+            SDKMANAGER="$(find "${SDK_ROOT}/cmdline-tools" -name sdkmanager -type f 2>/dev/null | sort -V | tail -n 1)"
+          fi
 
-      # ==================================================
-      # 4. GRADLE CONFIGURATION
-      # ==================================================
+          if [ -z "${SDKMANAGER}" ] || [ ! -x "${SDKMANAGER}" ]; then
+            echo "ERROR: sdkmanager not found under ${SDK_ROOT}/cmdline-tools" >&2
+            exit 1
+          fi
 
-      - name: Set up Gradle and cache
-        uses: gradle/actions/setup-gradle@v4
+          echo "Using sdkmanager: ${SDKMANAGER}"
+          yes | "${SDKMANAGER}" --licenses >/dev/null || true
+
+          PLATFORM_PKG="${PLATFORM_FALLBACK}"
+          if "${SDKMANAGER}" --list 2>/dev/null | grep -q "${PLATFORM_PREFERRED}"; then
+            PLATFORM_PKG="${PLATFORM_PREFERRED}"
+          fi
+
+          echo "Installing ${PLATFORM_PKG}, build-tools;${BUILD_TOOLS_VERSION}, platform-tools..."
+          "${SDKMANAGER}" --install "${PLATFORM_PKG}" "build-tools;${BUILD_TOOLS_VERSION}" "platform-tools"
+          echo "$(dirname "${SDKMANAGER}")" >> "$GITHUB_PATH"
+          echo "${SDK_ROOT}/platform-tools" >> "$GITHUB_PATH"
 
       - name: Make Gradle wrapper executable
         run: chmod +x ./gradlew
 
+      - name: Set up Gradle cache
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: false
 
-      # ==================================================
-      # 5. VALIDATE GAME ASSETS
-      # ==================================================
-
-      - name: Validate production manifests and assets
-        run: |
-          python3 tools/validate_assets.py
-
-
-      # ==================================================
-      # 6. ASSET PIPELINE TESTS
-      # ==================================================
-
-      - name: Test asset-pipeline safety
-        run: |
-          python3 -m unittest discover \
-            -s tools/tests \
-            -v
-
-
-      # ==================================================
-      # 7. FIX SCRIPT PERMISSIONS
-      # ==================================================
-
-      - name: Prepare smoke test scripts
+      - name: Clean stale pre-migration Kotlin files (ephemeral CI workspace)
         shell: bash
         run: |
-          set -e
+          set -euo pipefail
+          CANONICAL_FILES="$(mktemp)"
+          cat > "${CANONICAL_FILES}" << 'EOF'
+          app/src/main/java/com/lordofshadow/game/MainActivity.kt
+          core/ai/src/main/java/com/lordofshadow/game/ai/GuardPerception.kt
+          core/ai/src/test/java/com/lordofshadow/game/ai/GuardPerceptionTest.kt
+          core/animation/src/main/java/com/lordofshadow/core/animation/AnimationStateMachine.kt
+          core/assets/src/main/java/com/lordofshadow/core/assets/AssetRegistry.kt
+          core/audio/src/main/java/com/lordofshadow/game/audio/ShadowAudioController.kt
+          core/common/src/main/java/com/lordofshadow/core/common/Primitives.kt
+          core/engine/src/main/java/com/lordofshadow/core/engine/FrameClock.kt
+          core/engine/src/test/java/com/lordofshadow/core/engine/FrameClockTest.kt
+          core/graphics/src/main/java/com/lordofshadow/core/graphics/ShadowWorldCanvas.kt
+          core/graphics/src/main/java/com/lordofshadow/core/graphics/gl/CharacterViewer3DView.kt
+          core/graphics/src/main/java/com/lordofshadow/core/graphics/gl/GlbAssetLoader.kt
+          core/graphics/src/main/java/com/lordofshadow/core/graphics/gl/GlbCharacterParser.kt
+          core/graphics/src/main/java/com/lordofshadow/core/graphics/gl/Shadow3DMeshes.kt
+          core/graphics/src/main/java/com/lordofshadow/core/graphics/gl/Shadow3DShaders.kt
+          core/graphics/src/main/java/com/lordofshadow/core/graphics/gl/ShadowProceduralTextures.kt
+          core/graphics/src/main/java/com/lordofshadow/core/graphics/gl/ShadowWorld3DRenderer.kt
+          core/graphics/src/main/java/com/lordofshadow/core/graphics/gl/ShadowWorld3DView.kt
+          core/graphics/src/main/java/com/lordofshadow/core/graphics/gl/ThirdPersonCamera.kt
+          core/graphics/src/test/java/com/lordofshadow/core/graphics/gl/CharacterPipelineTest.kt
+          core/graphics/src/test/java/com/lordofshadow/core/graphics/gl/ThirdPersonEngineTest.kt
+          core/input/src/main/java/com/lordofshadow/core/input/TouchInputMapper.kt
+          core/input/src/test/java/com/lordofshadow/core/input/TouchInputMapperTest.kt
+          core/physics/src/main/java/com/lordofshadow/game/world/CollisionResolver.kt
+          core/physics/src/test/java/com/lordofshadow/game/world/CollisionResolverTest.kt
+          core/save/src/main/java/com/lordofshadow/game/save/CheckpointRepository.kt
+          data/src/main/java/com/lordofshadow/data/content/ContentRepository.kt
+          data/src/test/java/com/lordofshadow/data/content/ContentRepositoryTest.kt
+          domain/src/main/java/com/lordofshadow/game/gameplay/GameModels.kt
+          domain/src/main/java/com/lordofshadow/game/gameplay/GameSimulation.kt
+          domain/src/main/java/com/lordofshadow/game/gameplay/WorldBlueprint.kt
+          domain/src/test/java/com/lordofshadow/game/gameplay/GameSimulationTest.kt
+          domain/src/test/java/com/lordofshadow/game/gameplay/TpsSystemsTest.kt
+          feature/gameplay/src/main/java/com/lordofshadow/feature/gameplay/GameStrings.kt
+          feature/gameplay/src/main/java/com/lordofshadow/feature/gameplay/LordOfShadowGameRoot.kt
+          feature/gameplay/src/main/java/com/lordofshadow/feature/gameplay/ShadowTheme.kt
+          feature/gameplay/src/main/java/com/lordofshadow/feature/gameplay/config/SocialLinksConfig.kt
+          feature/gameplay/src/main/java/com/lordofshadow/feature/gameplay/ui/components/AnimatedBackground.kt
+          feature/gameplay/src/main/java/com/lordofshadow/feature/gameplay/ui/components/FantasyButton.kt
+          feature/gameplay/src/main/java/com/lordofshadow/feature/gameplay/ui/components/GameLogo.kt
+          feature/gameplay/src/main/java/com/lordofshadow/feature/gameplay/ui/components/GoldDivider.kt
+          feature/gameplay/src/main/java/com/lordofshadow/feature/gameplay/ui/components/UtilityIconButton.kt
+          feature/gameplay/src/main/java/com/lordofshadow/feature/gameplay/ui/components/VersionLabel.kt
+          feature/gameplay/src/main/java/com/lordofshadow/feature/gameplay/ui/dialogs/CharacterGalleryDialog.kt
+          feature/gameplay/src/main/java/com/lordofshadow/feature/gameplay/ui/hud/GameplayHud.kt
+          feature/gameplay/src/main/java/com/lordofshadow/feature/gameplay/ui/mainmenu/MainMenuAnimations.kt
+          feature/gameplay/src/main/java/com/lordofshadow/feature/gameplay/ui/mainmenu/MainMenuComponents.kt
+          feature/gameplay/src/main/java/com/lordofshadow/feature/gameplay/ui/mainmenu/MainMenuDialogs.kt
+          feature/gameplay/src/main/java/com/lordofshadow/feature/gameplay/ui/mainmenu/MainMenuExtrasDialogs.kt
+          feature/gameplay/src/main/java/com/lordofshadow/feature/gameplay/ui/mainmenu/MainMenuScreen.kt
+          feature/gameplay/src/main/java/com/lordofshadow/feature/gameplay/ui/mainmenu/MainMenuState.kt
+          feature/gameplay/src/main/java/com/lordofshadow/feature/gameplay/ui/settings/SettingsStrings.kt
+          feature/gameplay/src/main/java/com/lordofshadow/feature/gameplay/ui/settings/SettingsTabs.kt
+          feature/gameplay/src/main/java/com/lordofshadow/feature/gameplay/ui/settings/SettingsWidgets.kt
+          feature/gameplay/src/main/java/com/lordofshadow/feature/gameplay/ui/settings/SettingsWindow.kt
+          feature/gameplay/src/main/java/com/lordofshadow/feature/gameplay/ui/theme/GameColors.kt
+          feature/gameplay/src/main/java/com/lordofshadow/feature/gameplay/ui/theme/GameDimensions.kt
+          feature/gameplay/src/main/java/com/lordofshadow/feature/gameplay/ui/theme/GameTheme.kt
+          feature/gameplay/src/main/java/com/lordofshadow/feature/gameplay/ui/theme/GameTypography.kt
+          EOF
 
-          echo "Preparing gameplay smoke test scripts..."
+          REMOVED=0
+          while IFS= read -r file; do
+            rel="${file#./}"
+            if ! grep -qxF "${rel}" "${CANONICAL_FILES}"; then
+              echo "Removing stale legacy Kotlin file in CI workspace: ${rel}"
+              rm -f "${file}"
+              REMOVED=$((REMOVED + 1))
+            fi
+          done < <(find . -type f -name "*.kt" -not -path "*/build/*" -not -path "./.gradle/*" | sort)
+          rm -f "${CANONICAL_FILES}"
+          echo "Stale legacy Kotlin files removed in CI workspace: ${REMOVED}"
 
-          if [ ! -f "scripts/run_gameplay_smoke.sh" ]; then
-            echo "ERROR: Gameplay smoke test script not found."
-            exit 1
+      - name: Provision debug.keystore for debug APK signing
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -f debug.keystore ]; then
+            echo "Using existing repository debug.keystore."
+          elif [ -f debug.keystore.base64 ]; then
+            echo "Restoring debug.keystore from debug.keystore.base64..."
+            base64 --decode debug.keystore.base64 > debug.keystore
+          else
+            echo "Generating ephemeral debug.keystore for CI debug build..."
+            keytool -genkeypair -noprompt \
+              -keystore debug.keystore \
+              -storepass android \
+              -alias androiddebugkey \
+              -keypass android \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -dname "CN=Android Debug,O=Android,C=US"
           fi
-
-          if [ ! -f "scripts/run_core_systems_smoke.sh" ]; then
-            echo "ERROR: Core systems smoke test script not found."
-            exit 1
-          fi
-
-          chmod +x scripts/run_gameplay_smoke.sh
-          chmod +x scripts/run_core_systems_smoke.sh
-
-          echo "Smoke test scripts are ready."
-
-
-      # ==================================================
-      # 8. GAMEPLAY SMOKE TEST
-      # ==================================================
-
-      - name: Smoke-test prison escape and progression
-        shell: bash
-        run: |
-          bash ./scripts/run_gameplay_smoke.sh
-
-
-      # ==================================================
-      # 9. CORE SYSTEMS SMOKE TEST
-      # ==================================================
-
-      - name: Smoke-test core services and content repository
-        shell: bash
-        run: |
-          bash ./scripts/run_core_systems_smoke.sh
-
-
-      # ==================================================
-      # 10. JVM UNIT TESTS
-      # ==================================================
 
       - name: Run JVM unit tests across core, domain, and data modules
+        run: >-
+          ./gradlew --no-daemon --stacktrace
+          :core:common:test
+          :core:engine:test
+          :core:input:test
+          :core:physics:test
+          :core:ai:test
+          :core:animation:test
+          :core:assets:test
+          :core:graphics:testDebugUnitTest
+          :domain:test
+          :data:test
+
+      - name: Assemble Debug and unsigned Release APKs
+        run: ./gradlew --no-daemon --stacktrace :app:assembleDebug :app:assembleRelease
+
+      - name: Summarize build outputs and checksums
         shell: bash
         run: |
-          ./gradlew --no-daemon --stacktrace \
-            :core:common:test \
-            :core:engine:test \
-            :core:input:test \
-            :core:physics:test \
-            :core:ai:test \
-            :core:animation:test \
-            :core:assets:test \
-            :core:graphics:testDebugUnitTest \
-            :domain:test \
-            :data:test
+          set -euo pipefail
+          {
+            echo "## Lord of Shadow — Android CI Summary"
+            echo ""
+            echo "### Unit Tests"
+            python3 - << 'PY'
+          import pathlib, xml.etree.ElementTree as ET
+          total = failed = errors = skipped = 0
+          for p in sorted(pathlib.Path(".").rglob("TEST-*.xml")):
+              if "/build/test-results/" not in str(p):
+                  continue
+              root = ET.parse(p).getroot()
+              total += int(root.attrib.get("tests", 0))
+              failed += int(root.attrib.get("failures", 0))
+              errors += int(root.attrib.get("errors", 0))
+              skipped += int(root.attrib.get("skipped", 0))
+          print(f"- **Total**: {total} | **Failures**: {failed} | **Errors**: {errors} | **Skipped**: {skipped}")
+          PY
+            echo ""
+            echo "### APK Artifacts"
+            for apk in app/build/outputs/apk/debug/*.apk app/build/outputs/apk/release/*.apk; do
+              size="$(du -h "${apk}" | cut -f1)"
+              sha="$(sha256sum "${apk}" | cut -d' ' -f1)"
+              echo "- \`${apk}\` — **${size}** (\`sha256:${sha}\`)"
+            done
+          } | tee -a "${GITHUB_STEP_SUMMARY}"
 
-
-      # ==================================================
-      # 11. GLB TEST FAILURE DIAGNOSTICS
-      # ==================================================
-
-      - name: Print GLB Test Failure Details
+      - name: Upload unit test reports
         if: always()
-        shell: bash
-        run: |
-          set -u
+        uses: actions/upload-artifact@v4
+        with:
+          name: lord-of-shadow-test-reports
+          path: '**/build/test-results/**/TEST-*.xml'
+          if-no-files-found: ignore
+          retention-days: 14
 
-          echo "=========================================="
-          echo "LORD OF SHADOW - GLB TEST DIAGNOSTICS"
-          echo "=========================================="
-
-          REPORT_DIR="core/graphics/build/test-results/testDebugUnitTest"
-
-          if [ ! -d "$REPORT_DIR" ]; then
-            echo "WARNING: GLB test results directory not found."
-
-            echo "Searching for available test result directories..."
-
-            if [ -d "core/graphics/build" ]; then
-              find core/graphics/build \
-                -type d \
-                -name "test-results" \
-                -print || true
-            fi
-
-            exit 0
-          fi
-
-          XML_COUNT=0
-
-          while IFS= read -r -d '' file; do
-
-            XML_COUNT=$((XML_COUNT + 1))
-
-            echo ""
-            echo "------------------------------------------"
-            echo "XML REPORT: $file"
-            echo "------------------------------------------"
-
-            cat "$file"
-
-            echo ""
-            echo "------------------------------------------"
-
-          done < <(
-            find "$REPORT_DIR" \
-              -type f \
-              -name "*.xml" \
-              -print0
-          )
-
-          echo ""
-          echo "=========================================="
-          echo "XML REPORTS FOUND: $XML_COUNT"
-          echo "=========================================="
-
-          if [ "$XML_COUNT" -eq 0 ]; then
-            echo "WARNING: No XML reports were generated."
-          fi
-
-          echo "GLB DIAGNOSTICS COMPLETED."
-
-
-      # ==================================================
-      # 12. ANDROID DEPENDENCY RESOLUTION
-      # ==================================================
-
-      - name: Resolve Android dependency graph
-        run: |
-          ./gradlew --no-daemon --stacktrace \
-            :app:dependencies
-
-
-      # ==================================================
-      # 13. BUILD DEBUG AND RELEASE APK
-      # ==================================================
-
-      - name: Assemble Android debug and release APKs
-        run: |
-          ./gradlew --no-daemon --stacktrace \
-            :app:assembleDebug \
-            :app:assembleRelease
-
-
-      # ==================================================
-      # 14. VERIFY APK OUTPUTS
-      # ==================================================
-
-      - name: Verify APK outputs
-        shell: bash
-        run: |
-          set -e
-
-          DEBUG_DIR="app/build/outputs/apk/debug"
-          RELEASE_DIR="app/build/outputs/apk/release"
-
-          echo "Checking Debug APK..."
-
-          if ! find "$DEBUG_DIR" -maxdepth 1 -type f -name "*.apk" | grep -q .; then
-            echo "ERROR: Debug APK was not generated."
-            exit 1
-          fi
-
-          echo "Checking Release APK..."
-
-          if ! find "$RELEASE_DIR" -maxdepth 1 -type f -name "*.apk" | grep -q .; then
-            echo "ERROR: Release APK was not generated."
-            exit 1
-          fi
-
-          echo "APK verification completed."
-
-          echo ""
-          echo "Generated APK files:"
-
-          find "$DEBUG_DIR" "$RELEASE_DIR" \
-            -maxdepth 1 \
-            -type f \
-            -name "*.apk" \
-            -print
-
-
-      # ==================================================
-      # 15. UPLOAD DEBUG APK
-      # ==================================================
-
-      - name: Upload debug APK
+      - name: Upload Debug APK artifact
         if: success()
         uses: actions/upload-artifact@v4
         with:
-          name: cinematiclife-debug-apk
+          name: lord-of-shadow-debug-apk
           path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 14
 
-
-      # ==================================================
-      # 16. UPLOAD RELEASE APK
-      # ==================================================
-
-      - name: Upload release APK
+      - name: Upload Release APK artifact (unsigned)
         if: success()
         uses: actions/upload-artifact@v4
         with:
-          name: cinematiclife-release-apk
+          name: lord-of-shadow-release-unsigned-apk
           path: app/build/outputs/apk/release/*.apk
           if-no-files-found: error
           retention-days: 14

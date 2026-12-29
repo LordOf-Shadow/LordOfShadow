@@ -40,27 +40,68 @@ class CheckpointRepository(private val context: Context) {
         val SHARDS = intPreferencesKey("shadow_shards")
         val POTIONS = intPreferencesKey("player_potions")
 
+        val AUTO_SAVE = booleanPreferencesKey("auto_save_enabled")
+        val NOTIFICATIONS_ENABLED = booleanPreferencesKey("notifications_enabled")
+        val COMBAT_ASSIST = booleanPreferencesKey("combat_assist_enabled")
+        val SUBTITLES_ENABLED = booleanPreferencesKey("subtitles_enabled")
+        val AUTO_CAMERA_FOLLOW = booleanPreferencesKey("auto_camera_follow")
+        val UI_SCALE = floatPreferencesKey("ui_scale")
+
+        val MUTE_ALL = booleanPreferencesKey("mute_all")
         val MASTER_VOLUME = floatPreferencesKey("master_volume")
         val MUSIC_ENABLED = booleanPreferencesKey("music_enabled")
+        val ADAPTIVE_MUSIC_ENABLED = booleanPreferencesKey("adaptive_music_enabled")
+        val COMBAT_SFX_ENABLED = booleanPreferencesKey("combat_sfx_enabled")
+        val SWORD_SFX_ENABLED = booleanPreferencesKey("sword_sfx_enabled")
+        val ENEMY_SFX_ENABLED = booleanPreferencesKey("enemy_sfx_enabled")
         val AMBIENCE_ENABLED = booleanPreferencesKey("ambience_enabled")
         val SFX_ENABLED = booleanPreferencesKey("sfx_enabled")
+        val UI_SFX_ENABLED = booleanPreferencesKey("ui_sfx_enabled")
         val DIALOGUE_ENABLED = booleanPreferencesKey("dialogue_enabled")
         val MUSIC_VOLUME = floatPreferencesKey("music_volume")
+        val ADAPTIVE_MUSIC_VOLUME = floatPreferencesKey("adaptive_music_volume")
+        val COMBAT_SFX_VOLUME = floatPreferencesKey("combat_sfx_volume")
+        val SWORD_SFX_VOLUME = floatPreferencesKey("sword_sfx_volume")
+        val ENEMY_SFX_VOLUME = floatPreferencesKey("enemy_sfx_volume")
         val AMBIENCE_VOLUME = floatPreferencesKey("ambience_volume")
         val SFX_VOLUME = floatPreferencesKey("sfx_volume")
+        val UI_SFX_VOLUME = floatPreferencesKey("ui_sfx_volume")
         val DIALOGUE_VOLUME = floatPreferencesKey("dialogue_volume")
+
+        val QUALITY = stringPreferencesKey("quality")
         val RENDER_SCALE = floatPreferencesKey("render_scale")
+        val SHADOW_QUALITY = intPreferencesKey("shadow_quality")
+        val TEXTURE_QUALITY = intPreferencesKey("texture_quality")
+        val ANTI_ALIASING = booleanPreferencesKey("anti_aliasing_enabled")
         val EFFECTS_ENABLED = booleanPreferencesKey("effects_enabled")
+        val VIEW_DISTANCE = floatPreferencesKey("view_distance")
         val FPS_LIMIT = intPreferencesKey("fps_limit")
+
         val HUD_BUTTON_SCALE = floatPreferencesKey("hud_button_scale")
         val HUD_BUTTON_OPACITY = floatPreferencesKey("hud_button_opacity")
+        val JOYSTICK_SIZE = floatPreferencesKey("joystick_size")
+        val JOYSTICK_SENSITIVITY = floatPreferencesKey("joystick_sensitivity")
         val TOUCH_SENSITIVITY = floatPreferencesKey("touch_sensitivity")
         val CAMERA_SENSITIVITY = floatPreferencesKey("camera_sensitivity")
+        val SHOW_ATTACK_BTN = booleanPreferencesKey("show_attack_btn")
+        val SHOW_HEAVY_BTN = booleanPreferencesKey("show_heavy_btn")
+        val SHOW_DODGE_BTN = booleanPreferencesKey("show_dodge_btn")
+        val SHOW_BLOCK_BTN = booleanPreferencesKey("show_block_btn")
+        val SHOW_JUMP_BTN = booleanPreferencesKey("show_jump_btn")
+        val SHOW_SPRINT_BTN = booleanPreferencesKey("show_sprint_btn")
+        val SHOW_SHADOW_BTN = booleanPreferencesKey("show_shadow_btn")
+        val SHOW_INTERACT_BTN = booleanPreferencesKey("show_interact_btn")
+        val HUD_LAYOUT_OFFSETS = stringPreferencesKey("hud_layout_offsets")
+
+        val TARGET_LOCK = booleanPreferencesKey("target_lock_enabled")
+        val DAMAGE_INDICATORS = booleanPreferencesKey("damage_indicators_enabled")
+        val TUTORIAL_HINTS = booleanPreferencesKey("tutorial_hints_enabled")
+        val AUTO_INTERACT = booleanPreferencesKey("auto_interact_enabled")
+
         val VIBRATION_ENABLED = booleanPreferencesKey("vibration_enabled")
         val REDUCED_MOTION = booleanPreferencesKey("reduced_motion")
         val NOTIFICATIONS_READ = booleanPreferencesKey("notifications_read")
         val DAILY_REWARD_DAY = longPreferencesKey("daily_reward_day")
-        val QUALITY = stringPreferencesKey("quality")
         val LANGUAGE = stringPreferencesKey("language")
     }
 
@@ -89,28 +130,66 @@ class CheckpointRepository(private val context: Context) {
     }
 
     val settingsFlow: Flow<GameSettings> = context.shadowDataStore.data.map { prefs ->
+        val storedFps = prefs[Keys.FPS_LIMIT] ?: 60
+        val clampedFps = if (storedFps in setOf(30, 45, 60, 90)) storedFps else 60
         GameSettings(
+            autoSaveEnabled = prefs[Keys.AUTO_SAVE] ?: true,
+            notificationsEnabled = prefs[Keys.NOTIFICATIONS_ENABLED] ?: true,
+            combatAssistEnabled = prefs[Keys.COMBAT_ASSIST] ?: true,
+            vibrationEnabled = prefs[Keys.VIBRATION_ENABLED] ?: true,
+            subtitlesEnabled = prefs[Keys.SUBTITLES_ENABLED] ?: true,
+            autoCameraFollow = prefs[Keys.AUTO_CAMERA_FOLLOW] ?: true,
+            uiScale = (prefs[Keys.UI_SCALE] ?: 1.0f).coerceIn(0.85f, 1.25f),
+            muteAll = prefs[Keys.MUTE_ALL] ?: false,
             masterVolume = (prefs[Keys.MASTER_VOLUME] ?: 1.0f).coerceIn(0f, 1f),
             musicEnabled = prefs[Keys.MUSIC_ENABLED] ?: true,
+            adaptiveMusicEnabled = prefs[Keys.ADAPTIVE_MUSIC_ENABLED] ?: true,
+            combatSfxEnabled = prefs[Keys.COMBAT_SFX_ENABLED] ?: true,
+            swordSfxEnabled = prefs[Keys.SWORD_SFX_ENABLED] ?: true,
+            enemySfxEnabled = prefs[Keys.ENEMY_SFX_ENABLED] ?: true,
             ambienceEnabled = prefs[Keys.AMBIENCE_ENABLED] ?: true,
             sfxEnabled = prefs[Keys.SFX_ENABLED] ?: true,
+            uiSfxEnabled = prefs[Keys.UI_SFX_ENABLED] ?: true,
             dialogueEnabled = prefs[Keys.DIALOGUE_ENABLED] ?: true,
             musicVolume = (prefs[Keys.MUSIC_VOLUME] ?: 0.72f).coerceIn(0f, 1f),
+            adaptiveMusicVolume = (prefs[Keys.ADAPTIVE_MUSIC_VOLUME] ?: 0.78f).coerceIn(0f, 1f),
+            combatSfxVolume = (prefs[Keys.COMBAT_SFX_VOLUME] ?: 0.88f).coerceIn(0f, 1f),
+            swordSfxVolume = (prefs[Keys.SWORD_SFX_VOLUME] ?: 0.90f).coerceIn(0f, 1f),
+            enemySfxVolume = (prefs[Keys.ENEMY_SFX_VOLUME] ?: 0.80f).coerceIn(0f, 1f),
             ambienceVolume = (prefs[Keys.AMBIENCE_VOLUME] ?: 0.50f).coerceIn(0f, 1f),
             sfxVolume = (prefs[Keys.SFX_VOLUME] ?: 0.85f).coerceIn(0f, 1f),
+            uiSfxVolume = (prefs[Keys.UI_SFX_VOLUME] ?: 0.70f).coerceIn(0f, 1f),
             dialogueVolume = (prefs[Keys.DIALOGUE_VOLUME] ?: 0.90f).coerceIn(0f, 1f),
-            renderScale = (prefs[Keys.RENDER_SCALE] ?: 1.0f).coerceIn(0.65f, 1.0f),
+            quality = GraphicsQuality.entries.firstOrNull { it.name == prefs[Keys.QUALITY] } ?: GraphicsQuality.HIGH,
+            renderScale = (prefs[Keys.RENDER_SCALE] ?: 1.0f).coerceIn(0.60f, 1.0f),
+            shadowQuality = (prefs[Keys.SHADOW_QUALITY] ?: 2).coerceIn(0, 3),
+            textureQuality = (prefs[Keys.TEXTURE_QUALITY] ?: 2).coerceIn(0, 2),
+            antiAliasingEnabled = prefs[Keys.ANTI_ALIASING] ?: false,
             effectsEnabled = prefs[Keys.EFFECTS_ENABLED] ?: true,
-            frameRateLimit = if ((prefs[Keys.FPS_LIMIT] ?: 60) == 30) 30 else 60,
-            hudButtonScale = (prefs[Keys.HUD_BUTTON_SCALE] ?: 1.0f).coerceIn(0.85f, 1.25f),
-            hudButtonOpacity = (prefs[Keys.HUD_BUTTON_OPACITY] ?: 0.92f).coerceIn(0.45f, 1.0f),
+            viewDistance = (prefs[Keys.VIEW_DISTANCE] ?: 1.0f).coerceIn(0.65f, 1.35f),
+            frameRateLimit = clampedFps,
+            hudButtonScale = (prefs[Keys.HUD_BUTTON_SCALE] ?: 1.0f).coerceIn(0.75f, 1.30f),
+            hudButtonOpacity = (prefs[Keys.HUD_BUTTON_OPACITY] ?: 0.92f).coerceIn(0.35f, 1.0f),
+            joystickSize = (prefs[Keys.JOYSTICK_SIZE] ?: 1.0f).coerceIn(0.75f, 1.35f),
+            joystickSensitivity = (prefs[Keys.JOYSTICK_SENSITIVITY] ?: 1.0f).coerceIn(0.5f, 1.8f),
             touchSensitivity = (prefs[Keys.TOUCH_SENSITIVITY] ?: 1.0f).coerceIn(0.5f, 1.8f),
             cameraSensitivity = (prefs[Keys.CAMERA_SENSITIVITY] ?: 1.0f).coerceIn(0.4f, 2.0f),
-            vibrationEnabled = prefs[Keys.VIBRATION_ENABLED] ?: true,
+            showAttackBtn = prefs[Keys.SHOW_ATTACK_BTN] ?: true,
+            showHeavyAttackBtn = prefs[Keys.SHOW_HEAVY_BTN] ?: true,
+            showDodgeBtn = prefs[Keys.SHOW_DODGE_BTN] ?: true,
+            showBlockBtn = prefs[Keys.SHOW_BLOCK_BTN] ?: true,
+            showJumpBtn = prefs[Keys.SHOW_JUMP_BTN] ?: true,
+            showSprintBtn = prefs[Keys.SHOW_SPRINT_BTN] ?: true,
+            showShadowBtn = prefs[Keys.SHOW_SHADOW_BTN] ?: true,
+            showInteractBtn = prefs[Keys.SHOW_INTERACT_BTN] ?: true,
+            hudLayoutOffsets = prefs[Keys.HUD_LAYOUT_OFFSETS] ?: "",
+            targetLockEnabled = prefs[Keys.TARGET_LOCK] ?: true,
+            damageIndicatorsEnabled = prefs[Keys.DAMAGE_INDICATORS] ?: true,
+            tutorialHintsEnabled = prefs[Keys.TUTORIAL_HINTS] ?: true,
+            autoInteractEnabled = prefs[Keys.AUTO_INTERACT] ?: false,
             reducedMotion = prefs[Keys.REDUCED_MOTION] ?: false,
             notificationsRead = prefs[Keys.NOTIFICATIONS_READ] ?: false,
             dailyRewardClaimedEpochDay = prefs[Keys.DAILY_REWARD_DAY] ?: 0L,
-            quality = GraphicsQuality.entries.firstOrNull { it.name == prefs[Keys.QUALITY] } ?: GraphicsQuality.HIGH,
             language = GameLanguage.entries.firstOrNull { it.name == prefs[Keys.LANGUAGE] } ?: GameLanguage.AR
         )
     }
@@ -162,28 +241,65 @@ class CheckpointRepository(private val context: Context) {
     }
 
     suspend fun saveSettings(settings: GameSettings) {
+        val safeFps = if (settings.frameRateLimit in setOf(30, 45, 60, 90)) settings.frameRateLimit else 60
         context.shadowDataStore.edit { prefs ->
+            prefs[Keys.AUTO_SAVE] = settings.autoSaveEnabled
+            prefs[Keys.NOTIFICATIONS_ENABLED] = settings.notificationsEnabled
+            prefs[Keys.COMBAT_ASSIST] = settings.combatAssistEnabled
+            prefs[Keys.VIBRATION_ENABLED] = settings.vibrationEnabled
+            prefs[Keys.SUBTITLES_ENABLED] = settings.subtitlesEnabled
+            prefs[Keys.AUTO_CAMERA_FOLLOW] = settings.autoCameraFollow
+            prefs[Keys.UI_SCALE] = settings.uiScale.coerceIn(0.85f, 1.25f)
+            prefs[Keys.MUTE_ALL] = settings.muteAll
             prefs[Keys.MASTER_VOLUME] = settings.masterVolume.coerceIn(0f, 1f)
             prefs[Keys.MUSIC_ENABLED] = settings.musicEnabled
+            prefs[Keys.ADAPTIVE_MUSIC_ENABLED] = settings.adaptiveMusicEnabled
+            prefs[Keys.COMBAT_SFX_ENABLED] = settings.combatSfxEnabled
+            prefs[Keys.SWORD_SFX_ENABLED] = settings.swordSfxEnabled
+            prefs[Keys.ENEMY_SFX_ENABLED] = settings.enemySfxEnabled
             prefs[Keys.AMBIENCE_ENABLED] = settings.ambienceEnabled
             prefs[Keys.SFX_ENABLED] = settings.sfxEnabled
+            prefs[Keys.UI_SFX_ENABLED] = settings.uiSfxEnabled
             prefs[Keys.DIALOGUE_ENABLED] = settings.dialogueEnabled
             prefs[Keys.MUSIC_VOLUME] = settings.musicVolume.coerceIn(0f, 1f)
+            prefs[Keys.ADAPTIVE_MUSIC_VOLUME] = settings.adaptiveMusicVolume.coerceIn(0f, 1f)
+            prefs[Keys.COMBAT_SFX_VOLUME] = settings.combatSfxVolume.coerceIn(0f, 1f)
+            prefs[Keys.SWORD_SFX_VOLUME] = settings.swordSfxVolume.coerceIn(0f, 1f)
+            prefs[Keys.ENEMY_SFX_VOLUME] = settings.enemySfxVolume.coerceIn(0f, 1f)
             prefs[Keys.AMBIENCE_VOLUME] = settings.ambienceVolume.coerceIn(0f, 1f)
             prefs[Keys.SFX_VOLUME] = settings.sfxVolume.coerceIn(0f, 1f)
+            prefs[Keys.UI_SFX_VOLUME] = settings.uiSfxVolume.coerceIn(0f, 1f)
             prefs[Keys.DIALOGUE_VOLUME] = settings.dialogueVolume.coerceIn(0f, 1f)
-            prefs[Keys.RENDER_SCALE] = settings.renderScale.coerceIn(0.65f, 1.0f)
+            prefs[Keys.QUALITY] = settings.quality.name
+            prefs[Keys.RENDER_SCALE] = settings.renderScale.coerceIn(0.60f, 1.0f)
+            prefs[Keys.SHADOW_QUALITY] = settings.shadowQuality.coerceIn(0, 3)
+            prefs[Keys.TEXTURE_QUALITY] = settings.textureQuality.coerceIn(0, 2)
+            prefs[Keys.ANTI_ALIASING] = settings.antiAliasingEnabled
             prefs[Keys.EFFECTS_ENABLED] = settings.effectsEnabled
-            prefs[Keys.FPS_LIMIT] = if (settings.frameRateLimit == 30) 30 else 60
-            prefs[Keys.HUD_BUTTON_SCALE] = settings.hudButtonScale.coerceIn(0.85f, 1.25f)
-            prefs[Keys.HUD_BUTTON_OPACITY] = settings.hudButtonOpacity.coerceIn(0.45f, 1.0f)
+            prefs[Keys.VIEW_DISTANCE] = settings.viewDistance.coerceIn(0.65f, 1.35f)
+            prefs[Keys.FPS_LIMIT] = safeFps
+            prefs[Keys.HUD_BUTTON_SCALE] = settings.hudButtonScale.coerceIn(0.75f, 1.30f)
+            prefs[Keys.HUD_BUTTON_OPACITY] = settings.hudButtonOpacity.coerceIn(0.35f, 1.0f)
+            prefs[Keys.JOYSTICK_SIZE] = settings.joystickSize.coerceIn(0.75f, 1.35f)
+            prefs[Keys.JOYSTICK_SENSITIVITY] = settings.joystickSensitivity.coerceIn(0.5f, 1.8f)
             prefs[Keys.TOUCH_SENSITIVITY] = settings.touchSensitivity.coerceIn(0.5f, 1.8f)
             prefs[Keys.CAMERA_SENSITIVITY] = settings.cameraSensitivity.coerceIn(0.4f, 2.0f)
-            prefs[Keys.VIBRATION_ENABLED] = settings.vibrationEnabled
+            prefs[Keys.SHOW_ATTACK_BTN] = settings.showAttackBtn
+            prefs[Keys.SHOW_HEAVY_BTN] = settings.showHeavyAttackBtn
+            prefs[Keys.SHOW_DODGE_BTN] = settings.showDodgeBtn
+            prefs[Keys.SHOW_BLOCK_BTN] = settings.showBlockBtn
+            prefs[Keys.SHOW_JUMP_BTN] = settings.showJumpBtn
+            prefs[Keys.SHOW_SPRINT_BTN] = settings.showSprintBtn
+            prefs[Keys.SHOW_SHADOW_BTN] = settings.showShadowBtn
+            prefs[Keys.SHOW_INTERACT_BTN] = settings.showInteractBtn
+            prefs[Keys.HUD_LAYOUT_OFFSETS] = settings.hudLayoutOffsets
+            prefs[Keys.TARGET_LOCK] = settings.targetLockEnabled
+            prefs[Keys.DAMAGE_INDICATORS] = settings.damageIndicatorsEnabled
+            prefs[Keys.TUTORIAL_HINTS] = settings.tutorialHintsEnabled
+            prefs[Keys.AUTO_INTERACT] = settings.autoInteractEnabled
             prefs[Keys.REDUCED_MOTION] = settings.reducedMotion
             prefs[Keys.NOTIFICATIONS_READ] = settings.notificationsRead
             prefs[Keys.DAILY_REWARD_DAY] = settings.dailyRewardClaimedEpochDay
-            prefs[Keys.QUALITY] = settings.quality.name
             prefs[Keys.LANGUAGE] = settings.language.name
         }
     }

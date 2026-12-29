@@ -52,16 +52,23 @@ class ShadowAudioController(
     private var soundPool: SoundPool? = null
     private val loadedSfx = mutableMapOf<SfxEffect, Int>()
 
+    var muteAll: Boolean = false
+        set(value) {
+            field = value
+            applyMusicGain()
+            applyAmbientGain()
+        }
+
     var musicEnabled: Boolean = true
         set(value) {
             field = value
-            if (!value) {
-                runCatching { musicPlayer?.pause() }.onFailure { Log.w("ShadowAudio", "${it.message}") }
-            } else if (musicPlayer != null) {
-                runCatching { musicPlayer?.start() }.onFailure { Log.w("ShadowAudio", "${it.message}") }
-            } else {
-                currentMusic?.let { playMusic(it) }
-            }
+            refreshMusicPlayback()
+        }
+
+    var adaptiveMusicEnabled: Boolean = true
+        set(value) {
+            field = value
+            refreshMusicPlayback()
         }
 
     var ambienceEnabled: Boolean = true
@@ -71,12 +78,17 @@ class ShadowAudioController(
                 runCatching { ambientPlayer?.pause() }.onFailure { Log.w("ShadowAudio", "${it.message}") }
             } else if (ambientPlayer != null) {
                 runCatching { ambientPlayer?.start() }.onFailure { Log.w("ShadowAudio", "${it.message}") }
+                applyAmbientGain()
             } else {
                 currentAmbient?.let { playAmbient(it) }
             }
         }
 
     var sfxEnabled: Boolean = true
+    var combatSfxEnabled: Boolean = true
+    var swordSfxEnabled: Boolean = true
+    var enemySfxEnabled: Boolean = true
+    var uiSfxEnabled: Boolean = true
     var dialogueEnabled: Boolean = true
 
     var masterVolume: Float = 1.0f
@@ -92,6 +104,12 @@ class ShadowAudioController(
             applyMusicGain()
         }
 
+    var adaptiveMusicVolume: Float = 0.78f
+        set(value) {
+            field = value.coerceIn(0f, 1f)
+            applyMusicGain()
+        }
+
     var ambienceVolume: Float = 0.50f
         set(value) {
             field = value.coerceIn(0f, 1f)
@@ -99,22 +117,49 @@ class ShadowAudioController(
         }
 
     var sfxVolume: Float = 0.85f
-        set(value) {
-            field = value.coerceIn(0f, 1f)
-        }
+        set(value) { field = value.coerceIn(0f, 1f) }
+
+    var combatSfxVolume: Float = 0.88f
+        set(value) { field = value.coerceIn(0f, 1f) }
+
+    var swordSfxVolume: Float = 0.90f
+        set(value) { field = value.coerceIn(0f, 1f) }
+
+    var enemySfxVolume: Float = 0.80f
+        set(value) { field = value.coerceIn(0f, 1f) }
+
+    var uiSfxVolume: Float = 0.70f
+        set(value) { field = value.coerceIn(0f, 1f) }
 
     var dialogueVolume: Float = 0.90f
-        set(value) {
-            field = value.coerceIn(0f, 1f)
+        set(value) { field = value.coerceIn(0f, 1f) }
+
+    private fun isAdaptiveTrack(track: MusicTrack?): Boolean =
+        track != null && track != MusicTrack.MENU
+
+    private fun activeMusicChannelEnabled(track: MusicTrack?): Boolean =
+        if (isAdaptiveTrack(track)) adaptiveMusicEnabled && musicEnabled else musicEnabled
+
+    private fun refreshMusicPlayback() {
+        val enabled = activeMusicChannelEnabled(currentMusic)
+        if (!enabled) {
+            runCatching { musicPlayer?.pause() }.onFailure { Log.w("ShadowAudio", "${it.message}") }
+        } else if (musicPlayer != null) {
+            runCatching { musicPlayer?.start() }.onFailure { Log.w("ShadowAudio", "${it.message}") }
+            applyMusicGain()
+        } else {
+            currentMusic?.let { playMusic(it) }
         }
+    }
 
     private fun applyMusicGain() {
-        val gain = musicVolume * masterVolume * 0.70f
+        val chVol = if (isAdaptiveTrack(currentMusic)) adaptiveMusicVolume else musicVolume
+        val gain = if (muteAll || !activeMusicChannelEnabled(currentMusic)) 0f else chVol * masterVolume * 0.70f
         runCatching { musicPlayer?.setVolume(gain, gain) }.onFailure { Log.w("ShadowAudio", "${it.message}") }
     }
 
     private fun applyAmbientGain() {
-        val gain = ambienceVolume * masterVolume * 0.55f
+        val gain = if (muteAll || !ambienceEnabled) 0f else ambienceVolume * masterVolume * 0.55f
         runCatching { ambientPlayer?.setVolume(gain, gain) }.onFailure { Log.w("ShadowAudio", "${it.message}") }
     }
 
@@ -139,15 +184,19 @@ class ShadowAudioController(
     }
 
     fun playMusic(track: MusicTrack) {
-        if (currentMusic == track && musicPlayer?.isPlaying == true) return
+        if (currentMusic == track && musicPlayer?.isPlaying == true) {
+            applyMusicGain()
+            return
+        }
         currentMusic = track
-        if (!musicEnabled) return
+        if (!activeMusicChannelEnabled(track)) return
         val resId = catalog.musicRes[track] ?: return
         runCatching {
             musicPlayer?.release()
             musicPlayer = MediaPlayer.create(context, resId)?.apply {
                 isLooping = track != MusicTrack.CLOAK_REVEAL
-                val gain = musicVolume * 0.70f
+                val chVol = if (isAdaptiveTrack(track)) adaptiveMusicVolume else musicVolume
+                val gain = if (muteAll) 0f else chVol * masterVolume * 0.70f
                 setVolume(gain, gain)
                 start()
             }
@@ -157,7 +206,10 @@ class ShadowAudioController(
     }
 
     fun playAmbient(track: AmbientTrack) {
-        if (currentAmbient == track && ambientPlayer?.isPlaying == true) return
+        if (currentAmbient == track && ambientPlayer?.isPlaying == true) {
+            applyAmbientGain()
+            return
+        }
         currentAmbient = track
         if (!ambienceEnabled) return
         val resId = catalog.ambientRes[track] ?: return
@@ -165,7 +217,7 @@ class ShadowAudioController(
             ambientPlayer?.release()
             ambientPlayer = MediaPlayer.create(context, resId)?.apply {
                 isLooping = true
-                val gain = ambienceVolume * 0.55f
+                val gain = if (muteAll) 0f else ambienceVolume * masterVolume * 0.55f
                 setVolume(gain, gain)
                 start()
             }
@@ -175,14 +227,17 @@ class ShadowAudioController(
     }
 
     fun playSfx(effect: SfxEffect) {
-        if (!sfxEnabled) return
-        val soundId = loadedSfx[effect] ?: return
-        val baseVol = when (effect) {
-            SfxEffect.FOOTSTEP, SfxEffect.FOOTSTEP_STONE -> 0.52f
-            SfxEffect.UI_SELECT -> 0.65f
-            else -> 0.92f
+        if (muteAll || !sfxEnabled) return
+        val channelPair = when (effect) {
+            SfxEffect.UI_SELECT -> uiSfxEnabled to uiSfxVolume * 0.68f
+            SfxEffect.SWORD_SWING, SfxEffect.SWORD_HIT -> swordSfxEnabled to swordSfxVolume * 0.92f
+            SfxEffect.SHADOW_MAGIC -> combatSfxEnabled to combatSfxVolume * 0.92f
+            SfxEffect.FOOTSTEP, SfxEffect.FOOTSTEP_STONE -> enemySfxEnabled to enemySfxVolume * 0.55f
         }
-        val vol = (baseVol * sfxVolume * masterVolume).coerceIn(0f, 1f)
+        if (!channelPair.first) return
+        val soundId = loadedSfx[effect] ?: return
+        val vol = (channelPair.second * sfxVolume * masterVolume).coerceIn(0f, 1f)
+        if (vol <= 0.001f) return
         runCatching {
             soundPool?.play(soundId, vol, vol, 1, 0, 1.0f)
         }.onFailure {
@@ -200,8 +255,14 @@ class ShadowAudioController(
 
     fun onResume() {
         runCatching {
-            if (musicEnabled) musicPlayer?.start()
-            if (ambienceEnabled) ambientPlayer?.start()
+            if (activeMusicChannelEnabled(currentMusic)) {
+                musicPlayer?.start()
+                applyMusicGain()
+            }
+            if (ambienceEnabled) {
+                ambientPlayer?.start()
+                applyAmbientGain()
+            }
             soundPool?.autoResume()
         }.onFailure { Log.w("ShadowAudio", "${it.message}") }
     }

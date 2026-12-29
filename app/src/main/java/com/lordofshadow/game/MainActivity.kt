@@ -85,15 +85,7 @@ class MainActivity : ComponentActivity() {
             val checkpoint by checkpointRepository.checkpointFlow.collectAsState(initial = CheckpointData())
             val settings by checkpointRepository.settingsFlow.collectAsState(initial = GameSettings())
 
-            audioController.masterVolume = settings.masterVolume
-            audioController.musicEnabled = settings.musicEnabled
-            audioController.ambienceEnabled = settings.ambienceEnabled
-            audioController.sfxEnabled = settings.sfxEnabled
-            audioController.dialogueEnabled = settings.dialogueEnabled
-            audioController.musicVolume = settings.musicVolume
-            audioController.ambienceVolume = settings.ambienceVolume
-            audioController.sfxVolume = settings.sfxVolume
-            audioController.dialogueVolume = settings.dialogueVolume
+            applyAudioSettings(settings)
 
             LordOfShadowGameRoot(
                 hasSavedCheckpoint = checkpoint.hasSavedProgress,
@@ -105,15 +97,7 @@ class MainActivity : ComponentActivity() {
                 onUpdateSettings = { updated ->
                     val localeChanged = updated.language != settings.language
                     scope.launch { checkpointRepository.saveSettings(updated) }
-                    audioController.masterVolume = updated.masterVolume
-                    audioController.musicEnabled = updated.musicEnabled
-                    audioController.ambienceEnabled = updated.ambienceEnabled
-                    audioController.sfxEnabled = updated.sfxEnabled
-                    audioController.dialogueEnabled = updated.dialogueEnabled
-                    audioController.musicVolume = updated.musicVolume
-                    audioController.ambienceVolume = updated.ambienceVolume
-                    audioController.sfxVolume = updated.sfxVolume
-                    audioController.dialogueVolume = updated.dialogueVolume
+                    applyAudioSettings(updated)
                     if (localeChanged) {
                         AppCompatDelegate.setApplicationLocales(
                             LocaleListCompat.forLanguageTags(updated.language.code)
@@ -168,6 +152,29 @@ class MainActivity : ComponentActivity() {
                 onExitApp = { finish() }
             )
         }
+    }
+
+    private fun applyAudioSettings(s: GameSettings) {
+        audioController.muteAll = s.muteAll
+        audioController.masterVolume = s.masterVolume
+        audioController.musicEnabled = s.musicEnabled
+        audioController.adaptiveMusicEnabled = s.adaptiveMusicEnabled
+        audioController.combatSfxEnabled = s.combatSfxEnabled
+        audioController.swordSfxEnabled = s.swordSfxEnabled
+        audioController.enemySfxEnabled = s.enemySfxEnabled
+        audioController.ambienceEnabled = s.ambienceEnabled
+        audioController.sfxEnabled = s.sfxEnabled
+        audioController.uiSfxEnabled = s.uiSfxEnabled
+        audioController.dialogueEnabled = s.dialogueEnabled
+        audioController.musicVolume = s.musicVolume
+        audioController.adaptiveMusicVolume = s.adaptiveMusicVolume
+        audioController.combatSfxVolume = s.combatSfxVolume
+        audioController.swordSfxVolume = s.swordSfxVolume
+        audioController.enemySfxVolume = s.enemySfxVolume
+        audioController.ambienceVolume = s.ambienceVolume
+        audioController.sfxVolume = s.sfxVolume
+        audioController.uiSfxVolume = s.uiSfxVolume
+        audioController.dialogueVolume = s.dialogueVolume
     }
 
     private fun dispatchAudio(cue: AudioCue) {

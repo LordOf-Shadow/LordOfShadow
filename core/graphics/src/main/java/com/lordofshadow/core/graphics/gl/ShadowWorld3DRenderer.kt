@@ -56,6 +56,26 @@ class ShadowWorld3DRenderer(
     @Volatile
     var graphicsQuality: GraphicsQuality = GraphicsQuality.HIGH
 
+    @Volatile
+    var renderScale: Float = 1.0f
+
+    @Volatile
+    var effectsEnabled: Boolean = true
+
+    @Volatile
+    var shadowQuality: Int = 2
+
+    @Volatile
+    var viewDistance: Float = 1.0f
+
+    @Volatile
+    var frameRateLimit: Int = 60
+
+    @Volatile
+    var textureQuality: Int = 2
+
+    private var appliedViewDistance = 1.0f
+
     private val camera = ThirdPersonCamera()
     private val textures = ShadowProceduralTextures()
 
@@ -155,10 +175,31 @@ class ShadowWorld3DRenderer(
     }
 
     override fun onDrawFrame(gl: GL10?) {
+        val targetFrameNanos = (1_000_000_000L / frameRateLimit.coerceIn(30, 120))
+        val preNow = System.nanoTime()
+        val elapsedSinceLast = preNow - lastFrameNanos
+        if (elapsedSinceLast in 1 until targetFrameNanos) {
+            val sleepMs = (targetFrameNanos - elapsedSinceLast) / 1_000_000L
+            if (sleepMs > 0L) {
+                try {
+                    Thread.sleep(sleepMs)
+                } catch (_: InterruptedException) {
+                    Thread.currentThread().interrupt()
+                }
+            }
+        }
+
         val now = System.nanoTime()
         val dt = ((now - lastFrameNanos) / 1_000_000_000f).coerceIn(0.001f, 0.05f)
         lastFrameNanos = now
         drawCallsThisFrame = 0
+
+        val clampedViewDist = viewDistance.coerceIn(0.65f, 1.35f)
+        if (kotlin.math.abs(clampedViewDist - appliedViewDistance) > 0.02f) {
+            appliedViewDistance = clampedViewDist
+            val aspect = viewWidth.toFloat() / viewHeight.toFloat().coerceAtLeast(1f)
+            Matrix.perspectiveM(projMatrix, 0, camera.fovDegrees, aspect, 0.25f, 145f * clampedViewDist)
+        }
 
         val world = worldState
         val isCrypt = world.region == GameRegion.CRYPT
@@ -200,16 +241,23 @@ class ShadowWorld3DRenderer(
         GLES20.glUseProgram(worldProgram)
         GLES20.glUniform3f(uCamPos, cam.eye.x, cam.eye.y, cam.eye.z)
         GLES20.glUniform3f(uMoonDir, moonDir[0], moonDir[1], moonDir[2])
+        val fogScale = 1f / appliedViewDistance.coerceIn(0.65f, 1.35f)
+        val shadowContrast = when (shadowQuality.coerceIn(0, 3)) {
+            0 -> 1.18f
+            1 -> 1.06f
+            2 -> 0.96f
+            else -> 0.88f
+        }
         if (isCrypt) {
             GLES20.glUniform3f(uMoonColor, 0.44f, 0.34f, 0.72f)
-            GLES20.glUniform3f(uAmbient, 0.24f, 0.17f, 0.36f)
+            GLES20.glUniform3f(uAmbient, 0.24f * shadowContrast, 0.17f * shadowContrast, 0.36f * shadowContrast)
             GLES20.glUniform3f(uFogColor, 0.08f, 0.04f, 0.14f)
-            GLES20.glUniform1f(uFogDensity, 0.16f)
+            GLES20.glUniform1f(uFogDensity, 0.16f * fogScale)
         } else {
             GLES20.glUniform3f(uMoonColor, 0.56f, 0.64f, 0.88f)
-            GLES20.glUniform3f(uAmbient, 0.26f, 0.27f, 0.38f)
+            GLES20.glUniform3f(uAmbient, 0.26f * shadowContrast, 0.27f * shadowContrast, 0.38f * shadowContrast)
             GLES20.glUniform3f(uFogColor, 0.09f, 0.09f, 0.17f)
-            GLES20.glUniform1f(uFogDensity, 0.11f)
+            GLES20.glUniform1f(uFogDensity, 0.11f * fogScale)
         }
         uploadDynamicLights(world)
 
@@ -231,7 +279,9 @@ class ShadowWorld3DRenderer(
         }
 
         // 5. Additive Particle VFX (Torches, Embers, Portal Vortex, Dust, Rain, Combat Sparks)
-        drawParticles(world)
+        if (effectsEnabled) {
+            drawParticles(world)
+        }
 
         // 6. Frame-time & FPS telemetry
         val count = frameCounter.incrementAndGet()
@@ -278,7 +328,7 @@ class ShadowWorld3DRenderer(
         val maxLights = when (graphicsQuality) {
             GraphicsQuality.LOW -> 4
             GraphicsQuality.MEDIUM -> 6
-            GraphicsQuality.HIGH -> 8
+            GraphicsQuality.HIGH, GraphicsQuality.ULTRA -> 8
         }
         val px = world.player.x * S
         val pz = world.player.y * S
