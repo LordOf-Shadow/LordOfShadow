@@ -1,0 +1,76 @@
+{
+  "id": "blue_sorceress",
+  "name_en": "The Blue Royal Sorceress",
+  "name_ar": "\u0627\u0644\u0633\u0627\u062d\u0631\u0629 \u0627\u0644\u0645\u0644\u0643\u064a\u0629 \u0627\u0644\u0632\u0631\u0642\u0627\u0621",
+  "archetype": "arcane_mage",
+  "personality": "Intelligent, elegant, powerful, mysterious",
+  "special_ability": "Azure Astral Sphere",
+  "reference_image": "public/assets/aistudio/file_00000000fb349210b62167f13a2e2c57_7c85181d.png",
+  "height_meters": 1.74,
+  "bone_count": 40,
+  "animation_count": 21,
+  "facial_expressions": [
+    "Neutral",
+    "Happy",
+    "Angry",
+    "Sad",
+    "Surprised",
+    "Fearful",
+    "Determined",
+    "Speaking",
+    "Shouting",
+    "Pain",
+    "Blink_L",
+    "Blink_R",
+    "Jaw_Open"
+  ],
+  "lods": [
+    {
+      "lod": 0,
+      "file": "LordOfShadow_Characters/characters/blue_sorceress/model/blue_sorceress_lod0.glb",
+      "bytes": 1852592,
+      "vertices": 4657,
+      "triangles": 6166,
+      "submeshes": 9,
+      "morph_targets": 12,
+      "bones": 40,
+      "animations": 21
+    },
+    {
+      "lod": 1,
+      "file": "LordOfShadow_Characters/characters/blue_sorceress/model/blue_sorceress_lod1.glb",
+      "bytes": 1685500,
+      "vertices": 2736,
+      "triangles": 3068,
+      "submeshes": 9,
+      "morph_targets": 12,
+      "bones": 40,
+      "animations": 21
+    },
+    {
+      "lod": 2,
+      "file": "LordOfShadow_Characters/characters/blue_sorceress/model/blue_sorceress_lod2.glb",
+      "bytes": 722352,
+      "vertices": 2294,
+      "triangles": 2388,
+      "submeshes": 9,
+      "morph_targets": 12,
+      "bones": 40,
+      "animations": 21
+    }
+  ],
+  "materials": [
+    "skin",
+    "hair",
+    "inner",
+    "cloak",
+    "armor",
+    "metal",
+    "leather",
+    "boots",
+    "gem",
+    "weapon"
+  ],
+  "texture_count": 71,
+  "license": "CC0-1.0 (Original Project Asset)"
+}

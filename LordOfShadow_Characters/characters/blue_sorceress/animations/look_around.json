@@ -1,0 +1,22 @@
+{
+  "name": "Look_Around",
+  "category": "cinematic",
+  "duration": 2.4,
+  "times": [
+    0.0,
+    0.3,
+    0.6,
+    0.9,
+    1.2,
+    1.5,
+    1.8,
+    2.1,
+    2.4
+  ],
+  "bones_animated": [
+    "head",
+    "neck",
+    "eye_l",
+    "eye_r"
+  ]
+}

@@ -1,0 +1,302 @@
+{
+  "skin": {
+    "baseColorRGB": [
+      218,
+      178,
+      156
+    ],
+    "accentRGB": [
+      192,
+      148,
+      128
+    ],
+    "emissiveRGB": [
+      0,
+      0,
+      0
+    ],
+    "metallicFactor": 0.0,
+    "roughnessFactor": 0.62,
+    "pattern": "skin",
+    "alphaMode": "OPAQUE",
+    "maps": {
+      "basecolor": "crimson_warrior_skin_basecolor.png",
+      "normal": "crimson_warrior_skin_normal.png",
+      "roughness": "crimson_warrior_skin_roughness.png",
+      "metallic": "crimson_warrior_skin_metallic.png",
+      "metallic_roughness": "crimson_warrior_skin_metallic_roughness.png",
+      "ao": "crimson_warrior_skin_ao.png",
+      "emissive": "crimson_warrior_skin_emissive.png"
+    }
+  },
+  "hair": {
+    "baseColorRGB": [
+      62,
+      42,
+      32
+    ],
+    "accentRGB": [
+      98,
+      68,
+      48
+    ],
+    "emissiveRGB": [
+      0,
+      0,
+      0
+    ],
+    "metallicFactor": 0.04,
+    "roughnessFactor": 0.56,
+    "pattern": "hair",
+    "alphaMode": "OPAQUE",
+    "maps": {
+      "basecolor": "crimson_warrior_hair_basecolor.png",
+      "normal": "crimson_warrior_hair_normal.png",
+      "roughness": "crimson_warrior_hair_roughness.png",
+      "metallic": "crimson_warrior_hair_metallic.png",
+      "metallic_roughness": "crimson_warrior_hair_metallic_roughness.png",
+      "ao": "crimson_warrior_hair_ao.png",
+      "emissive": "crimson_warrior_hair_emissive.png"
+    }
+  },
+  "inner": {
+    "baseColorRGB": [
+      32,
+      28,
+      32
+    ],
+    "accentRGB": [
+      128,
+      28,
+      38
+    ],
+    "emissiveRGB": [
+      0,
+      0,
+      0
+    ],
+    "metallicFactor": 0.14,
+    "roughnessFactor": 0.64,
+    "pattern": "royal_fabric",
+    "alphaMode": "OPAQUE",
+    "maps": {
+      "basecolor": "crimson_warrior_inner_basecolor.png",
+      "normal": "crimson_warrior_inner_normal.png",
+      "roughness": "crimson_warrior_inner_roughness.png",
+      "metallic": "crimson_warrior_inner_metallic.png",
+      "metallic_roughness": "crimson_warrior_inner_metallic_roughness.png",
+      "ao": "crimson_warrior_inner_ao.png",
+      "emissive": "crimson_warrior_inner_emissive.png"
+    }
+  },
+  "cloak": {
+    "baseColorRGB": [
+      126,
+      20,
+      32
+    ],
+    "accentRGB": [
+      185,
+      58,
+      62
+    ],
+    "emissiveRGB": [
+      0,
+      0,
+      0
+    ],
+    "metallicFactor": 0.06,
+    "roughnessFactor": 0.72,
+    "pattern": "royal_fabric",
+    "alphaMode": "OPAQUE",
+    "maps": {
+      "basecolor": "crimson_warrior_cloak_basecolor.png",
+      "normal": "crimson_warrior_cloak_normal.png",
+      "roughness": "crimson_warrior_cloak_roughness.png",
+      "metallic": "crimson_warrior_cloak_metallic.png",
+      "metallic_roughness": "crimson_warrior_cloak_metallic_roughness.png",
+      "ao": "crimson_warrior_cloak_ao.png",
+      "emissive": "crimson_warrior_cloak_emissive.png"
+    }
+  },
+  "armor": {
+    "baseColorRGB": [
+      36,
+      36,
+      40
+    ],
+    "accentRGB": [
+      178,
+      172,
+      168
+    ],
+    "emissiveRGB": [
+      0,
+      0,
+      0
+    ],
+    "metallicFactor": 0.92,
+    "roughnessFactor": 0.3,
+    "pattern": "armor_engraved",
+    "alphaMode": "OPAQUE",
+    "maps": {
+      "basecolor": "crimson_warrior_armor_basecolor.png",
+      "normal": "crimson_warrior_armor_normal.png",
+      "roughness": "crimson_warrior_armor_roughness.png",
+      "metallic": "crimson_warrior_armor_metallic.png",
+      "metallic_roughness": "crimson_warrior_armor_metallic_roughness.png",
+      "ao": "crimson_warrior_armor_ao.png",
+      "emissive": "crimson_warrior_armor_emissive.png"
+    }
+  },
+  "metal": {
+    "baseColorRGB": [
+      168,
+      162,
+      158
+    ],
+    "accentRGB": [
+      218,
+      212,
+      206
+    ],
+    "emissiveRGB": [
+      0,
+      0,
+      0
+    ],
+    "metallicFactor": 0.95,
+    "roughnessFactor": 0.24,
+    "pattern": "armor_engraved",
+    "alphaMode": "OPAQUE",
+    "maps": {
+      "basecolor": "crimson_warrior_metal_basecolor.png",
+      "normal": "crimson_warrior_metal_normal.png",
+      "roughness": "crimson_warrior_metal_roughness.png",
+      "metallic": "crimson_warrior_metal_metallic.png",
+      "metallic_roughness": "crimson_warrior_metal_metallic_roughness.png",
+      "ao": "crimson_warrior_metal_ao.png",
+      "emissive": "crimson_warrior_metal_emissive.png"
+    }
+  },
+  "leather": {
+    "baseColorRGB": [
+      52,
+      28,
+      26
+    ],
+    "accentRGB": [
+      122,
+      42,
+      38
+    ],
+    "emissiveRGB": [
+      0,
+      0,
+      0
+    ],
+    "metallicFactor": 0.06,
+    "roughnessFactor": 0.66,
+    "pattern": "leather",
+    "alphaMode": "OPAQUE",
+    "maps": {
+      "basecolor": "crimson_warrior_leather_basecolor.png",
+      "normal": "crimson_warrior_leather_normal.png",
+      "roughness": "crimson_warrior_leather_roughness.png",
+      "metallic": "crimson_warrior_leather_metallic.png",
+      "metallic_roughness": "crimson_warrior_leather_metallic_roughness.png",
+      "ao": "crimson_warrior_leather_ao.png",
+      "emissive": "crimson_warrior_leather_emissive.png"
+    }
+  },
+  "boots": {
+    "baseColorRGB": [
+      34,
+      30,
+      32
+    ],
+    "accentRGB": [
+      172,
+      162,
+      156
+    ],
+    "emissiveRGB": [
+      0,
+      0,
+      0
+    ],
+    "metallicFactor": 0.82,
+    "roughnessFactor": 0.36,
+    "pattern": "armor_engraved",
+    "alphaMode": "OPAQUE",
+    "maps": {
+      "basecolor": "crimson_warrior_boots_basecolor.png",
+      "normal": "crimson_warrior_boots_normal.png",
+      "roughness": "crimson_warrior_boots_roughness.png",
+      "metallic": "crimson_warrior_boots_metallic.png",
+      "metallic_roughness": "crimson_warrior_boots_metallic_roughness.png",
+      "ao": "crimson_warrior_boots_ao.png",
+      "emissive": "crimson_warrior_boots_emissive.png"
+    }
+  },
+  "gem": {
+    "baseColorRGB": [
+      205,
+      32,
+      48
+    ],
+    "accentRGB": [
+      255,
+      118,
+      128
+    ],
+    "emissiveRGB": [
+      195,
+      24,
+      42
+    ],
+    "metallicFactor": 0.18,
+    "roughnessFactor": 0.12,
+    "pattern": "gemstone",
+    "alphaMode": "OPAQUE",
+    "maps": {
+      "basecolor": "crimson_warrior_gem_basecolor.png",
+      "normal": "crimson_warrior_gem_normal.png",
+      "roughness": "crimson_warrior_gem_roughness.png",
+      "metallic": "crimson_warrior_gem_metallic.png",
+      "metallic_roughness": "crimson_warrior_gem_metallic_roughness.png",
+      "ao": "crimson_warrior_gem_ao.png",
+      "emissive": "crimson_warrior_gem_emissive.png"
+    }
+  },
+  "weapon": {
+    "baseColorRGB": [
+      128,
+      132,
+      140
+    ],
+    "accentRGB": [
+      225,
+      62,
+      68
+    ],
+    "emissiveRGB": [
+      125,
+      16,
+      24
+    ],
+    "metallicFactor": 0.96,
+    "roughnessFactor": 0.18,
+    "pattern": "armor_engraved",
+    "alphaMode": "OPAQUE",
+    "maps": {
+      "basecolor": "crimson_warrior_weapon_basecolor.png",
+      "normal": "crimson_warrior_weapon_normal.png",
+      "roughness": "crimson_warrior_weapon_roughness.png",
+      "metallic": "crimson_warrior_weapon_metallic.png",
+      "metallic_roughness": "crimson_warrior_weapon_metallic_roughness.png",
+      "ao": "crimson_warrior_weapon_ao.png",
+      "emissive": "crimson_warrior_weapon_emissive.png"
+    }
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "name": "Walk",
+  "category": "movement",
+  "duration": 1.1,
+  "times": [
+    0.0,
+    0.1375,
+    0.275,
+    0.4125,
+    0.55,
+    0.6875,
+    0.825,
+    0.9625,
+    1.1
+  ],
+  "bones_animated": [
+    "pelvis",
+    "spine_01",
+    "thigh_l",
+    "calf_l",
+    "thigh_r",
+    "calf_r",
+    "upper_arm_l",
+    "forearm_l",
+    "upper_arm_r",
+    "forearm_r",
+    "cloak_01",
+    "cloak_02"
+  ]
+}

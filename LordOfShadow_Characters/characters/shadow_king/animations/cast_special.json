@@ -1,0 +1,24 @@
+{
+  "name": "Cast_Special",
+  "category": "special",
+  "duration": 1.8,
+  "times": [
+    0.0,
+    0.225,
+    0.45,
+    0.675,
+    0.9,
+    1.125,
+    1.35,
+    1.575,
+    1.8
+  ],
+  "bones_animated": [
+    "chest",
+    "upper_arm_r",
+    "forearm_r",
+    "upper_arm_l",
+    "head",
+    "cloak_01"
+  ]
+}

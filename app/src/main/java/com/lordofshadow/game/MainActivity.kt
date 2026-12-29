@@ -11,6 +11,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.Font
@@ -77,15 +78,22 @@ class MainActivity : ComponentActivity() {
 
         val cairoFont = FontFamily(Font(R.font.cairo))
         val cinzelFont = FontFamily(Font(R.font.cinzel))
+        val amiriFont = FontFamily(Font(R.font.amiri))
 
         setContent {
             val scope = rememberCoroutineScope()
             val checkpoint by checkpointRepository.checkpointFlow.collectAsState(initial = CheckpointData())
             val settings by checkpointRepository.settingsFlow.collectAsState(initial = GameSettings())
 
+            audioController.masterVolume = settings.masterVolume
             audioController.musicEnabled = settings.musicEnabled
             audioController.ambienceEnabled = settings.ambienceEnabled
             audioController.sfxEnabled = settings.sfxEnabled
+            audioController.dialogueEnabled = settings.dialogueEnabled
+            audioController.musicVolume = settings.musicVolume
+            audioController.ambienceVolume = settings.ambienceVolume
+            audioController.sfxVolume = settings.sfxVolume
+            audioController.dialogueVolume = settings.dialogueVolume
 
             LordOfShadowGameRoot(
                 hasSavedCheckpoint = checkpoint.hasSavedProgress,
@@ -93,12 +101,19 @@ class MainActivity : ComponentActivity() {
                 settings = settings,
                 bodyFont = cairoFont,
                 displayFont = cinzelFont,
+                arabicDisplayFont = amiriFont,
                 onUpdateSettings = { updated ->
                     val localeChanged = updated.language != settings.language
                     scope.launch { checkpointRepository.saveSettings(updated) }
+                    audioController.masterVolume = updated.masterVolume
                     audioController.musicEnabled = updated.musicEnabled
                     audioController.ambienceEnabled = updated.ambienceEnabled
                     audioController.sfxEnabled = updated.sfxEnabled
+                    audioController.dialogueEnabled = updated.dialogueEnabled
+                    audioController.musicVolume = updated.musicVolume
+                    audioController.ambienceVolume = updated.ambienceVolume
+                    audioController.sfxVolume = updated.sfxVolume
+                    audioController.dialogueVolume = updated.dialogueVolume
                     if (localeChanged) {
                         AppCompatDelegate.setApplicationLocales(
                             LocaleListCompat.forLanguageTags(updated.language.code)
@@ -112,13 +127,45 @@ class MainActivity : ComponentActivity() {
                     scope.launch { checkpointRepository.clearCheckpoint() }
                 },
                 onAudioCue = { cue -> dispatchAudio(cue) },
+                backgroundContent = { bgModifier ->
+                    Image(
+                        painter = painterResource(id = R.drawable.img_main_menu_bg),
+                        contentDescription = null,
+                        contentScale = ContentScale.Crop,
+                        modifier = bgModifier
+                    )
+                },
                 emblemContent = {
                     Image(
                         painter = painterResource(id = R.drawable.ic_lord_shadow),
                         contentDescription = stringResource(id = R.string.cd_emblem),
                         modifier = Modifier.fillMaxSize()
                     )
-                }
+                },
+                portraitContent = {
+                    Image(
+                        painter = painterResource(id = R.drawable.img_adam_portrait),
+                        contentDescription = stringResource(id = R.string.cd_emblem),
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.fillMaxSize()
+                    )
+                },
+                characterPortraitContent = { characterId ->
+                    val resId = when (characterId) {
+                        "blue_sorceress" -> R.drawable.img_portrait_blue_sorceress
+                        "shadow_sorceress" -> R.drawable.img_portrait_shadow_sorceress
+                        "crimson_warrior" -> R.drawable.img_portrait_crimson_warrior
+                        "shadow_king" -> R.drawable.img_portrait_shadow_king
+                        else -> R.drawable.img_adam_portrait
+                    }
+                    Image(
+                        painter = painterResource(id = resId),
+                        contentDescription = characterId,
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.fillMaxSize()
+                    )
+                },
+                onExitApp = { finish() }
             )
         }
     }

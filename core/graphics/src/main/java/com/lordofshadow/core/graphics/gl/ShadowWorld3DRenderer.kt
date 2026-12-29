@@ -1,0 +1,993 @@
+package com.lordofshadow.core.graphics.gl
+
+import android.content.Context
+import android.opengl.GLES20
+import android.opengl.GLSurfaceView
+import android.opengl.Matrix
+import android.util.Log
+import com.lordofshadow.core.animation.CharacterAnimState
+import com.lordofshadow.core.common.GraphicsQuality
+import com.lordofshadow.game.ai.AlertState
+import com.lordofshadow.game.gameplay.BossAttackPhase
+import com.lordofshadow.game.gameplay.EnemyState
+import com.lordofshadow.game.gameplay.GameRegion
+import com.lordofshadow.game.gameplay.PlayerState
+import com.lordofshadow.game.gameplay.WorldState
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
+import java.nio.FloatBuffer
+import java.util.concurrent.atomic.AtomicInteger
+import java.util.concurrent.atomic.AtomicLong
+import javax.microedition.khronos.egl.EGLConfig
+import javax.microedition.khronos.opengles.GL10
+import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.sin
+import kotlin.math.sqrt
+
+data class RenderTelemetry(
+    val fps: Float = 0f,
+    val frameTimeMs: Float = 0f,
+    val drawCalls: Int = 0,
+    val loadedGlbCount: Int = 0,
+    val totalGlbTriangles: Int = 0
+)
+
+/**
+ * Hardware-accelerated real-time 3D OpenGL ES 2.0/3.0 renderer for LORD OF SHADOW.
+ * Renders the Black Prison courtyard & Quiet Crypt sanctum, articulated Adam with
+ * flowing violet-runed cloak & greatsword, guards, Warden of Chains boss, burning
+ * braziers, knight statues, gothic towers, full-moon sky dome, and additive VFX.
+ */
+class ShadowWorld3DRenderer(
+    private val context: Context,
+    private val onTelemetry: ((RenderTelemetry) -> Unit)? = null
+) : GLSurfaceView.Renderer {
+
+    @Volatile
+    var worldState: WorldState = WorldState()
+
+    @Volatile
+    var cameraYawRadians: Float = 0f
+
+    @Volatile
+    var cameraPitchRadians: Float = 0.14f
+
+    @Volatile
+    var graphicsQuality: GraphicsQuality = GraphicsQuality.HIGH
+
+    private val camera = ThirdPersonCamera()
+    private val textures = ShadowProceduralTextures()
+
+    private var worldProgram = 0
+    private var skyProgram = 0
+    private var particleProgram = 0
+
+    private lateinit var boxMesh: GpuMesh
+    private lateinit var cylMesh: GpuMesh
+    private lateinit var coneMesh: GpuMesh
+    private lateinit var sphereMesh: GpuMesh
+    private lateinit var groundMesh: GpuMesh
+    private lateinit var quadMesh: GpuMesh
+
+    private val loadedGlbMeshes = mutableMapOf<String, GpuMesh>()
+    private var loadedGlbCount = 0
+    private var totalGlbTriangles = 0
+
+    // Shader uniform & attribute handles
+    private var uMvp = -1; private var uModel = -1; private var uUvScale = -1
+    private var uTex = -1; private var uColor = -1; private var uEmissive = -1
+    private var uMetallic = -1; private var uRoughness = -1; private var uUseTex = -1
+    private var uRimStr = -1; private var uRimColor = -1
+    private var uCamPos = -1; private var uMoonDir = -1; private var uMoonColor = -1
+    private var uAmbient = -1; private var uFogColor = -1; private var uFogDensity = -1
+    private var uLightCount = -1; private var uLightPos = -1; private var uLightColor = -1; private var uLightInt = -1
+    private var aPos = -1; private var aNorm = -1; private var aUv = -1
+
+    private var sVp = -1; private var sMoonDir = -1; private var sTime = -1; private var sIsCrypt = -1; private var sPos = -1
+    private var pVp = -1; private var pScale = -1; private var pPos = -1; private var pCol = -1; private var pSize = -1
+
+    // Matrices & scratch buffers
+    private val projMatrix = FloatArray(16)
+    private val viewMatrix = FloatArray(16)
+    private val vpMatrix = FloatArray(16)
+    private val skyVpMatrix = FloatArray(16)
+    private val skyViewMatrix = FloatArray(16)
+    private val modelMatrix = FloatArray(16)
+    private val mvpMatrix = FloatArray(16)
+
+    private val lightPosBuf = FloatArray(8 * 3)
+    private val lightColBuf = FloatArray(8 * 3)
+    private val lightIntBuf = FloatArray(8)
+
+    private val maxParticles = 320
+    private val particlePosArr = FloatArray(maxParticles * 3)
+    private val particleColArr = FloatArray(maxParticles * 4)
+    private val particleSizeArr = FloatArray(maxParticles)
+    private val particlePosBuf: FloatBuffer = ByteBuffer.allocateDirect(maxParticles * 3 * 4).order(ByteOrder.nativeOrder()).asFloatBuffer()
+    private val particleColBuf: FloatBuffer = ByteBuffer.allocateDirect(maxParticles * 4 * 4).order(ByteOrder.nativeOrder()).asFloatBuffer()
+    private val particleSizeBuf: FloatBuffer = ByteBuffer.allocateDirect(maxParticles * 4).order(ByteOrder.nativeOrder()).asFloatBuffer()
+
+    private var viewWidth = 1280
+    private var viewHeight = 720
+    private var lastFrameNanos = System.nanoTime()
+    private val frameCounter = AtomicInteger(0)
+    private val telemetryWindowStart = AtomicLong(System.nanoTime())
+    private var drawCallsThisFrame = 0
+
+    // Moon shines from ahead-left above the gothic castle skyline
+    private val moonDir = floatArrayOf(0.86f, 0.36f, -0.35f)
+
+    private var prevAnimState = CharacterAnimState.IDLE
+    private var animBlendTimer = 0f
+
+    override fun onSurfaceCreated(gl: GL10?, config: EGLConfig?) {
+        GLES20.glClearColor(0.04f, 0.04f, 0.09f, 1.0f)
+        GLES20.glEnable(GLES20.GL_DEPTH_TEST)
+        GLES20.glDepthFunc(GLES20.GL_LEQUAL)
+        GLES20.glEnable(GLES20.GL_CULL_FACE)
+        GLES20.glCullFace(GLES20.GL_BACK)
+
+        worldProgram = Shadow3DShaders.linkProgram(Shadow3DShaders.WORLD_VERTEX_SHADER, Shadow3DShaders.WORLD_FRAGMENT_SHADER)
+        skyProgram = Shadow3DShaders.linkProgram(Shadow3DShaders.SKY_VERTEX_SHADER, Shadow3DShaders.SKY_FRAGMENT_SHADER)
+        particleProgram = Shadow3DShaders.linkProgram(Shadow3DShaders.PARTICLE_VERTEX_SHADER, Shadow3DShaders.PARTICLE_FRAGMENT_SHADER)
+        cacheHandles()
+
+        boxMesh = Shadow3DMeshes.createUnitBox()
+        cylMesh = Shadow3DMeshes.createCylinder(12, 0.5f, 0.5f)
+        coneMesh = Shadow3DMeshes.createCylinder(10, 0.52f, 0.06f)
+        sphereMesh = Shadow3DMeshes.createSphere(8, 12)
+        groundMesh = Shadow3DMeshes.createGroundPlane()
+        quadMesh = Shadow3DMeshes.createVerticalQuad()
+
+        textures.initialize()
+        loadBundledGlbAssets()
+        camera.reset()
+        lastFrameNanos = System.nanoTime()
+    }
+
+    override fun onSurfaceChanged(gl: GL10?, width: Int, height: Int) {
+        viewWidth = width.coerceAtLeast(1)
+        viewHeight = height.coerceAtLeast(1)
+        GLES20.glViewport(0, 0, viewWidth, viewHeight)
+        val aspect = viewWidth.toFloat() / viewHeight.toFloat()
+        Matrix.perspectiveM(projMatrix, 0, camera.fovDegrees, aspect, 0.25f, 145f)
+    }
+
+    override fun onDrawFrame(gl: GL10?) {
+        val now = System.nanoTime()
+        val dt = ((now - lastFrameNanos) / 1_000_000_000f).coerceIn(0.001f, 0.05f)
+        lastFrameNanos = now
+        drawCallsThisFrame = 0
+
+        val world = worldState
+        val isCrypt = world.region == GameRegion.CRYPT
+
+        // Animation blend tracking
+        if (world.player.animState != prevAnimState) {
+            prevAnimState = world.player.animState
+            animBlendTimer = 0f
+        } else {
+            animBlendTimer += dt
+        }
+
+        val cam = camera.update(
+            playerWorldX = world.player.x,
+            playerWorldY = world.player.y,
+            playerElevation = world.player.yHeight,
+            cameraYawRadians = cameraYawRadians,
+            cameraPitchRadians = cameraPitchRadians,
+            shakeAmount = world.cameraShake,
+            elapsedTime = world.elapsedTime,
+            walls = world.walls,
+            dt = dt
+        )
+
+        Matrix.setLookAtM(
+            viewMatrix, 0,
+            cam.eye.x, cam.eye.y, cam.eye.z,
+            cam.target.x, cam.target.y, cam.target.z,
+            0f, 1f, 0f
+        )
+        Matrix.multiplyMM(vpMatrix, 0, projMatrix, 0, viewMatrix, 0)
+
+        GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT or GLES20.GL_DEPTH_BUFFER_BIT)
+
+        // 1. Night Sky Dome with Full Moon, Storm Clouds & Stars
+        drawSkyDome(cam, world.elapsedTime, isCrypt)
+
+        // 2. Bind World Multi-Light Shader & Upload Dynamic Point Lights
+        GLES20.glUseProgram(worldProgram)
+        GLES20.glUniform3f(uCamPos, cam.eye.x, cam.eye.y, cam.eye.z)
+        GLES20.glUniform3f(uMoonDir, moonDir[0], moonDir[1], moonDir[2])
+        if (isCrypt) {
+            GLES20.glUniform3f(uMoonColor, 0.44f, 0.34f, 0.72f)
+            GLES20.glUniform3f(uAmbient, 0.24f, 0.17f, 0.36f)
+            GLES20.glUniform3f(uFogColor, 0.08f, 0.04f, 0.14f)
+            GLES20.glUniform1f(uFogDensity, 0.16f)
+        } else {
+            GLES20.glUniform3f(uMoonColor, 0.56f, 0.64f, 0.88f)
+            GLES20.glUniform3f(uAmbient, 0.26f, 0.27f, 0.38f)
+            GLES20.glUniform3f(uFogColor, 0.09f, 0.09f, 0.17f)
+            GLES20.glUniform1f(uFogDensity, 0.11f)
+        }
+        uploadDynamicLights(world)
+
+        // 3. Render Level Geometry
+        drawFloor(world)
+        drawWallsAndArchitecture(world)
+        if (isCrypt) {
+            drawCryptSanctumProps(world)
+        } else {
+            drawPrisonCourtyardProps(world)
+        }
+        drawCollectiblesAndPortals(world)
+
+        // 4. Render Characters (Adam, Guards, Warden of Chains Boss)
+        drawAdam(world.player, world.elapsedTime, cam)
+        for (g in world.guards) {
+            if (!g.alive) continue
+            drawEnemy(g, world.elapsedTime, world.player.shadowSenseTimer > 0f)
+        }
+
+        // 5. Additive Particle VFX (Torches, Embers, Portal Vortex, Dust, Rain, Combat Sparks)
+        drawParticles(world)
+
+        // 6. Frame-time & FPS telemetry
+        val count = frameCounter.incrementAndGet()
+        val elapsedNs = now - telemetryWindowStart.get()
+        if (elapsedNs >= 500_000_000L) {
+            val fps = count * 1_000_000_000f / elapsedNs.toFloat()
+            val ms = 1000f / fps.coerceAtLeast(1f)
+            onTelemetry?.invoke(
+                RenderTelemetry(
+                    fps = fps,
+                    frameTimeMs = ms,
+                    drawCalls = drawCallsThisFrame,
+                    loadedGlbCount = loadedGlbCount,
+                    totalGlbTriangles = totalGlbTriangles
+                )
+            )
+            frameCounter.set(0)
+            telemetryWindowStart.set(now)
+        }
+    }
+
+    private fun drawSkyDome(cam: CameraSnapshot, time: Float, isCrypt: Boolean) {
+        GLES20.glDepthMask(false)
+        GLES20.glDisable(GLES20.GL_CULL_FACE)
+        GLES20.glUseProgram(skyProgram)
+
+        // Strip translation from viewMatrix so sky dome stays infinitely distant
+        System.arraycopy(viewMatrix, 0, skyViewMatrix, 0, 16)
+        skyViewMatrix[12] = 0f; skyViewMatrix[13] = 0f; skyViewMatrix[14] = 0f
+        Matrix.multiplyMM(skyVpMatrix, 0, projMatrix, 0, skyViewMatrix, 0)
+
+        GLES20.glUniformMatrix4fv(sVp, 1, false, skyVpMatrix, 0)
+        GLES20.glUniform3f(sMoonDir, moonDir[0], moonDir[1], moonDir[2])
+        GLES20.glUniform1f(sTime, time)
+        GLES20.glUniform1f(sIsCrypt, if (isCrypt) 1f else 0f)
+        boxMesh.draw(sPos, -1, -1)
+
+        GLES20.glEnable(GLES20.GL_CULL_FACE)
+        GLES20.glDepthMask(true)
+        drawCallsThisFrame++
+    }
+
+    private fun uploadDynamicLights(world: WorldState) {
+        val maxLights = when (graphicsQuality) {
+            GraphicsQuality.LOW -> 4
+            GraphicsQuality.MEDIUM -> 6
+            GraphicsQuality.HIGH -> 8
+        }
+        val px = world.player.x * S
+        val pz = world.player.y * S
+
+        // Sort torches by closeness to player so nearby flames always illuminate Adam & cobblestones
+        val nearest = world.torches
+            .sortedBy { (it.x * S - px) * (it.x * S - px) + (it.y * S - pz) * (it.y * S - pz) }
+            .take(maxLights - 1)
+
+        var idx = 0
+        for (t in nearest) {
+            val flick = 1f + sin(world.elapsedTime * 7.5f + t.phase) * 0.14f
+            lightPosBuf[idx * 3] = t.x * S
+            lightPosBuf[idx * 3 + 1] = 2.0f
+            lightPosBuf[idx * 3 + 2] = t.y * S
+            if (t.isViolet) {
+                lightColBuf[idx * 3] = 0.68f
+                lightColBuf[idx * 3 + 1] = 0.30f
+                lightColBuf[idx * 3 + 2] = 1.00f
+                lightIntBuf[idx] = 4.6f * flick
+            } else {
+                lightColBuf[idx * 3] = 1.00f
+                lightColBuf[idx * 3 + 1] = 0.54f
+                lightColBuf[idx * 3 + 2] = 0.16f
+                lightIntBuf[idx] = 3.8f * flick
+            }
+            idx++
+        }
+
+        // Dedicated arcane violet glow from the eastern portal or player Shadow Cloak
+        if (idx < maxLights) {
+            val portalPos = world.exitPosition ?: world.cloakPedestalPosition
+            if (portalPos != null) {
+                lightPosBuf[idx * 3] = portalPos.x * S
+                lightPosBuf[idx * 3 + 1] = 2.6f
+                lightPosBuf[idx * 3 + 2] = portalPos.y * S
+                lightColBuf[idx * 3] = 0.72f
+                lightColBuf[idx * 3 + 1] = 0.28f
+                lightColBuf[idx * 3 + 2] = 1.00f
+                lightIntBuf[idx] = 6.2f + sin(world.elapsedTime * 3.2f) * 0.9f
+                idx++
+            }
+        }
+
+        GLES20.glUniform1i(uLightCount, idx)
+        GLES20.glUniform3fv(uLightPos, 8, lightPosBuf, 0)
+        GLES20.glUniform3fv(uLightColor, 8, lightColBuf, 0)
+        GLES20.glUniform1fv(uLightInt, 8, lightIntBuf, 0)
+    }
+
+    private fun drawFloor(world: WorldState) {
+        val w = world.region.worldWidth * S
+        val d = world.region.worldHeight * S
+        val isCrypt = world.region == GameRegion.CRYPT
+
+        // Wide wet medieval cobblestone ground plane extending under outer battlements
+        drawMesh(
+            mesh = groundMesh,
+            tx = w * 0.5f, ty = 0f, tz = d * 0.5f,
+            sx = w + 18f, sy = 1f, sz = d + 18f,
+            texId = textures.cobblestone,
+            uvX = (w + 18f) * 0.38f, uvY = (d + 18f) * 0.38f,
+            r = if (isCrypt) 0.62f else 0.76f,
+            g = if (isCrypt) 0.54f else 0.76f,
+            b = if (isCrypt) 0.88f else 0.88f,
+            metallic = 0.42f, roughness = 0.28f,
+            rimStrength = 0.08f
+        )
+
+        if (!isCrypt) {
+            // Grand stone staircase ascending toward the violet arched portal gate
+            val stepCount = 7
+            for (i in 0 until stepCount) {
+                val frac = i.toFloat() / stepCount
+                val stepX = (990f + i * 18f) * S
+                val stepH = (frac * 1.85f) + 0.16f
+                drawMesh(
+                    mesh = boxMesh,
+                    tx = stepX, ty = stepH * 0.5f, tz = 435f * S,
+                    sx = 0.55f, sy = stepH, sz = 4.6f,
+                    texId = textures.stoneWall,
+                    uvX = 1.2f, uvY = 2.0f,
+                    r = 0.78f, g = 0.76f, b = 0.86f,
+                    metallic = 0.25f, roughness = 0.48f
+                )
+            }
+            // Upper portal platform
+            drawMesh(
+                mesh = boxMesh,
+                tx = 1230f * S, ty = 0.9f, tz = 435f * S,
+                sx = 7.4f, sy = 1.8f, sz = 9.0f,
+                texId = textures.cobblestone,
+                uvX = 3f, uvY = 3.5f,
+                r = 0.74f, g = 0.70f, b = 0.90f,
+                metallic = 0.38f, roughness = 0.32f
+            )
+        }
+    }
+
+    private fun drawWallsAndArchitecture(world: WorldState) {
+        val isCrypt = world.region == GameRegion.CRYPT
+        val wallHeight = if (isCrypt) 6.2f else 5.8f
+        for (wall in world.walls) {
+            val cx = (wall.left + wall.right) * 0.5f * S
+            val cz = (wall.top + wall.bottom) * 0.5f * S
+            val sw = ((wall.right - wall.left) * S).coerceAtLeast(0.4f)
+            val sd = ((wall.bottom - wall.top) * S).coerceAtLeast(0.4f)
+
+            drawMesh(
+                mesh = boxMesh,
+                tx = cx, ty = wallHeight * 0.5f, tz = cz,
+                sx = sw, sy = wallHeight, sz = sd,
+                texId = textures.stoneWall,
+                uvX = maxOf(sw, sd) * 0.45f, uvY = wallHeight * 0.38f,
+                r = if (isCrypt) 0.56f else 0.74f,
+                g = if (isCrypt) 0.50f else 0.72f,
+                b = if (isCrypt) 0.78f else 0.82f,
+                metallic = 0.20f, roughness = 0.78f,
+                rimStrength = 0.14f,
+                rimColor = if (isCrypt) VIOLET_RIM else MOON_RIM
+            )
+
+            // Stone battlement coping cap on top of walls
+            drawMesh(
+                mesh = boxMesh,
+                tx = cx, ty = wallHeight + 0.18f, tz = cz,
+                sx = sw + 0.24f, sy = 0.36f, sz = sd + 0.24f,
+                texId = textures.stoneWall,
+                uvX = maxOf(sw, sd) * 0.4f, uvY = 0.5f,
+                r = 0.58f, g = 0.58f, b = 0.68f,
+                metallic = 0.18f, roughness = 0.75f
+            )
+        }
+
+        if (!isCrypt) {
+            // Distant monumental Gothic Castle skyline towers rising above the eastern wall
+            val towers = listOf(
+                Triple(36.5f, 4.5f, 15f),
+                Triple(36.5f, 10.8f, 22f),
+                Triple(38.0f, 17.0f, 16f),
+                Triple(35.8f, 0.8f, 12f),
+                Triple(35.8f, 20.5f, 13f),
+                Triple(28.0f, -2.2f, 12.5f),
+                Triple(28.0f, 23.5f, 12.5f)
+            )
+            for ((tx, tz, th) in towers) {
+                drawMesh(
+                    mesh = boxMesh,
+                    tx = tx, ty = th * 0.5f, tz = tz,
+                    sx = 4.2f, sy = th, sz = 4.2f,
+                    texId = textures.stoneWall,
+                    uvX = 1.6f, uvY = th * 0.25f,
+                    r = 0.50f, g = 0.48f, b = 0.64f,
+                    metallic = 0.18f, roughness = 0.82f,
+                    rimStrength = 0.22f, rimColor = MOON_RIM
+                )
+                // Gothic spire roof
+                drawMesh(
+                    mesh = coneMesh,
+                    tx = tx, ty = th + 2.4f, tz = tz,
+                    sx = 4.8f, sy = 4.8f, sz = 4.8f,
+                    texId = textures.iron,
+                    r = 0.26f, g = 0.26f, b = 0.36f,
+                    metallic = 0.55f, roughness = 0.55f
+                )
+            }
+        }
+    }
+
+    private fun drawPrisonCourtyardProps(world: WorldState) {
+        // 1. Twin colossal stone Knight Statues flanking the grand staircase (matching reference screenshot!)
+        drawKnightStatue(26.6f, 7.6f, facingYaw = PI.toFloat())
+        drawKnightStatue(26.6f, 14.1f, facingYaw = PI.toFloat())
+
+        // 2. Iron-bar Prison Cages on courtyard left/north flank with prisoner silhouettes
+        drawIronCage(8.4f, 6.2f, hasPrisoner = true)
+        drawIronCage(8.4f, 15.8f, hasPrisoner = true)
+        drawIronCage(16.0f, 3.6f, hasPrisoner = false)
+
+        // 3. Wooden cargo crates & chained prison cart
+        val crates = listOf(
+            Triple(10.6f, 13.8f, 1.0f),
+            Triple(10.7f, 14.9f, 0.82f),
+            Triple(11.4f, 14.1f, 0.72f),
+            Triple(16.5f, 17.5f, 1.05f),
+            Triple(17.7f, 17.4f, 0.85f),
+            Triple(10.6f, 7.8f, 0.92f)
+        )
+        for ((cx, cz, sc) in crates) {
+            drawMesh(
+                mesh = boxMesh,
+                tx = cx, ty = sc * 0.5f, tz = cz,
+                sx = sc, sy = sc, sz = sc,
+                texId = textures.wood,
+                r = 0.88f, g = 0.78f, b = 0.68f,
+                metallic = 0.08f, roughness = 0.86f
+            )
+        }
+        // Chained wooden cart
+        drawMesh(mesh = boxMesh, tx = 13.0f, ty = 0.72f, tz = 15.6f, sx = 2.4f, sy = 0.78f, sz = 1.35f, texId = textures.wood, r = 0.76f, g = 0.66f, b = 0.58f, roughness = 0.86f)
+        drawMesh(mesh = cylMesh, tx = 12.2f, ty = 0.40f, tz = 14.85f, sx = 0.80f, sy = 0.14f, sz = 0.80f, rotX = 90f, texId = textures.wood, r = 0.55f, g = 0.44f, b = 0.36f)
+        drawMesh(mesh = cylMesh, tx = 13.8f, ty = 0.40f, tz = 14.85f, sx = 0.80f, sy = 0.14f, sz = 0.80f, rotX = 90f, texId = textures.wood, r = 0.55f, g = 0.44f, b = 0.36f)
+
+        // 4. Red Royal Banners hanging down the castle wall flanking the violet portal
+        drawMesh(mesh = quadMesh, tx = 27.6f, ty = 5.4f, tz = 6.9f, sx = 2.1f, sy = 4.2f, sz = 1f, rotY = -90f, texId = textures.banner, r = 1f, g = 0.92f, b = 0.92f, roughness = 0.85f)
+        drawMesh(mesh = quadMesh, tx = 27.6f, ty = 5.4f, tz = 14.9f, sx = 2.1f, sy = 4.2f, sz = 1f, rotY = -90f, texId = textures.banner, r = 1f, g = 0.92f, b = 0.92f, roughness = 0.85f)
+
+        // 5. Burning iron Braziers matching world torch positions
+        for (t in world.torches) {
+            val bx = t.x * S
+            val bz = t.y * S
+            val flick = 0.92f + sin(world.elapsedTime * 11f + t.phase) * 0.16f
+            // Pedestal & iron bowl
+            drawMesh(mesh = boxMesh, tx = bx, ty = 0.35f, tz = bz, sx = 0.72f, sy = 0.70f, sz = 0.72f, texId = textures.stoneWall, r = 0.65f, g = 0.62f, b = 0.70f)
+            drawMesh(mesh = coneMesh, tx = bx, ty = 0.92f, tz = bz, sx = 0.92f, sy = 0.48f, sz = 0.92f, rotX = 180f, texId = textures.iron, r = 0.42f, g = 0.38f, b = 0.44f, metallic = 0.72f, roughness = 0.46f)
+            // Glowing ember core
+            val em = if (t.isViolet) floatArrayOf(0.82f * flick, 0.25f * flick, 1.0f * flick) else floatArrayOf(1.0f * flick, 0.56f * flick, 0.12f * flick)
+            drawMesh(
+                mesh = sphereMesh,
+                tx = bx, ty = 1.24f, tz = bz,
+                sx = 0.46f * flick, sy = 0.62f * flick, sz = 0.46f * flick,
+                r = em[0], g = em[1], b = em[2],
+                emR = em[0] * 1.4f, emG = em[1] * 1.2f, emB = em[2] * 1.1f
+            )
+        }
+
+        // 6. Locked / Opened Iron Gate + Gothic Violet Arched Portal
+        val gateX = 28.3f
+        val gateZ = 10.88f
+        // Arch pillars & lintel
+        drawMesh(mesh = boxMesh, tx = gateX, ty = 3.8f, tz = gateZ - 2.3f, sx = 1.5f, sy = 6.2f, sz = 1.2f, texId = textures.stoneWall, r = 0.62f, g = 0.60f, b = 0.75f, rimStrength = 0.28f, rimColor = VIOLET_RIM)
+        drawMesh(mesh = boxMesh, tx = gateX, ty = 3.8f, tz = gateZ + 2.3f, sx = 1.5f, sy = 6.2f, sz = 1.2f, texId = textures.stoneWall, r = 0.62f, g = 0.60f, b = 0.75f, rimStrength = 0.28f, rimColor = VIOLET_RIM)
+        drawMesh(mesh = boxMesh, tx = gateX, ty = 6.8f, tz = gateZ, sx = 1.8f, sy = 1.3f, sz = 6.0f, texId = textures.stoneWall, r = 0.62f, g = 0.60f, b = 0.75f)
+
+        // Glowing Violet Portal Energy Curtain
+        val pulse = 0.85f + sin(world.elapsedTime * 3.5f) * 0.22f
+        val portalAlpha = if (world.gateOpened) 0.94f else 0.72f
+        drawMesh(
+            mesh = boxMesh,
+            tx = gateX + 0.35f, ty = 3.8f, tz = gateZ,
+            sx = 0.18f, sy = 4.9f, sz = 3.4f,
+            r = 0.56f, g = 0.22f, b = 0.96f, a = portalAlpha,
+            emR = 0.75f * pulse, emG = 0.24f * pulse, emB = 1.25f * pulse,
+            rimStrength = 0.6f, rimColor = VIOLET_RIM
+        )
+
+        // Iron bars if gate is still locked
+        if (world.lockedGateBounds != null) {
+            for (i in -3..3) {
+                drawMesh(
+                    mesh = cylMesh,
+                    tx = gateX - 0.18f, ty = 3.7f, tz = gateZ + i * 0.48f,
+                    sx = 0.10f, sy = 4.8f, sz = 0.10f,
+                    texId = textures.iron,
+                    r = 0.48f, g = 0.46f, b = 0.55f,
+                    metallic = 0.88f, roughness = 0.35f
+                )
+            }
+        }
+    }
+
+    private fun drawKnightStatue(x: Float, z: Float, facingYaw: Float) {
+        val deg = (facingYaw * 180f / PI).toFloat()
+        // Pedestal
+        drawMesh(mesh = boxMesh, tx = x, ty = 1.0f, tz = z, sx = 1.85f, sy = 2.0f, sz = 1.85f, texId = textures.stoneWall, r = 0.66f, g = 0.66f, b = 0.76f)
+        // Armored knight legs, torso, shoulders, helm, greatsword
+        drawMesh(mesh = boxMesh, tx = x, ty = 2.65f, tz = z, sx = 0.82f, sy = 1.3f, sz = 0.56f, rotY = deg, texId = textures.stoneWall, r = 0.72f, g = 0.72f, b = 0.82f, rimStrength = 0.26f, rimColor = MOON_RIM)
+        drawMesh(mesh = boxMesh, tx = x, ty = 3.85f, tz = z, sx = 1.15f, sy = 1.2f, sz = 0.68f, rotY = deg, texId = textures.stoneWall, r = 0.76f, g = 0.76f, b = 0.86f, rimStrength = 0.32f, rimColor = MOON_RIM)
+        drawMesh(mesh = boxMesh, tx = x, ty = 4.28f, tz = z, sx = 1.62f, sy = 0.42f, sz = 0.62f, rotY = deg, texId = textures.iron, r = 0.68f, g = 0.70f, b = 0.82f, metallic = 0.45f, roughness = 0.55f)
+        drawMesh(mesh = sphereMesh, tx = x, ty = 4.78f, tz = z, sx = 0.54f, sy = 0.64f, sz = 0.54f, texId = textures.iron, r = 0.72f, g = 0.74f, b = 0.84f, metallic = 0.45f, roughness = 0.55f)
+        // Resting stone greatsword
+        val sx = x + cos(facingYaw) * 0.48f
+        val sz = z + sin(facingYaw) * 0.48f
+        drawMesh(mesh = boxMesh, tx = sx, ty = 3.2f, tz = sz, sx = 0.14f, sy = 2.3f, sz = 0.22f, texId = textures.iron, r = 0.78f, g = 0.78f, b = 0.90f, metallic = 0.7f, roughness = 0.35f)
+    }
+
+    private fun drawIronCage(x: Float, z: Float, hasPrisoner: Boolean) {
+        drawMesh(mesh = boxMesh, tx = x, ty = 0.14f, tz = z, sx = 2.6f, sy = 0.28f, sz = 2.6f, texId = textures.stoneWall, r = 0.55f, g = 0.52f, b = 0.60f)
+        drawMesh(mesh = boxMesh, tx = x, ty = 2.85f, tz = z, sx = 2.6f, sy = 0.22f, sz = 2.6f, texId = textures.iron, r = 0.35f, g = 0.33f, b = 0.38f, metallic = 0.82f)
+        for (i in -2..2) {
+            val off = i * 0.56f
+            drawMesh(mesh = cylMesh, tx = x + off, ty = 1.48f, tz = z + 1.24f, sx = 0.08f, sy = 2.6f, sz = 0.08f, texId = textures.iron, r = 0.40f, g = 0.38f, b = 0.46f, metallic = 0.86f)
+            drawMesh(mesh = cylMesh, tx = x + off, ty = 1.48f, tz = z - 1.24f, sx = 0.08f, sy = 2.6f, sz = 0.08f, texId = textures.iron, r = 0.40f, g = 0.38f, b = 0.46f, metallic = 0.86f)
+            drawMesh(mesh = cylMesh, tx = x + 1.24f, ty = 1.48f, tz = z + off, sx = 0.08f, sy = 2.6f, sz = 0.08f, texId = textures.iron, r = 0.40f, g = 0.38f, b = 0.46f, metallic = 0.86f)
+            drawMesh(mesh = cylMesh, tx = x - 1.24f, ty = 1.48f, tz = z + off, sx = 0.08f, sy = 2.6f, sz = 0.08f, texId = textures.iron, r = 0.40f, g = 0.38f, b = 0.46f, metallic = 0.86f)
+        }
+        if (hasPrisoner) {
+            // Slouched prisoner silhouette inside cage
+            drawMesh(mesh = boxMesh, tx = x, ty = 0.90f, tz = z, sx = 0.48f, sy = 0.95f, sz = 0.40f, r = 0.14f, g = 0.11f, b = 0.14f)
+            drawMesh(mesh = sphereMesh, tx = x, ty = 1.56f, tz = z, sx = 0.30f, sy = 0.32f, sz = 0.30f, r = 0.22f, g = 0.18f, b = 0.18f)
+        }
+    }
+
+    private fun drawCryptSanctumProps(world: WorldState) {
+        for (seal in world.seals) {
+            val sx = seal.x * S
+            val sz = seal.y * S
+            val bob = sin(world.elapsedTime * 2.5f + sx) * 0.15f
+            val em = if (seal.activated) 1.3f else 0.45f
+            drawMesh(mesh = cylMesh, tx = sx, ty = 0.12f, tz = sz, sx = 1.6f, sy = 0.24f, sz = 1.6f, r = 0.28f, g = 0.18f, b = 0.42f, emR = 0.4f * em, emG = 0.12f * em, emB = 0.9f * em)
+            drawMesh(mesh = boxMesh, tx = sx, ty = 1.35f + bob, tz = sz, sx = 0.46f, sy = 0.86f, sz = 0.46f, rotY = world.elapsedTime * 48f, r = 0.65f, g = 0.32f, b = 1.0f, emR = 0.72f * em, emG = 0.20f * em, emB = 1.25f * em)
+        }
+        world.cloakPedestalPosition?.let { altar ->
+            val ax = altar.x * S
+            val az = altar.y * S
+            val ready = world.seals.all { it.activated }
+            drawMesh(mesh = cylMesh, tx = ax, ty = 0.45f, tz = az, sx = 2.4f, sy = 0.9f, sz = 2.4f, texId = textures.stoneWall, r = 0.44f, g = 0.34f, b = 0.62f, rimStrength = 0.45f, rimColor = VIOLET_RIM)
+            if (!world.player.hasCloak) {
+                val bob = sin(world.elapsedTime * 3.0f) * 0.22f
+                val em = if (ready) 1.5f else 0.5f
+                drawMesh(mesh = boxMesh, tx = ax, ty = 2.0f + bob, tz = az, sx = 0.85f, sy = 1.35f, sz = 0.28f, rotY = world.elapsedTime * 32f, texId = textures.cloak, emR = 0.68f * em, emG = 0.22f * em, emB = 1.2f * em)
+            }
+        }
+    }
+
+    private fun drawCollectiblesAndPortals(world: WorldState) {
+        val bob = sin(world.elapsedTime * 3.6f) * 0.14f
+        val spin = world.elapsedTime * 80f
+        world.metalFragmentPosition?.let { f ->
+            drawMesh(mesh = boxMesh, tx = f.x * S, ty = 0.72f + bob, tz = f.y * S, sx = 0.38f, sy = 0.16f, sz = 0.14f, rotY = spin, r = 0.82f, g = 0.84f, b = 0.94f, emR = 0.35f, emG = 0.40f, emB = 0.65f, metallic = 0.92f, roughness = 0.2f)
+        }
+        world.evidencePosition?.takeIf { !world.evidenceRead }?.let { e ->
+            drawMesh(mesh = boxMesh, tx = e.x * S, ty = 0.80f + bob, tz = e.y * S, sx = 0.36f, sy = 0.08f, sz = 0.48f, rotY = spin * 0.5f, r = 0.92f, g = 0.80f, b = 0.52f, emR = 0.52f, emG = 0.36f, emB = 0.10f)
+        }
+        world.keyPosition?.let { k ->
+            drawMesh(mesh = boxMesh, tx = k.x * S, ty = 0.95f + bob, tz = k.y * S, sx = 0.48f, sy = 0.12f, sz = 0.18f, rotY = spin, r = 1.0f, g = 0.82f, b = 0.28f, emR = 0.95f, emG = 0.68f, emB = 0.14f, metallic = 0.95f, roughness = 0.2f)
+        }
+    }
+
+    /**
+     * Renders Adam as an articulated 3D dark-fantasy warrior matching the character sheet:
+     * dark metallic armor, glowing violet chest diamond, flowing tattered rune cloak,
+     * and back-mounted / drawn violet greatsword with smooth animated poses.
+     */
+    private fun drawAdam(p: PlayerState, time: Float, cam: CameraSnapshot) {
+        val px = p.x * S
+        val pz = p.y * S
+        val py = p.yHeight
+        val yawRad = p.facingAngle
+        val yawDeg = (-yawRad * 180f / PI).toFloat() + 90f
+
+        val moving = p.speed > 10f
+        val strideFreq = if (p.isSprinting) 13.5f else 9.0f
+        val walkCycle = if (moving) sin(time * strideFreq) else 0f
+        val breathe = sin(time * 2.2f) * 0.025f
+        val crouchDrop = if (p.isCrouching) -0.32f else 0f
+        val hitTilt = if (p.hitFlashTimer > 0f) -16f else 0f
+        val deathDrop = if (p.health <= 0f) -0.78f else 0f
+        val attackActive = p.attackTimer > 0f || p.shadowStrikeTimer > 0f
+        val alpha = if (p.shadowCloakActiveTimer > 0f) 0.42f else 1.0f
+        val cloakGlow = if (p.hasCloak || p.shadowCloakActiveTimer > 0f || p.dashTimer > 0f) 0.95f else 0.42f
+
+        val baseY = py + crouchDrop + deathDrop
+
+        // Local character basis vectors
+        val fwdX = cos(yawRad); val fwdZ = sin(yawRad)
+        val rightX = -sin(yawRad); val rightZ = cos(yawRad)
+
+        // Legs (animated stride)
+        val legSwing = walkCycle * 0.19f
+        drawMesh(mesh = boxMesh, tx = px + rightX * -0.15f + fwdX * legSwing, ty = baseY + 0.42f, tz = pz + rightZ * -0.15f + fwdZ * legSwing, sx = 0.17f, sy = 0.84f, sz = 0.18f, rotY = yawDeg, texId = textures.iron, r = 0.18f, g = 0.16f, b = 0.24f, a = alpha, metallic = 0.72f, roughness = 0.38f)
+        drawMesh(mesh = boxMesh, tx = px + rightX * 0.15f - fwdX * legSwing, ty = baseY + 0.42f, tz = pz + rightZ * 0.15f - fwdZ * legSwing, sx = 0.17f, sy = 0.84f, sz = 0.18f, rotY = yawDeg, texId = textures.iron, r = 0.18f, g = 0.16f, b = 0.24f, a = alpha, metallic = 0.72f, roughness = 0.38f)
+
+        // Armored torso & gothic shoulder pauldrons
+        drawMesh(mesh = boxMesh, tx = px, ty = baseY + 1.18f + breathe, tz = pz, sx = 0.48f, sy = 0.72f, sz = 0.30f, rotX = hitTilt, rotY = yawDeg, texId = textures.iron, r = 0.17f, g = 0.14f, b = 0.24f, a = alpha, metallic = 0.80f, roughness = 0.32f, rimStrength = 0.55f, rimColor = VIOLET_RIM)
+        drawMesh(mesh = boxMesh, tx = px + rightX * -0.34f, ty = baseY + 1.44f + breathe, tz = pz + rightZ * -0.34f, sx = 0.26f, sy = 0.22f, sz = 0.30f, rotY = yawDeg, texId = textures.iron, r = 0.28f, g = 0.24f, b = 0.36f, a = alpha, metallic = 0.84f, roughness = 0.28f, rimStrength = 0.6f, rimColor = GOLD_RIM)
+        drawMesh(mesh = boxMesh, tx = px + rightX * 0.34f, ty = baseY + 1.44f + breathe, tz = pz + rightZ * 0.34f, sx = 0.26f, sy = 0.22f, sz = 0.30f, rotY = yawDeg, texId = textures.iron, r = 0.28f, g = 0.24f, b = 0.36f, a = alpha, metallic = 0.84f, roughness = 0.28f, rimStrength = 0.6f, rimColor = GOLD_RIM)
+
+        // Glowing violet diamond core on chest
+        drawMesh(mesh = sphereMesh, tx = px + fwdX * 0.17f, ty = baseY + 1.32f + breathe, tz = pz + fwdZ * 0.17f, sx = 0.11f, sy = 0.14f, sz = 0.08f, r = 0.72f, g = 0.28f, b = 1.0f, emR = 0.9f, emG = 0.32f, emB = 1.4f)
+
+        // Arms & gauntlets (raised when blocking or swinging!)
+        val armSwing = if (attackActive) 0.36f else if (p.parryTimer > 0f) 0.24f else -walkCycle * 0.18f
+        drawMesh(mesh = boxMesh, tx = px + rightX * -0.35f + fwdX * (armSwing * 0.5f), ty = baseY + 1.12f + breathe, tz = pz + rightZ * -0.35f + fwdZ * (armSwing * 0.5f), sx = 0.15f, sy = 0.54f, sz = 0.16f, rotY = yawDeg, texId = textures.iron, r = 0.22f, g = 0.18f, b = 0.30f, a = alpha, metallic = 0.76f)
+        drawMesh(mesh = boxMesh, tx = px + rightX * 0.35f + fwdX * armSwing, ty = baseY + 1.14f + breathe, tz = pz + rightZ * 0.35f + fwdZ * armSwing, sx = 0.15f, sy = 0.54f, sz = 0.16f, rotY = yawDeg, texId = textures.iron, r = 0.22f, g = 0.18f, b = 0.30f, a = alpha, metallic = 0.76f)
+
+        // Head, dark hair & cloak hood collar
+        drawMesh(mesh = sphereMesh, tx = px, ty = baseY + 1.72f + breathe, tz = pz, sx = 0.28f, sy = 0.32f, sz = 0.28f, r = 0.78f, g = 0.64f, b = 0.56f, a = alpha)
+        drawMesh(mesh = sphereMesh, tx = px - fwdX * 0.03f, ty = baseY + 1.79f + breathe, tz = pz - fwdZ * 0.03f, sx = 0.32f, sy = 0.24f, sz = 0.32f, r = 0.09f, g = 0.07f, b = 0.12f, a = alpha)
+        drawMesh(mesh = boxMesh, tx = px - fwdX * 0.09f, ty = baseY + 1.60f + breathe, tz = pz - fwdZ * 0.09f, sx = 0.42f, sy = 0.22f, sz = 0.30f, rotY = yawDeg, texId = textures.cloak, r = 0.32f, g = 0.22f, b = 0.48f, a = alpha)
+
+        // Flowing multi-segment tattered violet-runed cloak behind Adam (wind wave physics!)
+        val cloakFlutter = sin(time * (if (moving) 9.5f else 3.2f)) * (if (moving) 0.18f else 0.07f)
+        val cloakTilt = 16f + (p.speed / 280f) * 24f + cloakFlutter * 25f
+        drawMesh(
+            mesh = boxMesh,
+            tx = px - fwdX * 0.26f, ty = baseY + 0.96f + breathe, tz = pz - fwdZ * 0.26f,
+            sx = 0.76f, sy = 1.24f, sz = 0.05f,
+            rotX = cloakTilt, rotY = yawDeg,
+            texId = textures.cloak,
+            r = 0.66f, g = 0.48f, b = 0.92f, a = alpha,
+            emR = 0.22f * cloakGlow, emG = 0.06f * cloakGlow, emB = 0.44f * cloakGlow,
+            rimStrength = 0.65f, rimColor = VIOLET_RIM
+        )
+
+        // Signature Violet Rune Greatsword (on Adam's back when idle/walking, swung in front when attacking!)
+        if (attackActive) {
+            val swingAngle = (p.attackTimer / 0.24f) * 140f - 70f
+            drawMesh(
+                mesh = boxMesh,
+                tx = px + fwdX * 0.95f, ty = baseY + 1.20f, tz = pz + fwdZ * 0.95f,
+                sx = 0.09f, sy = 0.06f, sz = 1.65f,
+                rotY = yawDeg + swingAngle,
+                r = 0.78f, g = 0.42f, b = 1.0f,
+                emR = 1.15f, emG = 0.35f, emB = 1.65f,
+                metallic = 0.9f, roughness = 0.15f
+            )
+        } else {
+            // Diagonal back-mounted sword matching the reference screenshot!
+            drawMesh(
+                mesh = boxMesh,
+                tx = px - fwdX * 0.31f, ty = baseY + 1.20f + breathe, tz = pz - fwdZ * 0.31f,
+                sx = 0.085f, sy = 1.48f, sz = 0.04f,
+                rotY = yawDeg, rotZ = -28f,
+                r = 0.42f, g = 0.28f, b = 0.68f,
+                emR = 0.68f, emG = 0.22f, emB = 1.15f,
+                metallic = 0.92f, roughness = 0.18f
+            )
+            // Hilt crossguard
+            drawMesh(
+                mesh = boxMesh,
+                tx = px - fwdX * 0.32f - rightX * 0.22f, ty = baseY + 1.62f + breathe, tz = pz - fwdZ * 0.32f - rightZ * 0.22f,
+                sx = 0.34f, sy = 0.06f, sz = 0.06f,
+                rotY = yawDeg, rotZ = -28f,
+                r = 0.78f, g = 0.64f, b = 0.36f,
+                metallic = 0.88f, roughness = 0.28f
+            )
+        }
+
+        // Golden Parry/Block Ward ring
+        if (p.parryTimer > 0f) {
+            drawMesh(
+                mesh = cylMesh,
+                tx = px, ty = baseY + 0.18f, tz = pz,
+                sx = 1.55f, sy = 0.08f, sz = 1.55f,
+                r = 0.98f, g = 0.80f, b = 0.36f, a = 0.65f,
+                emR = 0.9f, emG = 0.7f, emB = 0.2f
+            )
+        }
+        // Subtle ground contact shadow beneath Adam
+        drawMesh(mesh = cylMesh, tx = px, ty = py + 0.02f, tz = pz, sx = 0.96f, sy = 0.02f, sz = 0.96f, r = 0.02f, g = 0.02f, b = 0.04f, a = 0.55f)
+    }
+
+    private fun drawEnemy(g: EnemyState, time: Float, senseActive: Boolean) {
+        val gx = g.x * S
+        val gz = g.y * S
+        val yawDeg = (-g.facingAngle * 180f / PI).toFloat() + 90f
+        val fwdX = cos(g.facingAngle); val fwdZ = sin(g.facingAngle)
+        val rightX = -sin(g.facingAngle); val rightZ = cos(g.facingAngle)
+
+        if (g.isBoss) {
+            val bob = sin(time * 2.8f) * 0.04f
+            // Telegraph slam / cleave ring on wet cobblestones
+            if (g.bossPhase == BossAttackPhase.TELEGRAPH_SLAM || g.bossPhase == BossAttackPhase.TELEGRAPH_CLEAVE) {
+                val rScale = if (g.bossPhase == BossAttackPhase.TELEGRAPH_SLAM) 6.6f else 4.8f
+                drawMesh(mesh = cylMesh, tx = gx, ty = 0.05f, tz = gz, sx = rScale, sy = 0.04f, sz = rScale, r = 0.95f, g = 0.16f, b = 0.22f, a = 0.52f, emR = 1.2f, emG = 0.16f, emB = 0.18f)
+            }
+            // Towering Warden of Chains armor
+            drawMesh(mesh = boxMesh, tx = gx, ty = 0.70f, tz = gz, sx = 0.86f, sy = 1.40f, sz = 0.58f, rotY = yawDeg, texId = textures.iron, r = 0.28f, g = 0.14f, b = 0.18f, metallic = 0.82f)
+            drawMesh(mesh = boxMesh, tx = gx, ty = 1.95f + bob, tz = gz, sx = 1.25f, sy = 1.22f, sz = 0.74f, rotY = yawDeg, texId = textures.iron, r = 0.36f, g = 0.12f, b = 0.16f, metallic = 0.86f, rimStrength = 0.75f, rimColor = CRIMSON_RIM)
+            drawMesh(mesh = sphereMesh, tx = gx, ty = 2.84f + bob, tz = gz, sx = 0.54f, sy = 0.62f, sz = 0.54f, texId = textures.iron, r = 0.82f, g = 0.64f, b = 0.30f, metallic = 0.90f)
+            // Crown horns
+            drawMesh(mesh = coneMesh, tx = gx + rightX * -0.24f, ty = 3.24f + bob, tz = gz + rightZ * -0.24f, sx = 0.12f, sy = 0.48f, sz = 0.12f, r = 0.85f, g = 0.68f, b = 0.34f)
+            drawMesh(mesh = coneMesh, tx = gx + rightX * 0.24f, ty = 3.24f + bob, tz = gz + rightZ * 0.24f, sx = 0.12f, sy = 0.48f, sz = 0.12f, r = 0.85f, g = 0.68f, b = 0.34f)
+            // Giant greataxe
+            drawMesh(mesh = cylMesh, tx = gx + rightX * 0.85f + fwdX * 0.25f, ty = 1.85f + bob, tz = gz + rightZ * 0.85f + fwdZ * 0.25f, sx = 0.08f, sy = 3.0f, sz = 0.08f, texId = textures.iron, r = 0.52f, g = 0.50f, b = 0.58f)
+            drawMesh(mesh = boxMesh, tx = gx + rightX * 0.85f + fwdX * 0.35f, ty = 2.95f + bob, tz = gz + rightZ * 0.85f + fwdZ * 0.35f, sx = 0.12f, sy = 0.65f, sz = 0.78f, rotY = yawDeg, r = 0.85f, g = 0.22f, b = 0.24f, emR = 0.7f, emG = 0.08f, emB = 0.1f, metallic = 0.88f)
+            return
+        }
+
+        val rim = when {
+            senseActive -> VIOLET_RIM
+            g.alertState == AlertState.CHASING -> CRIMSON_RIM
+            g.alertState == AlertState.SUSPICIOUS || g.alertState == AlertState.INVESTIGATING -> GOLD_RIM
+            else -> MOON_RIM
+        }
+        val bodyTint = if (g.alertState == AlertState.CHASING) floatArrayOf(0.55f, 0.20f, 0.22f) else floatArrayOf(0.32f, 0.31f, 0.38f)
+
+        drawMesh(mesh = boxMesh, tx = gx, ty = 0.42f, tz = gz, sx = 0.44f, sy = 0.84f, sz = 0.28f, rotY = yawDeg, texId = textures.iron, r = bodyTint[0] * 0.8f, g = bodyTint[1] * 0.8f, b = bodyTint[2] * 0.8f, metallic = 0.76f)
+        drawMesh(mesh = boxMesh, tx = gx, ty = 1.24f, tz = gz, sx = 0.52f, sy = 0.72f, sz = 0.32f, rotY = yawDeg, texId = textures.iron, r = bodyTint[0], g = bodyTint[1], b = bodyTint[2], metallic = 0.82f, rimStrength = if (senseActive) 1.0f else 0.45f, rimColor = rim)
+        drawMesh(mesh = sphereMesh, tx = gx, ty = 1.78f, tz = gz, sx = 0.32f, sy = 0.36f, sz = 0.32f, texId = textures.iron, r = 0.52f, g = 0.52f, b = 0.60f, metallic = 0.85f)
+        // Guard spear
+        drawMesh(mesh = cylMesh, tx = gx + rightX * 0.38f + fwdX * 0.14f, ty = 1.35f, tz = gz + rightZ * 0.38f + fwdZ * 0.14f, sx = 0.05f, sy = 2.55f, sz = 0.05f, texId = textures.iron, r = 0.65f, g = 0.62f, b = 0.68f, metallic = 0.85f)
+
+        // Overhead alert diamond indicator
+        if (g.alertState != AlertState.PATROL && g.alertState != AlertState.IDLE) {
+            val c = when (g.alertState) {
+                AlertState.CHASING -> floatArrayOf(1.0f, 0.22f, 0.22f)
+                AlertState.STUNNED -> floatArrayOf(0.75f, 0.35f, 1.0f)
+                else -> floatArrayOf(1.0f, 0.78f, 0.24f)
+            }
+            drawMesh(mesh = boxMesh, tx = gx, ty = 2.38f + sin(time * 8f) * 0.06f, tz = gz, sx = 0.18f, sy = 0.26f, sz = 0.18f, rotY = time * 120f, r = c[0], g = c[1], b = c[2], emR = c[0], emG = c[1], emB = c[2])
+        }
+    }
+
+    private fun drawParticles(world: WorldState) {
+        var count = 0
+        val scale = graphicsQuality.particleScale
+
+        // Torch fire embers & rising sparks
+        for (t in world.torches) {
+            val bx = t.x * S
+            val bz = t.y * S
+            val perTorch = (8 * scale).toInt().coerceAtLeast(3)
+            for (i in 0 until perTorch) {
+                if (count >= maxParticles) break
+                val life = ((world.elapsedTime * 1.15f + i * 0.23f + t.phase) % 1f)
+                particlePosArr[count * 3] = bx + sin(world.elapsedTime * 4f + i * 2.1f) * 0.22f
+                particlePosArr[count * 3 + 1] = 1.25f + life * 1.95f
+                particlePosArr[count * 3 + 2] = bz + cos(world.elapsedTime * 3.7f + i * 1.8f) * 0.22f
+                if (t.isViolet) {
+                    particleColArr[count * 4] = 0.78f; particleColArr[count * 4 + 1] = 0.32f; particleColArr[count * 4 + 2] = 1.0f
+                } else {
+                    particleColArr[count * 4] = 1.0f; particleColArr[count * 4 + 1] = 0.52f + (1f - life) * 0.35f; particleColArr[count * 4 + 2] = 0.12f
+                }
+                particleColArr[count * 4 + 3] = (1f - life) * 0.9f
+                particleSizeArr[count] = 14f * (1f - life * 0.45f)
+                count++
+            }
+        }
+
+        // Atmospheric floating dust motes / magical courtyard spores
+        val dustCount = (48 * scale).toInt().coerceAtLeast(16)
+        val px = world.player.x * S
+        val pz = world.player.y * S
+        for (i in 0 until dustCount) {
+            if (count >= maxParticles) break
+            val seed = i * 19.37f
+            particlePosArr[count * 3] = px + sin(seed + world.elapsedTime * 0.22f) * 14f
+            particlePosArr[count * 3 + 1] = 0.4f + ((seed * 0.17f + world.elapsedTime * 0.32f) % 5.5f)
+            particlePosArr[count * 3 + 2] = pz + cos(seed * 1.3f + world.elapsedTime * 0.19f) * 14f
+            if (world.region == GameRegion.CRYPT || i % 3 == 0) {
+                particleColArr[count * 4] = 0.72f; particleColArr[count * 4 + 1] = 0.42f; particleColArr[count * 4 + 2] = 1.0f
+                particleColArr[count * 4 + 3] = 0.46f
+            } else {
+                particleColArr[count * 4] = 0.72f; particleColArr[count * 4 + 1] = 0.78f; particleColArr[count * 4 + 2] = 0.95f
+                particleColArr[count * 4 + 3] = 0.34f
+            }
+            particleSizeArr[count] = 6f + (i % 5) * 1.8f
+            count++
+        }
+
+        // Shadow ripple / dash burst particles
+        for (r in world.ripples) {
+            val ringPts = 12
+            for (i in 0 until ringPts) {
+                if (count >= maxParticles) break
+                val a = (i.toFloat() / ringPts) * 2f * PI.toFloat() + world.elapsedTime
+                val rad = r.radius * S
+                particlePosArr[count * 3] = r.x * S + cos(a) * rad
+                particlePosArr[count * 3 + 1] = 0.28f
+                particlePosArr[count * 3 + 2] = r.y * S + sin(a) * rad
+                if (r.isDanger) {
+                    particleColArr[count * 4] = 1.0f; particleColArr[count * 4 + 1] = 0.18f; particleColArr[count * 4 + 2] = 0.22f
+                } else {
+                    particleColArr[count * 4] = 0.78f; particleColArr[count * 4 + 1] = 0.30f; particleColArr[count * 4 + 2] = 1.0f
+                }
+                particleColArr[count * 4 + 3] = r.alpha.coerceIn(0f, 1f)
+                particleSizeArr[count] = 15f
+                count++
+            }
+        }
+
+        if (count == 0) return
+        particlePosBuf.position(0); particlePosBuf.put(particlePosArr, 0, count * 3); particlePosBuf.position(0)
+        particleColBuf.position(0); particleColBuf.put(particleColArr, 0, count * 4); particleColBuf.position(0)
+        particleSizeBuf.position(0); particleSizeBuf.put(particleSizeArr, 0, count); particleSizeBuf.position(0)
+
+        GLES20.glEnable(GLES20.GL_BLEND)
+        GLES20.glBlendFunc(GLES20.GL_SRC_ALPHA, GLES20.GL_ONE)
+        GLES20.glDepthMask(false)
+        GLES20.glUseProgram(particleProgram)
+        GLES20.glUniformMatrix4fv(pVp, 1, false, vpMatrix, 0)
+        GLES20.glUniform1f(pScale, viewHeight * 0.18f)
+
+        GLES20.glEnableVertexAttribArray(pPos)
+        GLES20.glVertexAttribPointer(pPos, 3, GLES20.GL_FLOAT, false, 0, particlePosBuf)
+        GLES20.glEnableVertexAttribArray(pCol)
+        GLES20.glVertexAttribPointer(pCol, 4, GLES20.GL_FLOAT, false, 0, particleColBuf)
+        GLES20.glEnableVertexAttribArray(pSize)
+        GLES20.glVertexAttribPointer(pSize, 1, GLES20.GL_FLOAT, false, 0, particleSizeBuf)
+
+        GLES20.glDrawArrays(GLES20.GL_POINTS, 0, count)
+        GLES20.glDepthMask(true)
+        GLES20.glDisable(GLES20.GL_BLEND)
+        drawCallsThisFrame++
+    }
+
+    private fun drawMesh(
+        mesh: GpuMesh,
+        tx: Float, ty: Float, tz: Float,
+        sx: Float = 1f, sy: Float = 1f, sz: Float = 1f,
+        rotX: Float = 0f, rotY: Float = 0f, rotZ: Float = 0f,
+        texId: Int = 0,
+        uvX: Float = 1f, uvY: Float = 1f,
+        r: Float = 1f, g: Float = 1f, b: Float = 1f, a: Float = 1f,
+        emR: Float = 0f, emG: Float = 0f, emB: Float = 0f,
+        metallic: Float = 0.25f, roughness: Float = 0.65f,
+        rimStrength: Float = 0.2f,
+        rimColor: FloatArray = MOON_RIM
+    ) {
+        if (a < 0.99f) {
+            GLES20.glEnable(GLES20.GL_BLEND)
+            GLES20.glBlendFunc(GLES20.GL_SRC_ALPHA, GLES20.GL_ONE_MINUS_SRC_ALPHA)
+        }
+        Matrix.setIdentityM(modelMatrix, 0)
+        Matrix.translateM(modelMatrix, 0, tx, ty, tz)
+        if (rotY != 0f) Matrix.rotateM(modelMatrix, 0, rotY, 0f, 1f, 0f)
+        if (rotX != 0f) Matrix.rotateM(modelMatrix, 0, rotX, 1f, 0f, 0f)
+        if (rotZ != 0f) Matrix.rotateM(modelMatrix, 0, rotZ, 0f, 0f, 1f)
+        Matrix.scaleM(modelMatrix, 0, sx, sy, sz)
+        Matrix.multiplyMM(mvpMatrix, 0, vpMatrix, 0, modelMatrix, 0)
+
+        GLES20.glUniformMatrix4fv(uModel, 1, false, modelMatrix, 0)
+        GLES20.glUniformMatrix4fv(uMvp, 1, false, mvpMatrix, 0)
+        GLES20.glUniform2f(uUvScale, uvX, uvY)
+        GLES20.glUniform4f(uColor, r, g, b, a)
+        GLES20.glUniform3f(uEmissive, emR, emG, emB)
+        GLES20.glUniform1f(uMetallic, metallic)
+        GLES20.glUniform1f(uRoughness, roughness)
+        GLES20.glUniform1f(uRimStr, rimStrength)
+        GLES20.glUniform3f(uRimColor, rimColor[0], rimColor[1], rimColor[2])
+
+        if (texId != 0) {
+            GLES20.glActiveTexture(GLES20.GL_TEXTURE0)
+            GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, texId)
+            GLES20.glUniform1i(uTex, 0)
+            GLES20.glUniform1f(uUseTex, 1f)
+        } else {
+            GLES20.glUniform1f(uUseTex, 0f)
+        }
+
+        mesh.draw(aPos, aNorm, aUv)
+        if (a < 0.99f) GLES20.glDisable(GLES20.GL_BLEND)
+        drawCallsThisFrame++
+    }
+
+    private fun loadBundledGlbAssets() {
+        loadedGlbMeshes.clear()
+        loadedGlbCount = 0
+        totalGlbTriangles = 0
+        val files = try {
+            context.assets.list("models")?.filter { it.endsWith(".glb") }.orEmpty()
+        } catch (_: Exception) {
+            emptyList()
+        }
+        for (name in files) {
+            try {
+                val bytes = context.assets.open("models/$name").use { it.readBytes() }
+                val info = GlbAssetLoader.parse(bytes, "models/$name")
+                loadedGlbMeshes[name] = GpuMesh.fromGlb(info)
+                loadedGlbCount++
+                totalGlbTriangles += info.triangleCount
+                Log.i(TAG, "Loaded GLB: $name (${info.vertexCount} verts, ${info.triangleCount} tris)")
+            } catch (e: Exception) {
+                Log.w(TAG, "Failed to load GLB $name: ${e.message}")
+            }
+        }
+    }
+
+    private fun cacheHandles() {
+        uMvp = GLES20.glGetUniformLocation(worldProgram, "uMVP")
+        uModel = GLES20.glGetUniformLocation(worldProgram, "uModel")
+        uUvScale = GLES20.glGetUniformLocation(worldProgram, "uUvScale")
+        uTex = GLES20.glGetUniformLocation(worldProgram, "uTexture")
+        uColor = GLES20.glGetUniformLocation(worldProgram, "uColor")
+        uEmissive = GLES20.glGetUniformLocation(worldProgram, "uEmissive")
+        uMetallic = GLES20.glGetUniformLocation(worldProgram, "uMetallic")
+        uRoughness = GLES20.glGetUniformLocation(worldProgram, "uRoughness")
+        uUseTex = GLES20.glGetUniformLocation(worldProgram, "uUseTexture")
+        uRimStr = GLES20.glGetUniformLocation(worldProgram, "uRimStrength")
+        uRimColor = GLES20.glGetUniformLocation(worldProgram, "uRimColor")
+        uCamPos = GLES20.glGetUniformLocation(worldProgram, "uCameraPos")
+        uMoonDir = GLES20.glGetUniformLocation(worldProgram, "uMoonDir")
+        uMoonColor = GLES20.glGetUniformLocation(worldProgram, "uMoonColor")
+        uAmbient = GLES20.glGetUniformLocation(worldProgram, "uAmbientColor")
+        uFogColor = GLES20.glGetUniformLocation(worldProgram, "uFogColor")
+        uFogDensity = GLES20.glGetUniformLocation(worldProgram, "uFogDensity")
+        uLightCount = GLES20.glGetUniformLocation(worldProgram, "uLightCount")
+        uLightPos = GLES20.glGetUniformLocation(worldProgram, "uLightPos")
+        uLightColor = GLES20.glGetUniformLocation(worldProgram, "uLightColor")
+        uLightInt = GLES20.glGetUniformLocation(worldProgram, "uLightIntensity")
+        aPos = GLES20.glGetAttribLocation(worldProgram, "aPosition")
+        aNorm = GLES20.glGetAttribLocation(worldProgram, "aNormal")
+        aUv = GLES20.glGetAttribLocation(worldProgram, "aTexCoord")
+
+        sVp = GLES20.glGetUniformLocation(skyProgram, "uVP")
+        sMoonDir = GLES20.glGetUniformLocation(skyProgram, "uMoonDir")
+        sTime = GLES20.glGetUniformLocation(skyProgram, "uTime")
+        sIsCrypt = GLES20.glGetUniformLocation(skyProgram, "uIsCrypt")
+        sPos = GLES20.glGetAttribLocation(skyProgram, "aPosition")
+
+        pVp = GLES20.glGetUniformLocation(particleProgram, "uVP")
+        pScale = GLES20.glGetUniformLocation(particleProgram, "uPointScale")
+        pPos = GLES20.glGetAttribLocation(particleProgram, "aPosition")
+        pCol = GLES20.glGetAttribLocation(particleProgram, "aColor")
+        pSize = GLES20.glGetAttribLocation(particleProgram, "aSize")
+    }
+
+    fun release() {
+        textures.release()
+    }
+
+    companion object {
+        private const val TAG = "ShadowWorld3D"
+        private const val S = ThirdPersonCamera.WORLD_SCALE
+        private val MOON_RIM = floatArrayOf(0.55f, 0.65f, 0.95f)
+        private val VIOLET_RIM = floatArrayOf(0.76f, 0.32f, 1.0f)
+        private val GOLD_RIM = floatArrayOf(0.96f, 0.78f, 0.38f)
+        private val CRIMSON_RIM = floatArrayOf(1.0f, 0.24f, 0.28f)
+    }
+}

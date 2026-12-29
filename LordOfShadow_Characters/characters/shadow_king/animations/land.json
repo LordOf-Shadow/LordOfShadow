@@ -1,0 +1,19 @@
+{
+  "name": "Land",
+  "category": "movement",
+  "duration": 0.55,
+  "times": [
+    0.0,
+    0.1375,
+    0.275,
+    0.4125,
+    0.55
+  ],
+  "bones_animated": [
+    "spine_01",
+    "thigh_l",
+    "calf_l",
+    "thigh_r",
+    "calf_r"
+  ]
+}

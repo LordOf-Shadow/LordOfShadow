@@ -1,0 +1,246 @@
+{
+  "total_checked": 12,
+  "errors": [],
+  "results": [
+    {
+      "character": "blue_sorceress",
+      "lod": 0,
+      "bytes": 1852592,
+      "vertices": 4657,
+      "triangles": 6166,
+      "submeshes": 9,
+      "bones": 40,
+      "morph_targets": 12,
+      "animations": 21,
+      "embedded_images": 43,
+      "materials": 10,
+      "max_weight_sum_error": 0.0,
+      "bad_normals": 0,
+      "height_range_m": [
+        0.0,
+        1.764
+      ],
+      "status": "PASS"
+    },
+    {
+      "character": "blue_sorceress",
+      "lod": 1,
+      "bytes": 1685500,
+      "vertices": 2736,
+      "triangles": 3068,
+      "submeshes": 9,
+      "bones": 40,
+      "morph_targets": 12,
+      "animations": 21,
+      "embedded_images": 43,
+      "materials": 10,
+      "max_weight_sum_error": 0.0,
+      "bad_normals": 0,
+      "height_range_m": [
+        0.0,
+        1.764
+      ],
+      "status": "PASS"
+    },
+    {
+      "character": "blue_sorceress",
+      "lod": 2,
+      "bytes": 722352,
+      "vertices": 2294,
+      "triangles": 2388,
+      "submeshes": 9,
+      "bones": 40,
+      "morph_targets": 12,
+      "animations": 21,
+      "embedded_images": 23,
+      "materials": 10,
+      "max_weight_sum_error": 0.0,
+      "bad_normals": 0,
+      "height_range_m": [
+        0.0,
+        1.764
+      ],
+      "status": "PASS"
+    },
+    {
+      "character": "shadow_sorceress",
+      "lod": 0,
+      "bytes": 1896020,
+      "vertices": 4513,
+      "triangles": 6134,
+      "submeshes": 11,
+      "bones": 40,
+      "morph_targets": 12,
+      "animations": 21,
+      "embedded_images": 43,
+      "materials": 10,
+      "max_weight_sum_error": 0.0,
+      "bad_normals": 0,
+      "height_range_m": [
+        0.0,
+        1.751
+      ],
+      "status": "PASS"
+    },
+    {
+      "character": "shadow_sorceress",
+      "lod": 1,
+      "bytes": 1728924,
+      "vertices": 2592,
+      "triangles": 3036,
+      "submeshes": 11,
+      "bones": 40,
+      "morph_targets": 12,
+      "animations": 21,
+      "embedded_images": 43,
+      "materials": 10,
+      "max_weight_sum_error": 0.0,
+      "bad_normals": 0,
+      "height_range_m": [
+        0.0,
+        1.751
+      ],
+      "status": "PASS"
+    },
+    {
+      "character": "shadow_sorceress",
+      "lod": 2,
+      "bytes": 698016,
+      "vertices": 2150,
+      "triangles": 2356,
+      "submeshes": 11,
+      "bones": 40,
+      "morph_targets": 12,
+      "animations": 21,
+      "embedded_images": 23,
+      "materials": 10,
+      "max_weight_sum_error": 0.0,
+      "bad_normals": 0,
+      "height_range_m": [
+        0.0,
+        1.751
+      ],
+      "status": "PASS"
+    },
+    {
+      "character": "crimson_warrior",
+      "lod": 0,
+      "bytes": 1780412,
+      "vertices": 3486,
+      "triangles": 4616,
+      "submeshes": 11,
+      "bones": 40,
+      "morph_targets": 12,
+      "animations": 21,
+      "embedded_images": 42,
+      "materials": 10,
+      "max_weight_sum_error": 0.0,
+      "bad_normals": 0,
+      "height_range_m": [
+        0.0,
+        1.867
+      ],
+      "status": "PASS"
+    },
+    {
+      "character": "crimson_warrior",
+      "lod": 1,
+      "bytes": 1653684,
+      "vertices": 2179,
+      "triangles": 2512,
+      "submeshes": 11,
+      "bones": 40,
+      "morph_targets": 12,
+      "animations": 21,
+      "embedded_images": 42,
+      "materials": 10,
+      "max_weight_sum_error": 0.0,
+      "bad_normals": 0,
+      "height_range_m": [
+        0.0,
+        1.867
+      ],
+      "status": "PASS"
+    },
+    {
+      "character": "crimson_warrior",
+      "lod": 2,
+      "bytes": 620752,
+      "vertices": 1771,
+      "triangles": 1880,
+      "submeshes": 11,
+      "bones": 40,
+      "morph_targets": 12,
+      "animations": 21,
+      "embedded_images": 22,
+      "materials": 10,
+      "max_weight_sum_error": 0.0,
+      "bad_normals": 0,
+      "height_range_m": [
+        0.0,
+        1.867
+      ],
+      "status": "PASS"
+    },
+    {
+      "character": "shadow_king",
+      "lod": 0,
+      "bytes": 2105420,
+      "vertices": 4351,
+      "triangles": 5578,
+      "submeshes": 11,
+      "bones": 40,
+      "morph_targets": 12,
+      "animations": 21,
+      "embedded_images": 47,
+      "materials": 11,
+      "max_weight_sum_error": 0.0,
+      "bad_normals": 0,
+      "height_range_m": [
+        0.0,
+        2.13
+      ],
+      "status": "PASS"
+    },
+    {
+      "character": "shadow_king",
+      "lod": 1,
+      "bytes": 1964012,
+      "vertices": 2816,
+      "triangles": 3156,
+      "submeshes": 11,
+      "bones": 40,
+      "morph_targets": 12,
+      "animations": 21,
+      "embedded_images": 47,
+      "materials": 11,
+      "max_weight_sum_error": 0.0,
+      "bad_normals": 0,
+      "height_range_m": [
+        0.0,
+        2.13
+      ],
+      "status": "PASS"
+    },
+    {
+      "character": "shadow_king",
+      "lod": 2,
+      "bytes": 770752,
+      "vertices": 2418,
+      "triangles": 2540,
+      "submeshes": 11,
+      "bones": 40,
+      "morph_targets": 12,
+      "animations": 21,
+      "embedded_images": 25,
+      "materials": 11,
+      "max_weight_sum_error": 0.0,
+      "bad_normals": 0,
+      "height_range_m": [
+        0.0,
+        2.13
+      ],
+      "status": "PASS"
+    }
+  ]
+}

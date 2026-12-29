@@ -1,5 +1,7 @@
 package com.lordofshadow.feature.gameplay
 
+import android.content.Intent
+import android.net.Uri
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -73,6 +75,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontFamily
@@ -87,10 +90,28 @@ import com.lordofshadow.core.common.GameLanguage
 import com.lordofshadow.core.common.GraphicsQuality
 import com.lordofshadow.core.engine.FrameClock
 import com.lordofshadow.core.graphics.ShadowMiniMap
-import com.lordofshadow.core.graphics.ShadowWorldCanvas
+import com.lordofshadow.core.graphics.gl.RenderTelemetry
+import com.lordofshadow.core.graphics.gl.ShadowWorld3DView
 import com.lordofshadow.core.input.MoveInput
 import com.lordofshadow.core.input.TouchInputMapper
 import com.lordofshadow.data.content.ContentRepository
+import com.lordofshadow.feature.gameplay.config.DeveloperConfig
+import com.lordofshadow.feature.gameplay.config.SocialPlatform
+import com.lordofshadow.feature.gameplay.ui.dialogs.CharacterGalleryDialog
+import com.lordofshadow.feature.gameplay.ui.hud.GameplayHud
+import com.lordofshadow.feature.gameplay.ui.mainmenu.AchievementsDialog
+import com.lordofshadow.feature.gameplay.ui.mainmenu.GothicCampaignDialog
+import com.lordofshadow.feature.gameplay.ui.mainmenu.GothicConfirmDialog
+import com.lordofshadow.feature.gameplay.ui.mainmenu.GothicSettingsDialog
+import com.lordofshadow.feature.gameplay.ui.mainmenu.LegalDocumentDialog
+import com.lordofshadow.feature.gameplay.ui.mainmenu.MainMenuScreen
+import com.lordofshadow.feature.gameplay.ui.mainmenu.MenuDialog
+import com.lordofshadow.feature.gameplay.ui.mainmenu.NotificationsDialog
+import com.lordofshadow.feature.gameplay.ui.mainmenu.RewardsDialog
+import com.lordofshadow.feature.gameplay.ui.mainmenu.SettingsTab
+import com.lordofshadow.feature.gameplay.ui.mainmenu.SocialUnconfiguredDialog
+import com.lordofshadow.feature.gameplay.ui.mainmenu.StoreDialog
+import com.lordofshadow.feature.gameplay.ui.theme.GameTheme
 import com.lordofshadow.game.gameplay.AudioCue
 import com.lordofshadow.game.gameplay.CheckpointData
 import com.lordofshadow.game.gameplay.GameRegion
@@ -108,15 +129,22 @@ fun LordOfShadowGameRoot(
     settings: GameSettings,
     bodyFont: FontFamily = FontFamily.SansSerif,
     displayFont: FontFamily = FontFamily.Serif,
+    arabicDisplayFont: FontFamily = bodyFont,
     onUpdateSettings: (GameSettings) -> Unit,
     onSaveCheckpoint: (CheckpointData) -> Unit,
     onResetCheckpoint: () -> Unit,
     onAudioCue: (AudioCue) -> Unit,
-    emblemContent: @Composable () -> Unit
+    backgroundContent: @Composable (Modifier) -> Unit = { Box(it.background(ShadowColors.Obsidian)) },
+    emblemContent: @Composable () -> Unit,
+    portraitContent: @Composable () -> Unit = emblemContent,
+    characterPortraitContent: @Composable (String) -> Unit = { portraitContent() },
+    onExitApp: () -> Unit = {}
 ) {
+    val context = LocalContext.current
     val strings = remember(settings.language) { localizedStrings(settings.language) }
     val isArabic = settings.language == GameLanguage.AR
     val layoutDirection = if (isArabic) LayoutDirection.Rtl else LayoutDirection.Ltr
+    val todayEpochDay = remember { System.currentTimeMillis() / 86_400_000L }
 
     var world by remember {
         mutableStateOf(
@@ -125,20 +153,24 @@ fun LordOfShadowGameRoot(
     }
     var moveInput by remember { mutableStateOf(MoveInput.Zero) }
     var cameraYawOffset by remember { mutableFloatStateOf(0f) }
-    var showSettings by remember { mutableStateOf(false) }
-    var showCodex by remember { mutableStateOf(false) }
+    var cameraPitchOffset by remember { mutableFloatStateOf(0.14f) }
+    var telemetry by remember { mutableStateOf(RenderTelemetry()) }
+    var activeDialog by remember { mutableStateOf(MenuDialog.NONE) }
+    var settingsInitialTab by remember { mutableIntStateOf(SettingsTab.AUDIO) }
+    var unconfiguredSocial by remember { mutableStateOf(SocialPlatform.INSTAGRAM) }
 
     val frameClock = remember { FrameClock() }
 
-    BackHandler(enabled = showSettings || showCodex || world.screenMode == GameScreenMode.PLAYING || world.screenMode == GameScreenMode.PAUSED) {
+    BackHandler(enabled = true) {
         when {
-            showSettings -> showSettings = false
-            showCodex -> showCodex = false
+            activeDialog != MenuDialog.NONE -> activeDialog = MenuDialog.NONE
             world.screenMode == GameScreenMode.PLAYING -> {
                 moveInput = MoveInput.Zero
                 world = world.copy(screenMode = GameScreenMode.PAUSED)
             }
             world.screenMode == GameScreenMode.PAUSED -> world = world.copy(screenMode = GameScreenMode.PLAYING)
+            world.screenMode == GameScreenMode.MENU -> activeDialog = MenuDialog.EXIT_CONFIRM
+            else -> world = world.copy(screenMode = GameScreenMode.MENU)
         }
     }
 
@@ -153,8 +185,14 @@ fun LordOfShadowGameRoot(
             while (true) {
                 withFrameNanos { now ->
                     val dt = frameClock.tick(now)
-                    val mapped = TouchInputMapper.toWorldSpace(moveInput, 0f)
-                    val result = GameSimulation.step(world, mapped.x, mapped.y, dt, settings.language)
+                    // True third-person camera-relative movement (pushing UP moves forward into the camera view)
+                    val forward = -moveInput.y
+                    val right = moveInput.x
+                    val cosYaw = kotlin.math.cos(cameraYawOffset)
+                    val sinYaw = kotlin.math.sin(cameraYawOffset)
+                    val worldMoveX = forward * cosYaw - right * sinYaw
+                    val worldMoveY = forward * sinYaw + right * cosYaw
+                    val result = GameSimulation.step(world, worldMoveX, worldMoveY, dt, settings.language)
                     world = result.state
                     result.events.forEach(onAudioCue)
                     result.checkpointToSave?.let(onSaveCheckpoint)
@@ -164,58 +202,141 @@ fun LordOfShadowGameRoot(
     }
 
     CompositionLocalProvider(LocalLayoutDirection provides layoutDirection) {
-        LordOfShadowTheme(isArabic = isArabic, bodyFont = bodyFont, displayFont = displayFont) {
+        GameTheme(
+            isArabic = isArabic,
+            bodyFont = bodyFont,
+            displayFont = displayFont,
+            arabicDisplayFont = arabicDisplayFont
+        ) {
             Box(
                 modifier = Modifier
                     .fillMaxSize()
                     .background(MaterialTheme.colorScheme.background)
             ) {
-                ShadowWorldCanvas(
-                    world = world,
-                    cameraYawOffset = cameraYawOffset,
-                    quality = settings.quality,
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .pointerInput(world.screenMode) {
-                            if (world.screenMode == GameScreenMode.PLAYING) {
-                                detectDragGestures { _, drag ->
-                                    cameraYawOffset = (cameraYawOffset + drag.x * 0.008f).coerceIn(-0.85f, 0.85f)
+                if (world.screenMode != GameScreenMode.MENU) {
+                    ShadowWorld3DView(
+                        world = world,
+                        cameraYawRadians = cameraYawOffset,
+                        cameraPitchRadians = cameraPitchOffset,
+                        quality = settings.quality,
+                        onTelemetry = { telemetry = it },
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .pointerInput(world.screenMode, settings.cameraSensitivity, settings.touchSensitivity) {
+                                if (world.screenMode == GameScreenMode.PLAYING) {
+                                    detectDragGestures { _, drag ->
+                                        val sens = 0.0065f * settings.cameraSensitivity * settings.touchSensitivity
+                                        cameraYawOffset += drag.x * sens
+                                        cameraPitchOffset = (cameraPitchOffset + drag.y * sens * 0.65f).coerceIn(-0.18f, 0.58f)
+                                    }
                                 }
                             }
-                        }
-                )
+                    )
+                }
 
                 when (world.screenMode) {
-                    GameScreenMode.MENU -> TitleMenuOverlay(
+                    GameScreenMode.MENU -> MainMenuScreen(
                         strings = strings,
+                        isArabic = isArabic,
                         hasSavedCheckpoint = hasSavedCheckpoint,
-                        emblemContent = emblemContent,
-                        onNewGame = {
+                        hasUnreadNotifications = !settings.notificationsRead,
+                        effectsEnabled = settings.effectsEnabled,
+                        reducedMotion = settings.reducedMotion,
+                        backgroundContent = backgroundContent,
+                        onStartGame = {
                             onAudioCue(AudioCue.SFX_UI_SELECT)
-                            onResetCheckpoint()
-                            world = WorldBlueprint.buildPrison(null, settings.language)
+                            if (hasSavedCheckpoint) {
+                                activeDialog = MenuDialog.NEW_GAME_CONFIRM
+                            } else {
+                                onResetCheckpoint()
+                                world = WorldBlueprint.buildPrison(null, settings.language)
+                            }
                         },
                         onContinue = {
                             onAudioCue(AudioCue.SFX_UI_SELECT)
-                            world = if (savedCheckpoint.region == GameRegion.CRYPT) {
-                                WorldBlueprint.buildCrypt(savedCheckpoint, settings.language)
+                            world = if (hasSavedCheckpoint) {
+                                if (savedCheckpoint.region == GameRegion.CRYPT) {
+                                    WorldBlueprint.buildCrypt(savedCheckpoint, settings.language)
+                                } else {
+                                    WorldBlueprint.buildPrison(savedCheckpoint, settings.language)
+                                }
                             } else {
-                                WorldBlueprint.buildPrison(savedCheckpoint, settings.language)
+                                WorldBlueprint.buildPrison(null, settings.language)
                             }
                         },
-                        onOpenCodex = {
+                        onOpenStory = {
                             onAudioCue(AudioCue.SFX_UI_SELECT)
-                            showCodex = true
+                            activeDialog = MenuDialog.CAMPAIGN_CODEX
                         },
                         onOpenSettings = {
                             onAudioCue(AudioCue.SFX_UI_SELECT)
-                            showSettings = true
+                            settingsInitialTab = SettingsTab.AUDIO
+                            activeDialog = MenuDialog.SETTINGS
+                        },
+                        onOpenControls = {
+                            onAudioCue(AudioCue.SFX_UI_SELECT)
+                            settingsInitialTab = SettingsTab.CONTROLS
+                            activeDialog = MenuDialog.SETTINGS
+                        },
+                        onOpenStore = {
+                            onAudioCue(AudioCue.SFX_UI_SELECT)
+                            activeDialog = MenuDialog.STORE
+                        },
+                        onOpenRewards = {
+                            onAudioCue(AudioCue.SFX_UI_SELECT)
+                            activeDialog = MenuDialog.REWARDS
+                        },
+                        onOpenAchievements = {
+                            onAudioCue(AudioCue.SFX_UI_SELECT)
+                            activeDialog = MenuDialog.ACHIEVEMENTS
+                        },
+                        onOpenNotifications = {
+                            onAudioCue(AudioCue.SFX_UI_SELECT)
+                            if (!settings.notificationsRead) {
+                                onUpdateSettings(settings.copy(notificationsRead = true))
+                            }
+                            activeDialog = MenuDialog.NOTIFICATIONS
+                        },
+                        onOpenPrivacy = {
+                            onAudioCue(AudioCue.SFX_UI_SELECT)
+                            activeDialog = MenuDialog.PRIVACY_POLICY
+                        },
+                        onOpenTerms = {
+                            onAudioCue(AudioCue.SFX_UI_SELECT)
+                            activeDialog = MenuDialog.TERMS_OF_SERVICE
+                        },
+                        onOpenLanguage = {
+                            onAudioCue(AudioCue.SFX_UI_SELECT)
+                            settingsInitialTab = SettingsTab.LANGUAGE
+                            activeDialog = MenuDialog.SETTINGS
+                        },
+                        onOpenSocial = { platform ->
+                            onAudioCue(AudioCue.SFX_UI_SELECT)
+                            val url = DeveloperConfig.configuredUrlOrNull(platform)
+                            if (url != null) {
+                                runCatching {
+                                    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+                                }.onFailure {
+                                    unconfiguredSocial = platform
+                                    activeDialog = MenuDialog.SOCIAL_UNCONFIGURED
+                                }
+                            } else {
+                                unconfiguredSocial = platform
+                                activeDialog = MenuDialog.SOCIAL_UNCONFIGURED
+                            }
                         }
                     )
 
-                    GameScreenMode.PLAYING -> ActiveGameplayHud(
+                    GameScreenMode.PLAYING -> GameplayHud(
                         strings = strings,
+                        isArabic = isArabic,
                         world = world,
+                        cameraYawRadians = cameraYawOffset,
+                        telemetry = telemetry,
+                        hudButtonScale = settings.hudButtonScale,
+                        hudButtonOpacity = settings.hudButtonOpacity,
+                        vibrationEnabled = settings.vibrationEnabled,
+                        portraitContent = portraitContent,
                         onMoveInput = { moveInput = it },
                         onInteract = {
                             val res = GameSimulation.triggerInteract(world, settings.language)
@@ -244,6 +365,22 @@ fun LordOfShadowGameRoot(
                             world = res.state
                             res.events.forEach(onAudioCue)
                         },
+                        onShadowStrike = {
+                            val res = GameSimulation.triggerShadowStrike(world, settings.language)
+                            world = res.state
+                            res.events.forEach(onAudioCue)
+                            res.checkpointToSave?.let(onSaveCheckpoint)
+                        },
+                        onShadowSense = {
+                            val res = GameSimulation.triggerShadowDetection(world)
+                            world = res.state
+                            res.events.forEach(onAudioCue)
+                        },
+                        onUsePotion = {
+                            val res = GameSimulation.usePotion(world, settings.language)
+                            world = res.state
+                            res.events.forEach(onAudioCue)
+                        },
                         onToggleStealth = {
                             val res = GameSimulation.toggleStealth(world)
                             world = res.state
@@ -265,11 +402,11 @@ fun LordOfShadowGameRoot(
                         },
                         onOpenCodex = {
                             onAudioCue(AudioCue.SFX_UI_SELECT)
-                            showCodex = true
+                            activeDialog = MenuDialog.CAMPAIGN_CODEX
                         },
                         onOpenSettings = {
                             onAudioCue(AudioCue.SFX_UI_SELECT)
-                            showSettings = true
+                            activeDialog = MenuDialog.SETTINGS
                         },
                         onRestart = {
                             onAudioCue(AudioCue.SFX_UI_SELECT)
@@ -320,15 +457,35 @@ fun LordOfShadowGameRoot(
                         secondaryLabel = strings.codex,
                         onSecondary = {
                             onAudioCue(AudioCue.SFX_UI_SELECT)
-                            showCodex = true
+                            activeDialog = MenuDialog.CAMPAIGN_CODEX
                         }
                     )
                 }
 
-                if (showSettings) {
-                    SettingsDialog(
+                when (activeDialog) {
+                    MenuDialog.NONE -> Unit
+
+                    MenuDialog.NEW_GAME_CONFIRM -> GothicConfirmDialog(
+                        title = strings.confirmNewGameTitle,
+                        body = strings.confirmNewGameBody,
+                        confirmLabel = strings.confirm,
+                        cancelLabel = strings.cancel,
+                        isDestructive = false,
+                        reducedMotion = settings.reducedMotion,
+                        onConfirm = {
+                            onAudioCue(AudioCue.SFX_UI_SELECT)
+                            activeDialog = MenuDialog.NONE
+                            onResetCheckpoint()
+                            world = WorldBlueprint.buildPrison(null, settings.language)
+                        },
+                        onDismiss = { activeDialog = MenuDialog.NONE }
+                    )
+
+                    MenuDialog.SETTINGS -> GothicSettingsDialog(
                         strings = strings,
                         settings = settings,
+                        isArabic = isArabic,
+                        initialTab = settingsInitialTab,
                         onUpdateSettings = { updated ->
                             onUpdateSettings(updated)
                             if (updated.language != settings.language) {
@@ -351,20 +508,33 @@ fun LordOfShadowGameRoot(
                                 )
                             }
                         },
-                        onDismiss = { showSettings = false }
+                        onDismiss = { activeDialog = MenuDialog.NONE }
                     )
-                }
 
-                if (showCodex) {
-                    CampaignCodexDialog(
+                    MenuDialog.CAMPAIGN_CODEX -> GothicCampaignDialog(
                         strings = strings,
                         isArabic = isArabic,
+                        savedCheckpoint = savedCheckpoint,
+                        reducedMotion = settings.reducedMotion,
+                        onLoadCheckpoint = {
+                            onAudioCue(AudioCue.SFX_UI_SELECT)
+                            activeDialog = MenuDialog.NONE
+                            world = if (savedCheckpoint.region == GameRegion.CRYPT) {
+                                WorldBlueprint.buildCrypt(savedCheckpoint, settings.language)
+                            } else {
+                                WorldBlueprint.buildPrison(savedCheckpoint, settings.language)
+                            }
+                        },
                         onPreviewAudio = { music, ambient ->
                             onAudioCue(music)
                             onAudioCue(ambient)
                         },
+                        onOpenCharacterGallery = {
+                            onAudioCue(AudioCue.SFX_UI_SELECT)
+                            activeDialog = MenuDialog.CHARACTER_GALLERY
+                        },
                         onDismiss = {
-                            showCodex = false
+                            activeDialog = MenuDialog.NONE
                             if (world.screenMode == GameScreenMode.MENU) {
                                 onAudioCue(AudioCue.MENU_MUSIC)
                                 onAudioCue(AudioCue.AMBIENT_PRISON_DRONE)
@@ -373,6 +543,113 @@ fun LordOfShadowGameRoot(
                                 onAudioCue(world.activeAmbientCue)
                             }
                         }
+                    )
+
+                    MenuDialog.CHARACTER_GALLERY -> CharacterGalleryDialog(
+                        isArabic = isArabic,
+                        closeContentDescription = strings.cancel,
+                        characterPortrait = characterPortraitContent,
+                        onDismiss = { activeDialog = MenuDialog.NONE }
+                    )
+
+                    MenuDialog.REWARDS -> RewardsDialog(
+                        strings = strings,
+                        isArabic = isArabic,
+                        alreadyClaimedToday = settings.dailyRewardClaimedEpochDay == todayEpochDay,
+                        reducedMotion = settings.reducedMotion,
+                        onClaim = {
+                            onAudioCue(AudioCue.SFX_SHADOW_MAGIC)
+                            onUpdateSettings(settings.copy(dailyRewardClaimedEpochDay = todayEpochDay))
+                            onSaveCheckpoint(
+                                savedCheckpoint.copy(
+                                    gold = savedCheckpoint.gold + 60,
+                                    shadowShards = savedCheckpoint.shadowShards + 10,
+                                    potions = (savedCheckpoint.potions + 1).coerceAtMost(5)
+                                )
+                            )
+                        },
+                        onDismiss = { activeDialog = MenuDialog.NONE }
+                    )
+
+                    MenuDialog.ACHIEVEMENTS -> AchievementsDialog(
+                        strings = strings,
+                        isArabic = isArabic,
+                        checkpoint = savedCheckpoint,
+                        reducedMotion = settings.reducedMotion,
+                        onDismiss = { activeDialog = MenuDialog.NONE }
+                    )
+
+                    MenuDialog.NOTIFICATIONS -> NotificationsDialog(
+                        strings = strings,
+                        isArabic = isArabic,
+                        reducedMotion = settings.reducedMotion,
+                        onDismiss = { activeDialog = MenuDialog.NONE }
+                    )
+
+                    MenuDialog.STORE -> StoreDialog(
+                        strings = strings,
+                        isArabic = isArabic,
+                        checkpoint = savedCheckpoint,
+                        reducedMotion = settings.reducedMotion,
+                        onBuyPotion = {
+                            if (savedCheckpoint.gold >= 50 && savedCheckpoint.potions < 5) {
+                                onAudioCue(AudioCue.SFX_UI_SELECT)
+                                onSaveCheckpoint(savedCheckpoint.copy(gold = savedCheckpoint.gold - 50, potions = savedCheckpoint.potions + 1))
+                            }
+                        },
+                        onBuyShards = {
+                            if (savedCheckpoint.gold >= 80) {
+                                onAudioCue(AudioCue.SFX_SHADOW_MAGIC)
+                                onSaveCheckpoint(savedCheckpoint.copy(gold = savedCheckpoint.gold - 80, shadowShards = savedCheckpoint.shadowShards + 10))
+                            }
+                        },
+                        onDismiss = { activeDialog = MenuDialog.NONE }
+                    )
+
+                    MenuDialog.PRIVACY_POLICY -> LegalDocumentDialog(
+                        title = strings.privacyPolicyLabel,
+                        body = if (isArabic) {
+                            "يحفظ تطبيق سيد الظلال (Lord of Shadow) تقدم اللعب وإعدادات الصوت واللغة والرسوم محلياً على جهازك فقط عبر DataStore.\n\nلا يجمع التطبيق بيانات شخصية، ولا يرسل ملفاتك إلى خوادم خارجية، ولا يتضمن متتبعات إعلانية."
+                        } else {
+                            "Lord of Shadow stores your game progress, audio, graphics, controls, and language settings strictly on your device using Android DataStore.\n\nThe app does not collect personal information, upload analytics, or include third-party advertising trackers."
+                        },
+                        closeLabel = strings.cancel,
+                        reducedMotion = settings.reducedMotion,
+                        onDismiss = { activeDialog = MenuDialog.NONE }
+                    )
+
+                    MenuDialog.TERMS_OF_SERVICE -> LegalDocumentDialog(
+                        title = strings.termsLabel,
+                        body = if (isArabic) {
+                            "جميع عناصر واجهة المستخدم والأيقونات والشخصيات والملفات الصوتية المضمنة مخصصة لتجربة سيد الظلال.\n\nتُستخدم العملات داخل المتجر المحلي للعب فقط ولا تمثل أموالاً حقيقية."
+                        } else {
+                            "All bundled UI art, vector icons, 3D character assets, and audio stems are provided for gameplay within Lord of Shadow.\n\nIn-game store currencies represent local gameplay progression only and hold no real-world monetary value."
+                        },
+                        closeLabel = strings.cancel,
+                        reducedMotion = settings.reducedMotion,
+                        onDismiss = { activeDialog = MenuDialog.NONE }
+                    )
+
+                    MenuDialog.SOCIAL_UNCONFIGURED -> SocialUnconfiguredDialog(
+                        platform = unconfiguredSocial,
+                        isArabic = isArabic,
+                        closeLabel = strings.cancel,
+                        reducedMotion = settings.reducedMotion,
+                        onDismiss = { activeDialog = MenuDialog.NONE }
+                    )
+
+                    MenuDialog.EXIT_CONFIRM -> GothicConfirmDialog(
+                        title = strings.exitTitle,
+                        body = strings.exitBody,
+                        confirmLabel = strings.exit,
+                        cancelLabel = strings.cancel,
+                        isDestructive = true,
+                        reducedMotion = settings.reducedMotion,
+                        onConfirm = {
+                            activeDialog = MenuDialog.NONE
+                            onExitApp()
+                        },
+                        onDismiss = { activeDialog = MenuDialog.NONE }
                     )
                 }
             }

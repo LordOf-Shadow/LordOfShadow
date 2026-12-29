@@ -1,0 +1,21 @@
+{
+  "name": "Crouch",
+  "category": "movement",
+  "duration": 1.2,
+  "times": [
+    0.0,
+    0.3,
+    0.6,
+    0.9,
+    1.2
+  ],
+  "bones_animated": [
+    "spine_01",
+    "thigh_l",
+    "calf_l",
+    "thigh_r",
+    "calf_r",
+    "head",
+    "cloak_01"
+  ]
+}

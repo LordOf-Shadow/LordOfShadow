@@ -1,0 +1,303 @@
+{
+  "skin": {
+    "baseColorRGB": [
+      232,
+      198,
+      182
+    ],
+    "accentRGB": [
+      218,
+      174,
+      158
+    ],
+    "emissiveRGB": [
+      0,
+      0,
+      0
+    ],
+    "metallicFactor": 0.0,
+    "roughnessFactor": 0.56,
+    "pattern": "skin",
+    "alphaMode": "OPAQUE",
+    "maps": {
+      "basecolor": "blue_sorceress_skin_basecolor.png",
+      "normal": "blue_sorceress_skin_normal.png",
+      "roughness": "blue_sorceress_skin_roughness.png",
+      "metallic": "blue_sorceress_skin_metallic.png",
+      "metallic_roughness": "blue_sorceress_skin_metallic_roughness.png",
+      "ao": "blue_sorceress_skin_ao.png",
+      "emissive": "blue_sorceress_skin_emissive.png"
+    }
+  },
+  "hair": {
+    "baseColorRGB": [
+      58,
+      42,
+      36
+    ],
+    "accentRGB": [
+      92,
+      68,
+      56
+    ],
+    "emissiveRGB": [
+      0,
+      0,
+      0
+    ],
+    "metallicFactor": 0.05,
+    "roughnessFactor": 0.48,
+    "pattern": "hair",
+    "alphaMode": "OPAQUE",
+    "maps": {
+      "basecolor": "blue_sorceress_hair_basecolor.png",
+      "normal": "blue_sorceress_hair_normal.png",
+      "roughness": "blue_sorceress_hair_roughness.png",
+      "metallic": "blue_sorceress_hair_metallic.png",
+      "metallic_roughness": "blue_sorceress_hair_metallic_roughness.png",
+      "ao": "blue_sorceress_hair_ao.png",
+      "emissive": "blue_sorceress_hair_emissive.png"
+    }
+  },
+  "inner": {
+    "baseColorRGB": [
+      236,
+      238,
+      245
+    ],
+    "accentRGB": [
+      195,
+      172,
+      112
+    ],
+    "emissiveRGB": [
+      0,
+      0,
+      0
+    ],
+    "metallicFactor": 0.12,
+    "roughnessFactor": 0.52,
+    "pattern": "royal_fabric",
+    "alphaMode": "OPAQUE",
+    "maps": {
+      "basecolor": "blue_sorceress_inner_basecolor.png",
+      "normal": "blue_sorceress_inner_normal.png",
+      "roughness": "blue_sorceress_inner_roughness.png",
+      "metallic": "blue_sorceress_inner_metallic.png",
+      "metallic_roughness": "blue_sorceress_inner_metallic_roughness.png",
+      "ao": "blue_sorceress_inner_ao.png",
+      "emissive": "blue_sorceress_inner_emissive.png"
+    }
+  },
+  "cloak": {
+    "baseColorRGB": [
+      32,
+      66,
+      168
+    ],
+    "accentRGB": [
+      208,
+      184,
+      120
+    ],
+    "emissiveRGB": [
+      15,
+      45,
+      135
+    ],
+    "metallicFactor": 0.1,
+    "roughnessFactor": 0.46,
+    "pattern": "royal_fabric",
+    "alphaMode": "BLEND",
+    "maps": {
+      "basecolor": "blue_sorceress_cloak_basecolor.png",
+      "normal": "blue_sorceress_cloak_normal.png",
+      "roughness": "blue_sorceress_cloak_roughness.png",
+      "metallic": "blue_sorceress_cloak_metallic.png",
+      "metallic_roughness": "blue_sorceress_cloak_metallic_roughness.png",
+      "ao": "blue_sorceress_cloak_ao.png",
+      "emissive": "blue_sorceress_cloak_emissive.png",
+      "opacity": "blue_sorceress_cloak_opacity.png"
+    }
+  },
+  "armor": {
+    "baseColorRGB": [
+      198,
+      206,
+      224
+    ],
+    "accentRGB": [
+      222,
+      190,
+      118
+    ],
+    "emissiveRGB": [
+      0,
+      0,
+      0
+    ],
+    "metallicFactor": 0.86,
+    "roughnessFactor": 0.28,
+    "pattern": "armor_engraved",
+    "alphaMode": "OPAQUE",
+    "maps": {
+      "basecolor": "blue_sorceress_armor_basecolor.png",
+      "normal": "blue_sorceress_armor_normal.png",
+      "roughness": "blue_sorceress_armor_roughness.png",
+      "metallic": "blue_sorceress_armor_metallic.png",
+      "metallic_roughness": "blue_sorceress_armor_metallic_roughness.png",
+      "ao": "blue_sorceress_armor_ao.png",
+      "emissive": "blue_sorceress_armor_emissive.png"
+    }
+  },
+  "metal": {
+    "baseColorRGB": [
+      212,
+      182,
+      108
+    ],
+    "accentRGB": [
+      242,
+      220,
+      155
+    ],
+    "emissiveRGB": [
+      0,
+      0,
+      0
+    ],
+    "metallicFactor": 0.94,
+    "roughnessFactor": 0.22,
+    "pattern": "armor_engraved",
+    "alphaMode": "OPAQUE",
+    "maps": {
+      "basecolor": "blue_sorceress_metal_basecolor.png",
+      "normal": "blue_sorceress_metal_normal.png",
+      "roughness": "blue_sorceress_metal_roughness.png",
+      "metallic": "blue_sorceress_metal_metallic.png",
+      "metallic_roughness": "blue_sorceress_metal_metallic_roughness.png",
+      "ao": "blue_sorceress_metal_ao.png",
+      "emissive": "blue_sorceress_metal_emissive.png"
+    }
+  },
+  "leather": {
+    "baseColorRGB": [
+      48,
+      52,
+      78
+    ],
+    "accentRGB": [
+      168,
+      146,
+      98
+    ],
+    "emissiveRGB": [
+      0,
+      0,
+      0
+    ],
+    "metallicFactor": 0.08,
+    "roughnessFactor": 0.62,
+    "pattern": "leather",
+    "alphaMode": "OPAQUE",
+    "maps": {
+      "basecolor": "blue_sorceress_leather_basecolor.png",
+      "normal": "blue_sorceress_leather_normal.png",
+      "roughness": "blue_sorceress_leather_roughness.png",
+      "metallic": "blue_sorceress_leather_metallic.png",
+      "metallic_roughness": "blue_sorceress_leather_metallic_roughness.png",
+      "ao": "blue_sorceress_leather_ao.png",
+      "emissive": "blue_sorceress_leather_emissive.png"
+    }
+  },
+  "boots": {
+    "baseColorRGB": [
+      26,
+      48,
+      128
+    ],
+    "accentRGB": [
+      214,
+      186,
+      112
+    ],
+    "emissiveRGB": [
+      0,
+      0,
+      0
+    ],
+    "metallicFactor": 0.42,
+    "roughnessFactor": 0.38,
+    "pattern": "armor_engraved",
+    "alphaMode": "OPAQUE",
+    "maps": {
+      "basecolor": "blue_sorceress_boots_basecolor.png",
+      "normal": "blue_sorceress_boots_normal.png",
+      "roughness": "blue_sorceress_boots_roughness.png",
+      "metallic": "blue_sorceress_boots_metallic.png",
+      "metallic_roughness": "blue_sorceress_boots_metallic_roughness.png",
+      "ao": "blue_sorceress_boots_ao.png",
+      "emissive": "blue_sorceress_boots_emissive.png"
+    }
+  },
+  "gem": {
+    "baseColorRGB": [
+      48,
+      138,
+      255
+    ],
+    "accentRGB": [
+      165,
+      228,
+      255
+    ],
+    "emissiveRGB": [
+      56,
+      148,
+      255
+    ],
+    "metallicFactor": 0.2,
+    "roughnessFactor": 0.1,
+    "pattern": "gemstone",
+    "alphaMode": "OPAQUE",
+    "maps": {
+      "basecolor": "blue_sorceress_gem_basecolor.png",
+      "normal": "blue_sorceress_gem_normal.png",
+      "roughness": "blue_sorceress_gem_roughness.png",
+      "metallic": "blue_sorceress_gem_metallic.png",
+      "metallic_roughness": "blue_sorceress_gem_metallic_roughness.png",
+      "ao": "blue_sorceress_gem_ao.png",
+      "emissive": "blue_sorceress_gem_emissive.png"
+    }
+  },
+  "weapon": {
+    "baseColorRGB": [
+      98,
+      182,
+      255
+    ],
+    "accentRGB": [
+      220,
+      242,
+      255
+    ],
+    "emissiveRGB": [
+      72,
+      165,
+      255
+    ],
+    "metallicFactor": 0.65,
+    "roughnessFactor": 0.16,
+    "pattern": "gemstone",
+    "alphaMode": "OPAQUE",
+    "maps": {
+      "basecolor": "blue_sorceress_weapon_basecolor.png",
+      "normal": "blue_sorceress_weapon_normal.png",
+      "roughness": "blue_sorceress_weapon_roughness.png",
+      "metallic": "blue_sorceress_weapon_metallic.png",
+      "metallic_roughness": "blue_sorceress_weapon_metallic_roughness.png",
+      "ao": "blue_sorceress_weapon_ao.png",
+      "emissive": "blue_sorceress_weapon_emissive.png"
+    }
+  }
+}

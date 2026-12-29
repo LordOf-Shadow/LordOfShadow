@@ -1,0 +1,21 @@
+{
+  "name": "Dodge",
+  "category": "combat",
+  "duration": 0.62,
+  "times": [
+    0.0,
+    0.1033,
+    0.2067,
+    0.31,
+    0.4133,
+    0.5167,
+    0.62
+  ],
+  "bones_animated": [
+    "pelvis",
+    "spine_01",
+    "thigh_l",
+    "thigh_r",
+    "cloak_01"
+  ]
+}

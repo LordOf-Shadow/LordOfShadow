@@ -1,0 +1,17 @@
+{
+  "name": "Turn_Left",
+  "category": "movement",
+  "duration": 0.65,
+  "times": [
+    0.0,
+    0.1625,
+    0.325,
+    0.4875,
+    0.65
+  ],
+  "bones_animated": [
+    "pelvis",
+    "head",
+    "cloak_01"
+  ]
+}

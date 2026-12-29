@@ -1,0 +1,22 @@
+{
+  "name": "Royal_Pose",
+  "category": "cinematic",
+  "duration": 2.0,
+  "times": [
+    0.0,
+    0.3333,
+    0.6667,
+    1.0,
+    1.3333,
+    1.6667,
+    2.0
+  ],
+  "bones_animated": [
+    "chest",
+    "head",
+    "upper_arm_r",
+    "forearm_r",
+    "upper_arm_l",
+    "cloak_01"
+  ]
+}

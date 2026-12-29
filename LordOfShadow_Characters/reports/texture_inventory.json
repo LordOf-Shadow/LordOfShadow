@@ -1,0 +1,2606 @@
+{
+  "total_textures": 289,
+  "textures": [
+    {
+      "character": "blue_sorceress",
+      "material": "skin",
+      "map_type": "basecolor",
+      "file": "LordOfShadow_Characters/characters/blue_sorceress/textures/blue_sorceress_skin_basecolor.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 15154
+    },
+    {
+      "character": "blue_sorceress",
+      "material": "skin",
+      "map_type": "normal",
+      "file": "LordOfShadow_Characters/characters/blue_sorceress/textures/blue_sorceress_skin_normal.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 72455
+    },
+    {
+      "character": "blue_sorceress",
+      "material": "skin",
+      "map_type": "roughness",
+      "file": "LordOfShadow_Characters/characters/blue_sorceress/textures/blue_sorceress_skin_roughness.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 25507
+    },
+    {
+      "character": "blue_sorceress",
+      "material": "skin",
+      "map_type": "metallic",
+      "file": "LordOfShadow_Characters/characters/blue_sorceress/textures/blue_sorceress_skin_metallic.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 914
+    },
+    {
+      "character": "blue_sorceress",
+      "material": "skin",
+      "map_type": "metallic_roughness",
+      "file": "LordOfShadow_Characters/characters/blue_sorceress/textures/blue_sorceress_skin_metallic_roughness.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 25486
+    },
+    {
+      "character": "blue_sorceress",
+      "material": "skin",
+      "map_type": "ao",
+      "file": "LordOfShadow_Characters/characters/blue_sorceress/textures/blue_sorceress_skin_ao.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 18642
+    },
+    {
+      "character": "blue_sorceress",
+      "material": "skin",
+      "map_type": "emissive",
+      "file": "LordOfShadow_Characters/characters/blue_sorceress/textures/blue_sorceress_skin_emissive.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 914
+    },
+    {
+      "character": "blue_sorceress",
+      "material": "hair",
+      "map_type": "basecolor",
+      "file": "LordOfShadow_Characters/characters/blue_sorceress/textures/blue_sorceress_hair_basecolor.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 52474
+    },
+    {
+      "character": "blue_sorceress",
+      "material": "hair",
+      "map_type": "normal",
+      "file": "LordOfShadow_Characters/characters/blue_sorceress/textures/blue_sorceress_hair_normal.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 164938
+    },
+    {
+      "character": "blue_sorceress",
+      "material": "hair",
+      "map_type": "roughness",
+      "file": "LordOfShadow_Characters/characters/blue_sorceress/textures/blue_sorceress_hair_roughness.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 36761
+    },
+    {
+      "character": "blue_sorceress",
+      "material": "hair",
+      "map_type": "metallic",
+      "file": "LordOfShadow_Characters/characters/blue_sorceress/textures/blue_sorceress_hair_metallic.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 854
+    },
+    {
+      "character": "blue_sorceress",
+      "material": "hair",
+      "map_type": "metallic_roughness",
+      "file": "LordOfShadow_Characters/characters/blue_sorceress/textures/blue_sorceress_hair_metallic_roughness.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 38904
+    },
+    {
+      "character": "blue_sorceress",
+      "material": "hair",
+      "map_type": "ao",
+      "file": "LordOfShadow_Characters/characters/blue_sorceress/textures/blue_sorceress_hair_ao.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 53926
+    },
+    {
+      "character": "blue_sorceress",
+      "material": "hair",
+      "map_type": "emissive",
+      "file": "LordOfShadow_Characters/characters/blue_sorceress/textures/blue_sorceress_hair_emissive.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 914
+    },
+    {
+      "character": "blue_sorceress",
+      "material": "inner",
+      "map_type": "basecolor",
+      "file": "LordOfShadow_Characters/characters/blue_sorceress/textures/blue_sorceress_inner_basecolor.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 37618
+    },
+    {
+      "character": "blue_sorceress",
+      "material": "inner",
+      "map_type": "normal",
+      "file": "LordOfShadow_Characters/characters/blue_sorceress/textures/blue_sorceress_inner_normal.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 107613
+    },
+    {
+      "character": "blue_sorceress",
+      "material": "inner",
+      "map_type": "roughness",
+      "file": "LordOfShadow_Characters/characters/blue_sorceress/textures/blue_sorceress_inner_roughness.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 3573
+    },
+    {
+      "character": "blue_sorceress",
+      "material": "inner",
+      "map_type": "metallic",
+      "file": "LordOfShadow_Characters/characters/blue_sorceress/textures/blue_sorceress_inner_metallic.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 2275
+    },
+    {
+      "character": "blue_sorceress",
+      "material": "inner",
+      "map_type": "metallic_roughness",
+      "file": "LordOfShadow_Characters/characters/blue_sorceress/textures/blue_sorceress_inner_metallic_roughness.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 3589
+    },
+    {
+      "character": "blue_sorceress",
+      "material": "inner",
+      "map_type": "ao",
+      "file": "LordOfShadow_Characters/characters/blue_sorceress/textures/blue_sorceress_inner_ao.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 23229
+    },
+    {
+      "character": "blue_sorceress",
+      "material": "inner",
+      "map_type": "emissive",
+      "file": "LordOfShadow_Characters/characters/blue_sorceress/textures/blue_sorceress_inner_emissive.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 914
+    },
+    {
+      "character": "blue_sorceress",
+      "material": "cloak",
+      "map_type": "basecolor",
+      "file": "LordOfShadow_Characters/characters/blue_sorceress/textures/blue_sorceress_cloak_basecolor.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 67707
+    },
+    {
+      "character": "blue_sorceress",
+      "material": "cloak",
+      "map_type": "normal",
+      "file": "LordOfShadow_Characters/characters/blue_sorceress/textures/blue_sorceress_cloak_normal.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 108336
+    },
+    {
+      "character": "blue_sorceress",
+      "material": "cloak",
+      "map_type": "roughness",
+      "file": "LordOfShadow_Characters/characters/blue_sorceress/textures/blue_sorceress_cloak_roughness.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 3810
+    },
+    {
+      "character": "blue_sorceress",
+      "material": "cloak",
+      "map_type": "metallic",
+      "file": "LordOfShadow_Characters/characters/blue_sorceress/textures/blue_sorceress_cloak_metallic.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 2275
+    },
+    {
+      "character": "blue_sorceress",
+      "material": "cloak",
+      "map_type": "metallic_roughness",
+      "file": "LordOfShadow_Characters/characters/blue_sorceress/textures/blue_sorceress_cloak_metallic_roughness.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 3590
+    },
+    {
+      "character": "blue_sorceress",
+      "material": "cloak",
+      "map_type": "ao",
+      "file": "LordOfShadow_Characters/characters/blue_sorceress/textures/blue_sorceress_cloak_ao.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 23468
+    },
+    {
+      "character": "blue_sorceress",
+      "material": "cloak",
+      "map_type": "emissive",
+      "file": "LordOfShadow_Characters/characters/blue_sorceress/textures/blue_sorceress_cloak_emissive.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 914
+    },
+    {
+      "character": "blue_sorceress",
+      "material": "cloak",
+      "map_type": "opacity",
+      "file": "LordOfShadow_Characters/characters/blue_sorceress/textures/blue_sorceress_cloak_opacity.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 3534
+    },
+    {
+      "character": "blue_sorceress",
+      "material": "armor",
+      "map_type": "basecolor",
+      "file": "LordOfShadow_Characters/characters/blue_sorceress/textures/blue_sorceress_armor_basecolor.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 3188
+    },
+    {
+      "character": "blue_sorceress",
+      "material": "armor",
+      "map_type": "normal",
+      "file": "LordOfShadow_Characters/characters/blue_sorceress/textures/blue_sorceress_armor_normal.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 74872
+    },
+    {
+      "character": "blue_sorceress",
+      "material": "armor",
+      "map_type": "roughness",
+      "file": "LordOfShadow_Characters/characters/blue_sorceress/textures/blue_sorceress_armor_roughness.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 29315
+    },
+    {
+      "character": "blue_sorceress",
+      "material": "armor",
+      "map_type": "metallic",
+      "file": "LordOfShadow_Characters/characters/blue_sorceress/textures/blue_sorceress_armor_metallic.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 2430
+    },
+    {
+      "character": "blue_sorceress",
+      "material": "armor",
+      "map_type": "metallic_roughness",
+      "file": "LordOfShadow_Characters/characters/blue_sorceress/textures/blue_sorceress_armor_metallic_roughness.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 29336
+    },
+    {
+      "character": "blue_sorceress",
+      "material": "armor",
+      "map_type": "ao",
+      "file": "LordOfShadow_Characters/characters/blue_sorceress/textures/blue_sorceress_armor_ao.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 1412
+    },
+    {
+      "character": "blue_sorceress",
+      "material": "armor",
+      "map_type": "emissive",
+      "file": "LordOfShadow_Characters/characters/blue_sorceress/textures/blue_sorceress_armor_emissive.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 914
+    },
+    {
+      "character": "blue_sorceress",
+      "material": "metal",
+      "map_type": "basecolor",
+      "file": "LordOfShadow_Characters/characters/blue_sorceress/textures/blue_sorceress_metal_basecolor.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 3189
+    },
+    {
+      "character": "blue_sorceress",
+      "material": "metal",
+      "map_type": "normal",
+      "file": "LordOfShadow_Characters/characters/blue_sorceress/textures/blue_sorceress_metal_normal.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 74912
+    },
+    {
+      "character": "blue_sorceress",
+      "material": "metal",
+      "map_type": "roughness",
+      "file": "LordOfShadow_Characters/characters/blue_sorceress/textures/blue_sorceress_metal_roughness.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 29175
+    },
+    {
+      "character": "blue_sorceress",
+      "material": "metal",
+      "map_type": "metallic",
+      "file": "LordOfShadow_Characters/characters/blue_sorceress/textures/blue_sorceress_metal_metallic.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 2439
+    },
+    {
+      "character": "blue_sorceress",
+      "material": "metal",
+      "map_type": "metallic_roughness",
+      "file": "LordOfShadow_Characters/characters/blue_sorceress/textures/blue_sorceress_metal_metallic_roughness.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 29215
+    },
+    {
+      "character": "blue_sorceress",
+      "material": "metal",
+      "map_type": "ao",
+      "file": "LordOfShadow_Characters/characters/blue_sorceress/textures/blue_sorceress_metal_ao.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 1412
+    },
+    {
+      "character": "blue_sorceress",
+      "material": "metal",
+      "map_type": "emissive",
+      "file": "LordOfShadow_Characters/characters/blue_sorceress/textures/blue_sorceress_metal_emissive.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 914
+    },
+    {
+      "character": "blue_sorceress",
+      "material": "leather",
+      "map_type": "basecolor",
+      "file": "LordOfShadow_Characters/characters/blue_sorceress/textures/blue_sorceress_leather_basecolor.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 41522
+    },
+    {
+      "character": "blue_sorceress",
+      "material": "leather",
+      "map_type": "normal",
+      "file": "LordOfShadow_Characters/characters/blue_sorceress/textures/blue_sorceress_leather_normal.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 69911
+    },
+    {
+      "character": "blue_sorceress",
+      "material": "leather",
+      "map_type": "roughness",
+      "file": "LordOfShadow_Characters/characters/blue_sorceress/textures/blue_sorceress_leather_roughness.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 36253
+    },
+    {
+      "character": "blue_sorceress",
+      "material": "leather",
+      "map_type": "metallic",
+      "file": "LordOfShadow_Characters/characters/blue_sorceress/textures/blue_sorceress_leather_metallic.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 854
+    },
+    {
+      "character": "blue_sorceress",
+      "material": "leather",
+      "map_type": "metallic_roughness",
+      "file": "LordOfShadow_Characters/characters/blue_sorceress/textures/blue_sorceress_leather_metallic_roughness.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 36337
+    },
+    {
+      "character": "blue_sorceress",
+      "material": "leather",
+      "map_type": "ao",
+      "file": "LordOfShadow_Characters/characters/blue_sorceress/textures/blue_sorceress_leather_ao.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 40517
+    },
+    {
+      "character": "blue_sorceress",
+      "material": "leather",
+      "map_type": "emissive",
+      "file": "LordOfShadow_Characters/characters/blue_sorceress/textures/blue_sorceress_leather_emissive.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 914
+    },
+    {
+      "character": "blue_sorceress",
+      "material": "boots",
+      "map_type": "basecolor",
+      "file": "LordOfShadow_Characters/characters/blue_sorceress/textures/blue_sorceress_boots_basecolor.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 3189
+    },
+    {
+      "character": "blue_sorceress",
+      "material": "boots",
+      "map_type": "normal",
+      "file": "LordOfShadow_Characters/characters/blue_sorceress/textures/blue_sorceress_boots_normal.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 73840
+    },
+    {
+      "character": "blue_sorceress",
+      "material": "boots",
+      "map_type": "roughness",
+      "file": "LordOfShadow_Characters/characters/blue_sorceress/textures/blue_sorceress_boots_roughness.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 29040
+    },
+    {
+      "character": "blue_sorceress",
+      "material": "boots",
+      "map_type": "metallic",
+      "file": "LordOfShadow_Characters/characters/blue_sorceress/textures/blue_sorceress_boots_metallic.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 2429
+    },
+    {
+      "character": "blue_sorceress",
+      "material": "boots",
+      "map_type": "metallic_roughness",
+      "file": "LordOfShadow_Characters/characters/blue_sorceress/textures/blue_sorceress_boots_metallic_roughness.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 28976
+    },
+    {
+      "character": "blue_sorceress",
+      "material": "boots",
+      "map_type": "ao",
+      "file": "LordOfShadow_Characters/characters/blue_sorceress/textures/blue_sorceress_boots_ao.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 1412
+    },
+    {
+      "character": "blue_sorceress",
+      "material": "boots",
+      "map_type": "emissive",
+      "file": "LordOfShadow_Characters/characters/blue_sorceress/textures/blue_sorceress_boots_emissive.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 914
+    },
+    {
+      "character": "blue_sorceress",
+      "material": "gem",
+      "map_type": "basecolor",
+      "file": "LordOfShadow_Characters/characters/blue_sorceress/textures/blue_sorceress_gem_basecolor.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 3198
+    },
+    {
+      "character": "blue_sorceress",
+      "material": "gem",
+      "map_type": "normal",
+      "file": "LordOfShadow_Characters/characters/blue_sorceress/textures/blue_sorceress_gem_normal.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 1968
+    },
+    {
+      "character": "blue_sorceress",
+      "material": "gem",
+      "map_type": "roughness",
+      "file": "LordOfShadow_Characters/characters/blue_sorceress/textures/blue_sorceress_gem_roughness.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 22882
+    },
+    {
+      "character": "blue_sorceress",
+      "material": "gem",
+      "map_type": "metallic",
+      "file": "LordOfShadow_Characters/characters/blue_sorceress/textures/blue_sorceress_gem_metallic.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 854
+    },
+    {
+      "character": "blue_sorceress",
+      "material": "gem",
+      "map_type": "metallic_roughness",
+      "file": "LordOfShadow_Characters/characters/blue_sorceress/textures/blue_sorceress_gem_metallic_roughness.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 22726
+    },
+    {
+      "character": "blue_sorceress",
+      "material": "gem",
+      "map_type": "ao",
+      "file": "LordOfShadow_Characters/characters/blue_sorceress/textures/blue_sorceress_gem_ao.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 854
+    },
+    {
+      "character": "blue_sorceress",
+      "material": "gem",
+      "map_type": "emissive",
+      "file": "LordOfShadow_Characters/characters/blue_sorceress/textures/blue_sorceress_gem_emissive.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 3750
+    },
+    {
+      "character": "blue_sorceress",
+      "material": "weapon",
+      "map_type": "basecolor",
+      "file": "LordOfShadow_Characters/characters/blue_sorceress/textures/blue_sorceress_weapon_basecolor.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 3091
+    },
+    {
+      "character": "blue_sorceress",
+      "material": "weapon",
+      "map_type": "normal",
+      "file": "LordOfShadow_Characters/characters/blue_sorceress/textures/blue_sorceress_weapon_normal.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 1968
+    },
+    {
+      "character": "blue_sorceress",
+      "material": "weapon",
+      "map_type": "roughness",
+      "file": "LordOfShadow_Characters/characters/blue_sorceress/textures/blue_sorceress_weapon_roughness.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 22985
+    },
+    {
+      "character": "blue_sorceress",
+      "material": "weapon",
+      "map_type": "metallic",
+      "file": "LordOfShadow_Characters/characters/blue_sorceress/textures/blue_sorceress_weapon_metallic.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 854
+    },
+    {
+      "character": "blue_sorceress",
+      "material": "weapon",
+      "map_type": "metallic_roughness",
+      "file": "LordOfShadow_Characters/characters/blue_sorceress/textures/blue_sorceress_weapon_metallic_roughness.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 22845
+    },
+    {
+      "character": "blue_sorceress",
+      "material": "weapon",
+      "map_type": "ao",
+      "file": "LordOfShadow_Characters/characters/blue_sorceress/textures/blue_sorceress_weapon_ao.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 854
+    },
+    {
+      "character": "blue_sorceress",
+      "material": "weapon",
+      "map_type": "emissive",
+      "file": "LordOfShadow_Characters/characters/blue_sorceress/textures/blue_sorceress_weapon_emissive.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 3816
+    },
+    {
+      "character": "shadow_sorceress",
+      "material": "skin",
+      "map_type": "basecolor",
+      "file": "LordOfShadow_Characters/characters/shadow_sorceress/textures/shadow_sorceress_skin_basecolor.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 14923
+    },
+    {
+      "character": "shadow_sorceress",
+      "material": "skin",
+      "map_type": "normal",
+      "file": "LordOfShadow_Characters/characters/shadow_sorceress/textures/shadow_sorceress_skin_normal.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 73235
+    },
+    {
+      "character": "shadow_sorceress",
+      "material": "skin",
+      "map_type": "roughness",
+      "file": "LordOfShadow_Characters/characters/shadow_sorceress/textures/shadow_sorceress_skin_roughness.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 25693
+    },
+    {
+      "character": "shadow_sorceress",
+      "material": "skin",
+      "map_type": "metallic",
+      "file": "LordOfShadow_Characters/characters/shadow_sorceress/textures/shadow_sorceress_skin_metallic.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 914
+    },
+    {
+      "character": "shadow_sorceress",
+      "material": "skin",
+      "map_type": "metallic_roughness",
+      "file": "LordOfShadow_Characters/characters/shadow_sorceress/textures/shadow_sorceress_skin_metallic_roughness.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 25682
+    },
+    {
+      "character": "shadow_sorceress",
+      "material": "skin",
+      "map_type": "ao",
+      "file": "LordOfShadow_Characters/characters/shadow_sorceress/textures/shadow_sorceress_skin_ao.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 18199
+    },
+    {
+      "character": "shadow_sorceress",
+      "material": "skin",
+      "map_type": "emissive",
+      "file": "LordOfShadow_Characters/characters/shadow_sorceress/textures/shadow_sorceress_skin_emissive.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 914
+    },
+    {
+      "character": "shadow_sorceress",
+      "material": "hair",
+      "map_type": "basecolor",
+      "file": "LordOfShadow_Characters/characters/shadow_sorceress/textures/shadow_sorceress_hair_basecolor.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 51184
+    },
+    {
+      "character": "shadow_sorceress",
+      "material": "hair",
+      "map_type": "normal",
+      "file": "LordOfShadow_Characters/characters/shadow_sorceress/textures/shadow_sorceress_hair_normal.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 163129
+    },
+    {
+      "character": "shadow_sorceress",
+      "material": "hair",
+      "map_type": "roughness",
+      "file": "LordOfShadow_Characters/characters/shadow_sorceress/textures/shadow_sorceress_hair_roughness.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 35499
+    },
+    {
+      "character": "shadow_sorceress",
+      "material": "hair",
+      "map_type": "metallic",
+      "file": "LordOfShadow_Characters/characters/shadow_sorceress/textures/shadow_sorceress_hair_metallic.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 854
+    },
+    {
+      "character": "shadow_sorceress",
+      "material": "hair",
+      "map_type": "metallic_roughness",
+      "file": "LordOfShadow_Characters/characters/shadow_sorceress/textures/shadow_sorceress_hair_metallic_roughness.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 37725
+    },
+    {
+      "character": "shadow_sorceress",
+      "material": "hair",
+      "map_type": "ao",
+      "file": "LordOfShadow_Characters/characters/shadow_sorceress/textures/shadow_sorceress_hair_ao.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 52703
+    },
+    {
+      "character": "shadow_sorceress",
+      "material": "hair",
+      "map_type": "emissive",
+      "file": "LordOfShadow_Characters/characters/shadow_sorceress/textures/shadow_sorceress_hair_emissive.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 914
+    },
+    {
+      "character": "shadow_sorceress",
+      "material": "inner",
+      "map_type": "basecolor",
+      "file": "LordOfShadow_Characters/characters/shadow_sorceress/textures/shadow_sorceress_inner_basecolor.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 34026
+    },
+    {
+      "character": "shadow_sorceress",
+      "material": "inner",
+      "map_type": "normal",
+      "file": "LordOfShadow_Characters/characters/shadow_sorceress/textures/shadow_sorceress_inner_normal.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 107677
+    },
+    {
+      "character": "shadow_sorceress",
+      "material": "inner",
+      "map_type": "roughness",
+      "file": "LordOfShadow_Characters/characters/shadow_sorceress/textures/shadow_sorceress_inner_roughness.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 3579
+    },
+    {
+      "character": "shadow_sorceress",
+      "material": "inner",
+      "map_type": "metallic",
+      "file": "LordOfShadow_Characters/characters/shadow_sorceress/textures/shadow_sorceress_inner_metallic.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 2275
+    },
+    {
+      "character": "shadow_sorceress",
+      "material": "inner",
+      "map_type": "metallic_roughness",
+      "file": "LordOfShadow_Characters/characters/shadow_sorceress/textures/shadow_sorceress_inner_metallic_roughness.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 3589
+    },
+    {
+      "character": "shadow_sorceress",
+      "material": "inner",
+      "map_type": "ao",
+      "file": "LordOfShadow_Characters/characters/shadow_sorceress/textures/shadow_sorceress_inner_ao.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 23075
+    },
+    {
+      "character": "shadow_sorceress",
+      "material": "inner",
+      "map_type": "emissive",
+      "file": "LordOfShadow_Characters/characters/shadow_sorceress/textures/shadow_sorceress_inner_emissive.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 914
+    },
+    {
+      "character": "shadow_sorceress",
+      "material": "cloak",
+      "map_type": "basecolor",
+      "file": "LordOfShadow_Characters/characters/shadow_sorceress/textures/shadow_sorceress_cloak_basecolor.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 49099
+    },
+    {
+      "character": "shadow_sorceress",
+      "material": "cloak",
+      "map_type": "normal",
+      "file": "LordOfShadow_Characters/characters/shadow_sorceress/textures/shadow_sorceress_cloak_normal.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 108729
+    },
+    {
+      "character": "shadow_sorceress",
+      "material": "cloak",
+      "map_type": "roughness",
+      "file": "LordOfShadow_Characters/characters/shadow_sorceress/textures/shadow_sorceress_cloak_roughness.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 5915
+    },
+    {
+      "character": "shadow_sorceress",
+      "material": "cloak",
+      "map_type": "metallic",
+      "file": "LordOfShadow_Characters/characters/shadow_sorceress/textures/shadow_sorceress_cloak_metallic.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 2275
+    },
+    {
+      "character": "shadow_sorceress",
+      "material": "cloak",
+      "map_type": "metallic_roughness",
+      "file": "LordOfShadow_Characters/characters/shadow_sorceress/textures/shadow_sorceress_cloak_metallic_roughness.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 5903
+    },
+    {
+      "character": "shadow_sorceress",
+      "material": "cloak",
+      "map_type": "ao",
+      "file": "LordOfShadow_Characters/characters/shadow_sorceress/textures/shadow_sorceress_cloak_ao.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 23310
+    },
+    {
+      "character": "shadow_sorceress",
+      "material": "cloak",
+      "map_type": "emissive",
+      "file": "LordOfShadow_Characters/characters/shadow_sorceress/textures/shadow_sorceress_cloak_emissive.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 914
+    },
+    {
+      "character": "shadow_sorceress",
+      "material": "cloak",
+      "map_type": "opacity",
+      "file": "LordOfShadow_Characters/characters/shadow_sorceress/textures/shadow_sorceress_cloak_opacity.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 3534
+    },
+    {
+      "character": "shadow_sorceress",
+      "material": "armor",
+      "map_type": "basecolor",
+      "file": "LordOfShadow_Characters/characters/shadow_sorceress/textures/shadow_sorceress_armor_basecolor.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 3189
+    },
+    {
+      "character": "shadow_sorceress",
+      "material": "armor",
+      "map_type": "normal",
+      "file": "LordOfShadow_Characters/characters/shadow_sorceress/textures/shadow_sorceress_armor_normal.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 72555
+    },
+    {
+      "character": "shadow_sorceress",
+      "material": "armor",
+      "map_type": "roughness",
+      "file": "LordOfShadow_Characters/characters/shadow_sorceress/textures/shadow_sorceress_armor_roughness.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 28869
+    },
+    {
+      "character": "shadow_sorceress",
+      "material": "armor",
+      "map_type": "metallic",
+      "file": "LordOfShadow_Characters/characters/shadow_sorceress/textures/shadow_sorceress_armor_metallic.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 2449
+    },
+    {
+      "character": "shadow_sorceress",
+      "material": "armor",
+      "map_type": "metallic_roughness",
+      "file": "LordOfShadow_Characters/characters/shadow_sorceress/textures/shadow_sorceress_armor_metallic_roughness.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 28850
+    },
+    {
+      "character": "shadow_sorceress",
+      "material": "armor",
+      "map_type": "ao",
+      "file": "LordOfShadow_Characters/characters/shadow_sorceress/textures/shadow_sorceress_armor_ao.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 1412
+    },
+    {
+      "character": "shadow_sorceress",
+      "material": "armor",
+      "map_type": "emissive",
+      "file": "LordOfShadow_Characters/characters/shadow_sorceress/textures/shadow_sorceress_armor_emissive.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 914
+    },
+    {
+      "character": "shadow_sorceress",
+      "material": "metal",
+      "map_type": "basecolor",
+      "file": "LordOfShadow_Characters/characters/shadow_sorceress/textures/shadow_sorceress_metal_basecolor.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 3187
+    },
+    {
+      "character": "shadow_sorceress",
+      "material": "metal",
+      "map_type": "normal",
+      "file": "LordOfShadow_Characters/characters/shadow_sorceress/textures/shadow_sorceress_metal_normal.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 74312
+    },
+    {
+      "character": "shadow_sorceress",
+      "material": "metal",
+      "map_type": "roughness",
+      "file": "LordOfShadow_Characters/characters/shadow_sorceress/textures/shadow_sorceress_metal_roughness.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 28981
+    },
+    {
+      "character": "shadow_sorceress",
+      "material": "metal",
+      "map_type": "metallic",
+      "file": "LordOfShadow_Characters/characters/shadow_sorceress/textures/shadow_sorceress_metal_metallic.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 2439
+    },
+    {
+      "character": "shadow_sorceress",
+      "material": "metal",
+      "map_type": "metallic_roughness",
+      "file": "LordOfShadow_Characters/characters/shadow_sorceress/textures/shadow_sorceress_metal_metallic_roughness.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 29171
+    },
+    {
+      "character": "shadow_sorceress",
+      "material": "metal",
+      "map_type": "ao",
+      "file": "LordOfShadow_Characters/characters/shadow_sorceress/textures/shadow_sorceress_metal_ao.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 1412
+    },
+    {
+      "character": "shadow_sorceress",
+      "material": "metal",
+      "map_type": "emissive",
+      "file": "LordOfShadow_Characters/characters/shadow_sorceress/textures/shadow_sorceress_metal_emissive.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 914
+    },
+    {
+      "character": "shadow_sorceress",
+      "material": "leather",
+      "map_type": "basecolor",
+      "file": "LordOfShadow_Characters/characters/shadow_sorceress/textures/shadow_sorceress_leather_basecolor.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 42559
+    },
+    {
+      "character": "shadow_sorceress",
+      "material": "leather",
+      "map_type": "normal",
+      "file": "LordOfShadow_Characters/characters/shadow_sorceress/textures/shadow_sorceress_leather_normal.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 70524
+    },
+    {
+      "character": "shadow_sorceress",
+      "material": "leather",
+      "map_type": "roughness",
+      "file": "LordOfShadow_Characters/characters/shadow_sorceress/textures/shadow_sorceress_leather_roughness.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 36433
+    },
+    {
+      "character": "shadow_sorceress",
+      "material": "leather",
+      "map_type": "metallic",
+      "file": "LordOfShadow_Characters/characters/shadow_sorceress/textures/shadow_sorceress_leather_metallic.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 854
+    },
+    {
+      "character": "shadow_sorceress",
+      "material": "leather",
+      "map_type": "metallic_roughness",
+      "file": "LordOfShadow_Characters/characters/shadow_sorceress/textures/shadow_sorceress_leather_metallic_roughness.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 36569
+    },
+    {
+      "character": "shadow_sorceress",
+      "material": "leather",
+      "map_type": "ao",
+      "file": "LordOfShadow_Characters/characters/shadow_sorceress/textures/shadow_sorceress_leather_ao.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 40841
+    },
+    {
+      "character": "shadow_sorceress",
+      "material": "leather",
+      "map_type": "emissive",
+      "file": "LordOfShadow_Characters/characters/shadow_sorceress/textures/shadow_sorceress_leather_emissive.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 914
+    },
+    {
+      "character": "shadow_sorceress",
+      "material": "boots",
+      "map_type": "basecolor",
+      "file": "LordOfShadow_Characters/characters/shadow_sorceress/textures/shadow_sorceress_boots_basecolor.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 3189
+    },
+    {
+      "character": "shadow_sorceress",
+      "material": "boots",
+      "map_type": "normal",
+      "file": "LordOfShadow_Characters/characters/shadow_sorceress/textures/shadow_sorceress_boots_normal.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 73191
+    },
+    {
+      "character": "shadow_sorceress",
+      "material": "boots",
+      "map_type": "roughness",
+      "file": "LordOfShadow_Characters/characters/shadow_sorceress/textures/shadow_sorceress_boots_roughness.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 28815
+    },
+    {
+      "character": "shadow_sorceress",
+      "material": "boots",
+      "map_type": "metallic",
+      "file": "LordOfShadow_Characters/characters/shadow_sorceress/textures/shadow_sorceress_boots_metallic.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 2431
+    },
+    {
+      "character": "shadow_sorceress",
+      "material": "boots",
+      "map_type": "metallic_roughness",
+      "file": "LordOfShadow_Characters/characters/shadow_sorceress/textures/shadow_sorceress_boots_metallic_roughness.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 28723
+    },
+    {
+      "character": "shadow_sorceress",
+      "material": "boots",
+      "map_type": "ao",
+      "file": "LordOfShadow_Characters/characters/shadow_sorceress/textures/shadow_sorceress_boots_ao.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 1412
+    },
+    {
+      "character": "shadow_sorceress",
+      "material": "boots",
+      "map_type": "emissive",
+      "file": "LordOfShadow_Characters/characters/shadow_sorceress/textures/shadow_sorceress_boots_emissive.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 914
+    },
+    {
+      "character": "shadow_sorceress",
+      "material": "gem",
+      "map_type": "basecolor",
+      "file": "LordOfShadow_Characters/characters/shadow_sorceress/textures/shadow_sorceress_gem_basecolor.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 3168
+    },
+    {
+      "character": "shadow_sorceress",
+      "material": "gem",
+      "map_type": "normal",
+      "file": "LordOfShadow_Characters/characters/shadow_sorceress/textures/shadow_sorceress_gem_normal.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 1968
+    },
+    {
+      "character": "shadow_sorceress",
+      "material": "gem",
+      "map_type": "roughness",
+      "file": "LordOfShadow_Characters/characters/shadow_sorceress/textures/shadow_sorceress_gem_roughness.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 23000
+    },
+    {
+      "character": "shadow_sorceress",
+      "material": "gem",
+      "map_type": "metallic",
+      "file": "LordOfShadow_Characters/characters/shadow_sorceress/textures/shadow_sorceress_gem_metallic.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 854
+    },
+    {
+      "character": "shadow_sorceress",
+      "material": "gem",
+      "map_type": "metallic_roughness",
+      "file": "LordOfShadow_Characters/characters/shadow_sorceress/textures/shadow_sorceress_gem_metallic_roughness.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 22849
+    },
+    {
+      "character": "shadow_sorceress",
+      "material": "gem",
+      "map_type": "ao",
+      "file": "LordOfShadow_Characters/characters/shadow_sorceress/textures/shadow_sorceress_gem_ao.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 854
+    },
+    {
+      "character": "shadow_sorceress",
+      "material": "gem",
+      "map_type": "emissive",
+      "file": "LordOfShadow_Characters/characters/shadow_sorceress/textures/shadow_sorceress_gem_emissive.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 3819
+    },
+    {
+      "character": "shadow_sorceress",
+      "material": "weapon",
+      "map_type": "basecolor",
+      "file": "LordOfShadow_Characters/characters/shadow_sorceress/textures/shadow_sorceress_weapon_basecolor.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 3189
+    },
+    {
+      "character": "shadow_sorceress",
+      "material": "weapon",
+      "map_type": "normal",
+      "file": "LordOfShadow_Characters/characters/shadow_sorceress/textures/shadow_sorceress_weapon_normal.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 74293
+    },
+    {
+      "character": "shadow_sorceress",
+      "material": "weapon",
+      "map_type": "roughness",
+      "file": "LordOfShadow_Characters/characters/shadow_sorceress/textures/shadow_sorceress_weapon_roughness.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 29462
+    },
+    {
+      "character": "shadow_sorceress",
+      "material": "weapon",
+      "map_type": "metallic",
+      "file": "LordOfShadow_Characters/characters/shadow_sorceress/textures/shadow_sorceress_weapon_metallic.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 2439
+    },
+    {
+      "character": "shadow_sorceress",
+      "material": "weapon",
+      "map_type": "metallic_roughness",
+      "file": "LordOfShadow_Characters/characters/shadow_sorceress/textures/shadow_sorceress_weapon_metallic_roughness.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 29576
+    },
+    {
+      "character": "shadow_sorceress",
+      "material": "weapon",
+      "map_type": "ao",
+      "file": "LordOfShadow_Characters/characters/shadow_sorceress/textures/shadow_sorceress_weapon_ao.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 1412
+    },
+    {
+      "character": "shadow_sorceress",
+      "material": "weapon",
+      "map_type": "emissive",
+      "file": "LordOfShadow_Characters/characters/shadow_sorceress/textures/shadow_sorceress_weapon_emissive.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 914
+    },
+    {
+      "character": "crimson_warrior",
+      "material": "skin",
+      "map_type": "basecolor",
+      "file": "LordOfShadow_Characters/characters/crimson_warrior/textures/crimson_warrior_skin_basecolor.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 16029
+    },
+    {
+      "character": "crimson_warrior",
+      "material": "skin",
+      "map_type": "normal",
+      "file": "LordOfShadow_Characters/characters/crimson_warrior/textures/crimson_warrior_skin_normal.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 73573
+    },
+    {
+      "character": "crimson_warrior",
+      "material": "skin",
+      "map_type": "roughness",
+      "file": "LordOfShadow_Characters/characters/crimson_warrior/textures/crimson_warrior_skin_roughness.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 25820
+    },
+    {
+      "character": "crimson_warrior",
+      "material": "skin",
+      "map_type": "metallic",
+      "file": "LordOfShadow_Characters/characters/crimson_warrior/textures/crimson_warrior_skin_metallic.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 914
+    },
+    {
+      "character": "crimson_warrior",
+      "material": "skin",
+      "map_type": "metallic_roughness",
+      "file": "LordOfShadow_Characters/characters/crimson_warrior/textures/crimson_warrior_skin_metallic_roughness.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 25668
+    },
+    {
+      "character": "crimson_warrior",
+      "material": "skin",
+      "map_type": "ao",
+      "file": "LordOfShadow_Characters/characters/crimson_warrior/textures/crimson_warrior_skin_ao.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 18405
+    },
+    {
+      "character": "crimson_warrior",
+      "material": "skin",
+      "map_type": "emissive",
+      "file": "LordOfShadow_Characters/characters/crimson_warrior/textures/crimson_warrior_skin_emissive.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 914
+    },
+    {
+      "character": "crimson_warrior",
+      "material": "hair",
+      "map_type": "basecolor",
+      "file": "LordOfShadow_Characters/characters/crimson_warrior/textures/crimson_warrior_hair_basecolor.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 52775
+    },
+    {
+      "character": "crimson_warrior",
+      "material": "hair",
+      "map_type": "normal",
+      "file": "LordOfShadow_Characters/characters/crimson_warrior/textures/crimson_warrior_hair_normal.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 166710
+    },
+    {
+      "character": "crimson_warrior",
+      "material": "hair",
+      "map_type": "roughness",
+      "file": "LordOfShadow_Characters/characters/crimson_warrior/textures/crimson_warrior_hair_roughness.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 37136
+    },
+    {
+      "character": "crimson_warrior",
+      "material": "hair",
+      "map_type": "metallic",
+      "file": "LordOfShadow_Characters/characters/crimson_warrior/textures/crimson_warrior_hair_metallic.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 854
+    },
+    {
+      "character": "crimson_warrior",
+      "material": "hair",
+      "map_type": "metallic_roughness",
+      "file": "LordOfShadow_Characters/characters/crimson_warrior/textures/crimson_warrior_hair_metallic_roughness.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 39547
+    },
+    {
+      "character": "crimson_warrior",
+      "material": "hair",
+      "map_type": "ao",
+      "file": "LordOfShadow_Characters/characters/crimson_warrior/textures/crimson_warrior_hair_ao.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 54266
+    },
+    {
+      "character": "crimson_warrior",
+      "material": "hair",
+      "map_type": "emissive",
+      "file": "LordOfShadow_Characters/characters/crimson_warrior/textures/crimson_warrior_hair_emissive.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 914
+    },
+    {
+      "character": "crimson_warrior",
+      "material": "inner",
+      "map_type": "basecolor",
+      "file": "LordOfShadow_Characters/characters/crimson_warrior/textures/crimson_warrior_inner_basecolor.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 21739
+    },
+    {
+      "character": "crimson_warrior",
+      "material": "inner",
+      "map_type": "normal",
+      "file": "LordOfShadow_Characters/characters/crimson_warrior/textures/crimson_warrior_inner_normal.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 108076
+    },
+    {
+      "character": "crimson_warrior",
+      "material": "inner",
+      "map_type": "roughness",
+      "file": "LordOfShadow_Characters/characters/crimson_warrior/textures/crimson_warrior_inner_roughness.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 3573
+    },
+    {
+      "character": "crimson_warrior",
+      "material": "inner",
+      "map_type": "metallic",
+      "file": "LordOfShadow_Characters/characters/crimson_warrior/textures/crimson_warrior_inner_metallic.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 2275
+    },
+    {
+      "character": "crimson_warrior",
+      "material": "inner",
+      "map_type": "metallic_roughness",
+      "file": "LordOfShadow_Characters/characters/crimson_warrior/textures/crimson_warrior_inner_metallic_roughness.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 3589
+    },
+    {
+      "character": "crimson_warrior",
+      "material": "inner",
+      "map_type": "ao",
+      "file": "LordOfShadow_Characters/characters/crimson_warrior/textures/crimson_warrior_inner_ao.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 23642
+    },
+    {
+      "character": "crimson_warrior",
+      "material": "inner",
+      "map_type": "emissive",
+      "file": "LordOfShadow_Characters/characters/crimson_warrior/textures/crimson_warrior_inner_emissive.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 914
+    },
+    {
+      "character": "crimson_warrior",
+      "material": "cloak",
+      "map_type": "basecolor",
+      "file": "LordOfShadow_Characters/characters/crimson_warrior/textures/crimson_warrior_cloak_basecolor.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 24073
+    },
+    {
+      "character": "crimson_warrior",
+      "material": "cloak",
+      "map_type": "normal",
+      "file": "LordOfShadow_Characters/characters/crimson_warrior/textures/crimson_warrior_cloak_normal.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 107446
+    },
+    {
+      "character": "crimson_warrior",
+      "material": "cloak",
+      "map_type": "roughness",
+      "file": "LordOfShadow_Characters/characters/crimson_warrior/textures/crimson_warrior_cloak_roughness.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 3573
+    },
+    {
+      "character": "crimson_warrior",
+      "material": "cloak",
+      "map_type": "metallic",
+      "file": "LordOfShadow_Characters/characters/crimson_warrior/textures/crimson_warrior_cloak_metallic.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 2275
+    },
+    {
+      "character": "crimson_warrior",
+      "material": "cloak",
+      "map_type": "metallic_roughness",
+      "file": "LordOfShadow_Characters/characters/crimson_warrior/textures/crimson_warrior_cloak_metallic_roughness.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 3589
+    },
+    {
+      "character": "crimson_warrior",
+      "material": "cloak",
+      "map_type": "ao",
+      "file": "LordOfShadow_Characters/characters/crimson_warrior/textures/crimson_warrior_cloak_ao.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 23508
+    },
+    {
+      "character": "crimson_warrior",
+      "material": "cloak",
+      "map_type": "emissive",
+      "file": "LordOfShadow_Characters/characters/crimson_warrior/textures/crimson_warrior_cloak_emissive.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 914
+    },
+    {
+      "character": "crimson_warrior",
+      "material": "armor",
+      "map_type": "basecolor",
+      "file": "LordOfShadow_Characters/characters/crimson_warrior/textures/crimson_warrior_armor_basecolor.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 3185
+    },
+    {
+      "character": "crimson_warrior",
+      "material": "armor",
+      "map_type": "normal",
+      "file": "LordOfShadow_Characters/characters/crimson_warrior/textures/crimson_warrior_armor_normal.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 73269
+    },
+    {
+      "character": "crimson_warrior",
+      "material": "armor",
+      "map_type": "roughness",
+      "file": "LordOfShadow_Characters/characters/crimson_warrior/textures/crimson_warrior_armor_roughness.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 28853
+    },
+    {
+      "character": "crimson_warrior",
+      "material": "armor",
+      "map_type": "metallic",
+      "file": "LordOfShadow_Characters/characters/crimson_warrior/textures/crimson_warrior_armor_metallic.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 2439
+    },
+    {
+      "character": "crimson_warrior",
+      "material": "armor",
+      "map_type": "metallic_roughness",
+      "file": "LordOfShadow_Characters/characters/crimson_warrior/textures/crimson_warrior_armor_metallic_roughness.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 28789
+    },
+    {
+      "character": "crimson_warrior",
+      "material": "armor",
+      "map_type": "ao",
+      "file": "LordOfShadow_Characters/characters/crimson_warrior/textures/crimson_warrior_armor_ao.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 1412
+    },
+    {
+      "character": "crimson_warrior",
+      "material": "armor",
+      "map_type": "emissive",
+      "file": "LordOfShadow_Characters/characters/crimson_warrior/textures/crimson_warrior_armor_emissive.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 914
+    },
+    {
+      "character": "crimson_warrior",
+      "material": "metal",
+      "map_type": "basecolor",
+      "file": "LordOfShadow_Characters/characters/crimson_warrior/textures/crimson_warrior_metal_basecolor.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 3187
+    },
+    {
+      "character": "crimson_warrior",
+      "material": "metal",
+      "map_type": "normal",
+      "file": "LordOfShadow_Characters/characters/crimson_warrior/textures/crimson_warrior_metal_normal.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 73664
+    },
+    {
+      "character": "crimson_warrior",
+      "material": "metal",
+      "map_type": "roughness",
+      "file": "LordOfShadow_Characters/characters/crimson_warrior/textures/crimson_warrior_metal_roughness.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 28914
+    },
+    {
+      "character": "crimson_warrior",
+      "material": "metal",
+      "map_type": "metallic",
+      "file": "LordOfShadow_Characters/characters/crimson_warrior/textures/crimson_warrior_metal_metallic.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 2439
+    },
+    {
+      "character": "crimson_warrior",
+      "material": "metal",
+      "map_type": "metallic_roughness",
+      "file": "LordOfShadow_Characters/characters/crimson_warrior/textures/crimson_warrior_metal_metallic_roughness.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 28958
+    },
+    {
+      "character": "crimson_warrior",
+      "material": "metal",
+      "map_type": "ao",
+      "file": "LordOfShadow_Characters/characters/crimson_warrior/textures/crimson_warrior_metal_ao.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 1412
+    },
+    {
+      "character": "crimson_warrior",
+      "material": "metal",
+      "map_type": "emissive",
+      "file": "LordOfShadow_Characters/characters/crimson_warrior/textures/crimson_warrior_metal_emissive.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 914
+    },
+    {
+      "character": "crimson_warrior",
+      "material": "leather",
+      "map_type": "basecolor",
+      "file": "LordOfShadow_Characters/characters/crimson_warrior/textures/crimson_warrior_leather_basecolor.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 26896
+    },
+    {
+      "character": "crimson_warrior",
+      "material": "leather",
+      "map_type": "normal",
+      "file": "LordOfShadow_Characters/characters/crimson_warrior/textures/crimson_warrior_leather_normal.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 69358
+    },
+    {
+      "character": "crimson_warrior",
+      "material": "leather",
+      "map_type": "roughness",
+      "file": "LordOfShadow_Characters/characters/crimson_warrior/textures/crimson_warrior_leather_roughness.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 35745
+    },
+    {
+      "character": "crimson_warrior",
+      "material": "leather",
+      "map_type": "metallic",
+      "file": "LordOfShadow_Characters/characters/crimson_warrior/textures/crimson_warrior_leather_metallic.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 854
+    },
+    {
+      "character": "crimson_warrior",
+      "material": "leather",
+      "map_type": "metallic_roughness",
+      "file": "LordOfShadow_Characters/characters/crimson_warrior/textures/crimson_warrior_leather_metallic_roughness.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 35862
+    },
+    {
+      "character": "crimson_warrior",
+      "material": "leather",
+      "map_type": "ao",
+      "file": "LordOfShadow_Characters/characters/crimson_warrior/textures/crimson_warrior_leather_ao.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 40130
+    },
+    {
+      "character": "crimson_warrior",
+      "material": "leather",
+      "map_type": "emissive",
+      "file": "LordOfShadow_Characters/characters/crimson_warrior/textures/crimson_warrior_leather_emissive.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 914
+    },
+    {
+      "character": "crimson_warrior",
+      "material": "boots",
+      "map_type": "basecolor",
+      "file": "LordOfShadow_Characters/characters/crimson_warrior/textures/crimson_warrior_boots_basecolor.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 3186
+    },
+    {
+      "character": "crimson_warrior",
+      "material": "boots",
+      "map_type": "normal",
+      "file": "LordOfShadow_Characters/characters/crimson_warrior/textures/crimson_warrior_boots_normal.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 74527
+    },
+    {
+      "character": "crimson_warrior",
+      "material": "boots",
+      "map_type": "roughness",
+      "file": "LordOfShadow_Characters/characters/crimson_warrior/textures/crimson_warrior_boots_roughness.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 28997
+    },
+    {
+      "character": "crimson_warrior",
+      "material": "boots",
+      "map_type": "metallic",
+      "file": "LordOfShadow_Characters/characters/crimson_warrior/textures/crimson_warrior_boots_metallic.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 2431
+    },
+    {
+      "character": "crimson_warrior",
+      "material": "boots",
+      "map_type": "metallic_roughness",
+      "file": "LordOfShadow_Characters/characters/crimson_warrior/textures/crimson_warrior_boots_metallic_roughness.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 29047
+    },
+    {
+      "character": "crimson_warrior",
+      "material": "boots",
+      "map_type": "ao",
+      "file": "LordOfShadow_Characters/characters/crimson_warrior/textures/crimson_warrior_boots_ao.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 1412
+    },
+    {
+      "character": "crimson_warrior",
+      "material": "boots",
+      "map_type": "emissive",
+      "file": "LordOfShadow_Characters/characters/crimson_warrior/textures/crimson_warrior_boots_emissive.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 914
+    },
+    {
+      "character": "crimson_warrior",
+      "material": "gem",
+      "map_type": "basecolor",
+      "file": "LordOfShadow_Characters/characters/crimson_warrior/textures/crimson_warrior_gem_basecolor.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 3195
+    },
+    {
+      "character": "crimson_warrior",
+      "material": "gem",
+      "map_type": "normal",
+      "file": "LordOfShadow_Characters/characters/crimson_warrior/textures/crimson_warrior_gem_normal.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 1968
+    },
+    {
+      "character": "crimson_warrior",
+      "material": "gem",
+      "map_type": "roughness",
+      "file": "LordOfShadow_Characters/characters/crimson_warrior/textures/crimson_warrior_gem_roughness.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 23218
+    },
+    {
+      "character": "crimson_warrior",
+      "material": "gem",
+      "map_type": "metallic",
+      "file": "LordOfShadow_Characters/characters/crimson_warrior/textures/crimson_warrior_gem_metallic.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 854
+    },
+    {
+      "character": "crimson_warrior",
+      "material": "gem",
+      "map_type": "metallic_roughness",
+      "file": "LordOfShadow_Characters/characters/crimson_warrior/textures/crimson_warrior_gem_metallic_roughness.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 23102
+    },
+    {
+      "character": "crimson_warrior",
+      "material": "gem",
+      "map_type": "ao",
+      "file": "LordOfShadow_Characters/characters/crimson_warrior/textures/crimson_warrior_gem_ao.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 854
+    },
+    {
+      "character": "crimson_warrior",
+      "material": "gem",
+      "map_type": "emissive",
+      "file": "LordOfShadow_Characters/characters/crimson_warrior/textures/crimson_warrior_gem_emissive.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 3275
+    },
+    {
+      "character": "crimson_warrior",
+      "material": "weapon",
+      "map_type": "basecolor",
+      "file": "LordOfShadow_Characters/characters/crimson_warrior/textures/crimson_warrior_weapon_basecolor.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 3188
+    },
+    {
+      "character": "crimson_warrior",
+      "material": "weapon",
+      "map_type": "normal",
+      "file": "LordOfShadow_Characters/characters/crimson_warrior/textures/crimson_warrior_weapon_normal.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 73428
+    },
+    {
+      "character": "crimson_warrior",
+      "material": "weapon",
+      "map_type": "roughness",
+      "file": "LordOfShadow_Characters/characters/crimson_warrior/textures/crimson_warrior_weapon_roughness.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 28893
+    },
+    {
+      "character": "crimson_warrior",
+      "material": "weapon",
+      "map_type": "metallic",
+      "file": "LordOfShadow_Characters/characters/crimson_warrior/textures/crimson_warrior_weapon_metallic.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 2439
+    },
+    {
+      "character": "crimson_warrior",
+      "material": "weapon",
+      "map_type": "metallic_roughness",
+      "file": "LordOfShadow_Characters/characters/crimson_warrior/textures/crimson_warrior_weapon_metallic_roughness.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 29017
+    },
+    {
+      "character": "crimson_warrior",
+      "material": "weapon",
+      "map_type": "ao",
+      "file": "LordOfShadow_Characters/characters/crimson_warrior/textures/crimson_warrior_weapon_ao.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 1412
+    },
+    {
+      "character": "crimson_warrior",
+      "material": "weapon",
+      "map_type": "emissive",
+      "file": "LordOfShadow_Characters/characters/crimson_warrior/textures/crimson_warrior_weapon_emissive.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 914
+    },
+    {
+      "character": "shadow_king",
+      "material": "skin",
+      "map_type": "basecolor",
+      "file": "LordOfShadow_Characters/characters/shadow_king/textures/shadow_king_skin_basecolor.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 15338
+    },
+    {
+      "character": "shadow_king",
+      "material": "skin",
+      "map_type": "normal",
+      "file": "LordOfShadow_Characters/characters/shadow_king/textures/shadow_king_skin_normal.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 72537
+    },
+    {
+      "character": "shadow_king",
+      "material": "skin",
+      "map_type": "roughness",
+      "file": "LordOfShadow_Characters/characters/shadow_king/textures/shadow_king_skin_roughness.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 25317
+    },
+    {
+      "character": "shadow_king",
+      "material": "skin",
+      "map_type": "metallic",
+      "file": "LordOfShadow_Characters/characters/shadow_king/textures/shadow_king_skin_metallic.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 914
+    },
+    {
+      "character": "shadow_king",
+      "material": "skin",
+      "map_type": "metallic_roughness",
+      "file": "LordOfShadow_Characters/characters/shadow_king/textures/shadow_king_skin_metallic_roughness.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 25297
+    },
+    {
+      "character": "shadow_king",
+      "material": "skin",
+      "map_type": "ao",
+      "file": "LordOfShadow_Characters/characters/shadow_king/textures/shadow_king_skin_ao.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 18485
+    },
+    {
+      "character": "shadow_king",
+      "material": "skin",
+      "map_type": "emissive",
+      "file": "LordOfShadow_Characters/characters/shadow_king/textures/shadow_king_skin_emissive.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 914
+    },
+    {
+      "character": "shadow_king",
+      "material": "hair",
+      "map_type": "basecolor",
+      "file": "LordOfShadow_Characters/characters/shadow_king/textures/shadow_king_hair_basecolor.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 67761
+    },
+    {
+      "character": "shadow_king",
+      "material": "hair",
+      "map_type": "normal",
+      "file": "LordOfShadow_Characters/characters/shadow_king/textures/shadow_king_hair_normal.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 163854
+    },
+    {
+      "character": "shadow_king",
+      "material": "hair",
+      "map_type": "roughness",
+      "file": "LordOfShadow_Characters/characters/shadow_king/textures/shadow_king_hair_roughness.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 35728
+    },
+    {
+      "character": "shadow_king",
+      "material": "hair",
+      "map_type": "metallic",
+      "file": "LordOfShadow_Characters/characters/shadow_king/textures/shadow_king_hair_metallic.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 854
+    },
+    {
+      "character": "shadow_king",
+      "material": "hair",
+      "map_type": "metallic_roughness",
+      "file": "LordOfShadow_Characters/characters/shadow_king/textures/shadow_king_hair_metallic_roughness.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 37935
+    },
+    {
+      "character": "shadow_king",
+      "material": "hair",
+      "map_type": "ao",
+      "file": "LordOfShadow_Characters/characters/shadow_king/textures/shadow_king_hair_ao.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 52492
+    },
+    {
+      "character": "shadow_king",
+      "material": "hair",
+      "map_type": "emissive",
+      "file": "LordOfShadow_Characters/characters/shadow_king/textures/shadow_king_hair_emissive.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 914
+    },
+    {
+      "character": "shadow_king",
+      "material": "inner",
+      "map_type": "basecolor",
+      "file": "LordOfShadow_Characters/characters/shadow_king/textures/shadow_king_inner_basecolor.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 36451
+    },
+    {
+      "character": "shadow_king",
+      "material": "inner",
+      "map_type": "normal",
+      "file": "LordOfShadow_Characters/characters/shadow_king/textures/shadow_king_inner_normal.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 107586
+    },
+    {
+      "character": "shadow_king",
+      "material": "inner",
+      "map_type": "roughness",
+      "file": "LordOfShadow_Characters/characters/shadow_king/textures/shadow_king_inner_roughness.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 5915
+    },
+    {
+      "character": "shadow_king",
+      "material": "inner",
+      "map_type": "metallic",
+      "file": "LordOfShadow_Characters/characters/shadow_king/textures/shadow_king_inner_metallic.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 2275
+    },
+    {
+      "character": "shadow_king",
+      "material": "inner",
+      "map_type": "metallic_roughness",
+      "file": "LordOfShadow_Characters/characters/shadow_king/textures/shadow_king_inner_metallic_roughness.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 5903
+    },
+    {
+      "character": "shadow_king",
+      "material": "inner",
+      "map_type": "ao",
+      "file": "LordOfShadow_Characters/characters/shadow_king/textures/shadow_king_inner_ao.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 23585
+    },
+    {
+      "character": "shadow_king",
+      "material": "inner",
+      "map_type": "emissive",
+      "file": "LordOfShadow_Characters/characters/shadow_king/textures/shadow_king_inner_emissive.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 914
+    },
+    {
+      "character": "shadow_king",
+      "material": "cloak",
+      "map_type": "basecolor",
+      "file": "LordOfShadow_Characters/characters/shadow_king/textures/shadow_king_cloak_basecolor.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 40667
+    },
+    {
+      "character": "shadow_king",
+      "material": "cloak",
+      "map_type": "normal",
+      "file": "LordOfShadow_Characters/characters/shadow_king/textures/shadow_king_cloak_normal.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 108628
+    },
+    {
+      "character": "shadow_king",
+      "material": "cloak",
+      "map_type": "roughness",
+      "file": "LordOfShadow_Characters/characters/shadow_king/textures/shadow_king_cloak_roughness.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 3573
+    },
+    {
+      "character": "shadow_king",
+      "material": "cloak",
+      "map_type": "metallic",
+      "file": "LordOfShadow_Characters/characters/shadow_king/textures/shadow_king_cloak_metallic.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 2275
+    },
+    {
+      "character": "shadow_king",
+      "material": "cloak",
+      "map_type": "metallic_roughness",
+      "file": "LordOfShadow_Characters/characters/shadow_king/textures/shadow_king_cloak_metallic_roughness.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 3589
+    },
+    {
+      "character": "shadow_king",
+      "material": "cloak",
+      "map_type": "ao",
+      "file": "LordOfShadow_Characters/characters/shadow_king/textures/shadow_king_cloak_ao.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 23378
+    },
+    {
+      "character": "shadow_king",
+      "material": "cloak",
+      "map_type": "emissive",
+      "file": "LordOfShadow_Characters/characters/shadow_king/textures/shadow_king_cloak_emissive.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 914
+    },
+    {
+      "character": "shadow_king",
+      "material": "armor",
+      "map_type": "basecolor",
+      "file": "LordOfShadow_Characters/characters/shadow_king/textures/shadow_king_armor_basecolor.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 3190
+    },
+    {
+      "character": "shadow_king",
+      "material": "armor",
+      "map_type": "normal",
+      "file": "LordOfShadow_Characters/characters/shadow_king/textures/shadow_king_armor_normal.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 73189
+    },
+    {
+      "character": "shadow_king",
+      "material": "armor",
+      "map_type": "roughness",
+      "file": "LordOfShadow_Characters/characters/shadow_king/textures/shadow_king_armor_roughness.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 28772
+    },
+    {
+      "character": "shadow_king",
+      "material": "armor",
+      "map_type": "metallic",
+      "file": "LordOfShadow_Characters/characters/shadow_king/textures/shadow_king_armor_metallic.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 2439
+    },
+    {
+      "character": "shadow_king",
+      "material": "armor",
+      "map_type": "metallic_roughness",
+      "file": "LordOfShadow_Characters/characters/shadow_king/textures/shadow_king_armor_metallic_roughness.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 28847
+    },
+    {
+      "character": "shadow_king",
+      "material": "armor",
+      "map_type": "ao",
+      "file": "LordOfShadow_Characters/characters/shadow_king/textures/shadow_king_armor_ao.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 1412
+    },
+    {
+      "character": "shadow_king",
+      "material": "armor",
+      "map_type": "emissive",
+      "file": "LordOfShadow_Characters/characters/shadow_king/textures/shadow_king_armor_emissive.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 914
+    },
+    {
+      "character": "shadow_king",
+      "material": "metal",
+      "map_type": "basecolor",
+      "file": "LordOfShadow_Characters/characters/shadow_king/textures/shadow_king_metal_basecolor.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 3187
+    },
+    {
+      "character": "shadow_king",
+      "material": "metal",
+      "map_type": "normal",
+      "file": "LordOfShadow_Characters/characters/shadow_king/textures/shadow_king_metal_normal.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 73422
+    },
+    {
+      "character": "shadow_king",
+      "material": "metal",
+      "map_type": "roughness",
+      "file": "LordOfShadow_Characters/characters/shadow_king/textures/shadow_king_metal_roughness.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 29000
+    },
+    {
+      "character": "shadow_king",
+      "material": "metal",
+      "map_type": "metallic",
+      "file": "LordOfShadow_Characters/characters/shadow_king/textures/shadow_king_metal_metallic.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 2439
+    },
+    {
+      "character": "shadow_king",
+      "material": "metal",
+      "map_type": "metallic_roughness",
+      "file": "LordOfShadow_Characters/characters/shadow_king/textures/shadow_king_metal_metallic_roughness.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 28986
+    },
+    {
+      "character": "shadow_king",
+      "material": "metal",
+      "map_type": "ao",
+      "file": "LordOfShadow_Characters/characters/shadow_king/textures/shadow_king_metal_ao.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 1412
+    },
+    {
+      "character": "shadow_king",
+      "material": "metal",
+      "map_type": "emissive",
+      "file": "LordOfShadow_Characters/characters/shadow_king/textures/shadow_king_metal_emissive.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 914
+    },
+    {
+      "character": "shadow_king",
+      "material": "leather",
+      "map_type": "basecolor",
+      "file": "LordOfShadow_Characters/characters/shadow_king/textures/shadow_king_leather_basecolor.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 43859
+    },
+    {
+      "character": "shadow_king",
+      "material": "leather",
+      "map_type": "normal",
+      "file": "LordOfShadow_Characters/characters/shadow_king/textures/shadow_king_leather_normal.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 69899
+    },
+    {
+      "character": "shadow_king",
+      "material": "leather",
+      "map_type": "roughness",
+      "file": "LordOfShadow_Characters/characters/shadow_king/textures/shadow_king_leather_roughness.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 35837
+    },
+    {
+      "character": "shadow_king",
+      "material": "leather",
+      "map_type": "metallic",
+      "file": "LordOfShadow_Characters/characters/shadow_king/textures/shadow_king_leather_metallic.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 854
+    },
+    {
+      "character": "shadow_king",
+      "material": "leather",
+      "map_type": "metallic_roughness",
+      "file": "LordOfShadow_Characters/characters/shadow_king/textures/shadow_king_leather_metallic_roughness.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 35865
+    },
+    {
+      "character": "shadow_king",
+      "material": "leather",
+      "map_type": "ao",
+      "file": "LordOfShadow_Characters/characters/shadow_king/textures/shadow_king_leather_ao.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 40290
+    },
+    {
+      "character": "shadow_king",
+      "material": "leather",
+      "map_type": "emissive",
+      "file": "LordOfShadow_Characters/characters/shadow_king/textures/shadow_king_leather_emissive.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 914
+    },
+    {
+      "character": "shadow_king",
+      "material": "boots",
+      "map_type": "basecolor",
+      "file": "LordOfShadow_Characters/characters/shadow_king/textures/shadow_king_boots_basecolor.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 3190
+    },
+    {
+      "character": "shadow_king",
+      "material": "boots",
+      "map_type": "normal",
+      "file": "LordOfShadow_Characters/characters/shadow_king/textures/shadow_king_boots_normal.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 73506
+    },
+    {
+      "character": "shadow_king",
+      "material": "boots",
+      "map_type": "roughness",
+      "file": "LordOfShadow_Characters/characters/shadow_king/textures/shadow_king_boots_roughness.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 29037
+    },
+    {
+      "character": "shadow_king",
+      "material": "boots",
+      "map_type": "metallic",
+      "file": "LordOfShadow_Characters/characters/shadow_king/textures/shadow_king_boots_metallic.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 2430
+    },
+    {
+      "character": "shadow_king",
+      "material": "boots",
+      "map_type": "metallic_roughness",
+      "file": "LordOfShadow_Characters/characters/shadow_king/textures/shadow_king_boots_metallic_roughness.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 28927
+    },
+    {
+      "character": "shadow_king",
+      "material": "boots",
+      "map_type": "ao",
+      "file": "LordOfShadow_Characters/characters/shadow_king/textures/shadow_king_boots_ao.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 1412
+    },
+    {
+      "character": "shadow_king",
+      "material": "boots",
+      "map_type": "emissive",
+      "file": "LordOfShadow_Characters/characters/shadow_king/textures/shadow_king_boots_emissive.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 914
+    },
+    {
+      "character": "shadow_king",
+      "material": "gem",
+      "map_type": "basecolor",
+      "file": "LordOfShadow_Characters/characters/shadow_king/textures/shadow_king_gem_basecolor.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 3180
+    },
+    {
+      "character": "shadow_king",
+      "material": "gem",
+      "map_type": "normal",
+      "file": "LordOfShadow_Characters/characters/shadow_king/textures/shadow_king_gem_normal.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 1968
+    },
+    {
+      "character": "shadow_king",
+      "material": "gem",
+      "map_type": "roughness",
+      "file": "LordOfShadow_Characters/characters/shadow_king/textures/shadow_king_gem_roughness.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 23024
+    },
+    {
+      "character": "shadow_king",
+      "material": "gem",
+      "map_type": "metallic",
+      "file": "LordOfShadow_Characters/characters/shadow_king/textures/shadow_king_gem_metallic.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 854
+    },
+    {
+      "character": "shadow_king",
+      "material": "gem",
+      "map_type": "metallic_roughness",
+      "file": "LordOfShadow_Characters/characters/shadow_king/textures/shadow_king_gem_metallic_roughness.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 22904
+    },
+    {
+      "character": "shadow_king",
+      "material": "gem",
+      "map_type": "ao",
+      "file": "LordOfShadow_Characters/characters/shadow_king/textures/shadow_king_gem_ao.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 854
+    },
+    {
+      "character": "shadow_king",
+      "material": "gem",
+      "map_type": "emissive",
+      "file": "LordOfShadow_Characters/characters/shadow_king/textures/shadow_king_gem_emissive.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 3861
+    },
+    {
+      "character": "shadow_king",
+      "material": "weapon",
+      "map_type": "basecolor",
+      "file": "LordOfShadow_Characters/characters/shadow_king/textures/shadow_king_weapon_basecolor.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 3189
+    },
+    {
+      "character": "shadow_king",
+      "material": "weapon",
+      "map_type": "normal",
+      "file": "LordOfShadow_Characters/characters/shadow_king/textures/shadow_king_weapon_normal.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 73691
+    },
+    {
+      "character": "shadow_king",
+      "material": "weapon",
+      "map_type": "roughness",
+      "file": "LordOfShadow_Characters/characters/shadow_king/textures/shadow_king_weapon_roughness.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 29053
+    },
+    {
+      "character": "shadow_king",
+      "material": "weapon",
+      "map_type": "metallic",
+      "file": "LordOfShadow_Characters/characters/shadow_king/textures/shadow_king_weapon_metallic.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 2439
+    },
+    {
+      "character": "shadow_king",
+      "material": "weapon",
+      "map_type": "metallic_roughness",
+      "file": "LordOfShadow_Characters/characters/shadow_king/textures/shadow_king_weapon_metallic_roughness.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 29046
+    },
+    {
+      "character": "shadow_king",
+      "material": "weapon",
+      "map_type": "ao",
+      "file": "LordOfShadow_Characters/characters/shadow_king/textures/shadow_king_weapon_ao.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 1412
+    },
+    {
+      "character": "shadow_king",
+      "material": "weapon",
+      "map_type": "emissive",
+      "file": "LordOfShadow_Characters/characters/shadow_king/textures/shadow_king_weapon_emissive.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 914
+    },
+    {
+      "character": "shadow_king",
+      "material": "fur",
+      "map_type": "basecolor",
+      "file": "LordOfShadow_Characters/characters/shadow_king/textures/shadow_king_fur_basecolor.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 40696
+    },
+    {
+      "character": "shadow_king",
+      "material": "fur",
+      "map_type": "normal",
+      "file": "LordOfShadow_Characters/characters/shadow_king/textures/shadow_king_fur_normal.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 158552
+    },
+    {
+      "character": "shadow_king",
+      "material": "fur",
+      "map_type": "roughness",
+      "file": "LordOfShadow_Characters/characters/shadow_king/textures/shadow_king_fur_roughness.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 4398
+    },
+    {
+      "character": "shadow_king",
+      "material": "fur",
+      "map_type": "metallic",
+      "file": "LordOfShadow_Characters/characters/shadow_king/textures/shadow_king_fur_metallic.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 914
+    },
+    {
+      "character": "shadow_king",
+      "material": "fur",
+      "map_type": "metallic_roughness",
+      "file": "LordOfShadow_Characters/characters/shadow_king/textures/shadow_king_fur_metallic_roughness.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 4624
+    },
+    {
+      "character": "shadow_king",
+      "material": "fur",
+      "map_type": "ao",
+      "file": "LordOfShadow_Characters/characters/shadow_king/textures/shadow_king_fur_ao.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 7590
+    },
+    {
+      "character": "shadow_king",
+      "material": "fur",
+      "map_type": "emissive",
+      "file": "LordOfShadow_Characters/characters/shadow_king/textures/shadow_king_fur_emissive.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 914
+    }
+  ]
+}

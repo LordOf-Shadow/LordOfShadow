@@ -1,0 +1,332 @@
+{
+  "skin": {
+    "baseColorRGB": [
+      208,
+      170,
+      148
+    ],
+    "accentRGB": [
+      176,
+      136,
+      118
+    ],
+    "emissiveRGB": [
+      0,
+      0,
+      0
+    ],
+    "metallicFactor": 0.0,
+    "roughnessFactor": 0.66,
+    "pattern": "skin",
+    "alphaMode": "OPAQUE",
+    "maps": {
+      "basecolor": "shadow_king_skin_basecolor.png",
+      "normal": "shadow_king_skin_normal.png",
+      "roughness": "shadow_king_skin_roughness.png",
+      "metallic": "shadow_king_skin_metallic.png",
+      "metallic_roughness": "shadow_king_skin_metallic_roughness.png",
+      "ao": "shadow_king_skin_ao.png",
+      "emissive": "shadow_king_skin_emissive.png"
+    }
+  },
+  "hair": {
+    "baseColorRGB": [
+      28,
+      26,
+      30
+    ],
+    "accentRGB": [
+      88,
+      86,
+      94
+    ],
+    "emissiveRGB": [
+      0,
+      0,
+      0
+    ],
+    "metallicFactor": 0.06,
+    "roughnessFactor": 0.56,
+    "pattern": "hair",
+    "alphaMode": "OPAQUE",
+    "maps": {
+      "basecolor": "shadow_king_hair_basecolor.png",
+      "normal": "shadow_king_hair_normal.png",
+      "roughness": "shadow_king_hair_roughness.png",
+      "metallic": "shadow_king_hair_metallic.png",
+      "metallic_roughness": "shadow_king_hair_metallic_roughness.png",
+      "ao": "shadow_king_hair_ao.png",
+      "emissive": "shadow_king_hair_emissive.png"
+    }
+  },
+  "inner": {
+    "baseColorRGB": [
+      22,
+      18,
+      28
+    ],
+    "accentRGB": [
+      195,
+      162,
+      92
+    ],
+    "emissiveRGB": [
+      0,
+      0,
+      0
+    ],
+    "metallicFactor": 0.16,
+    "roughnessFactor": 0.58,
+    "pattern": "royal_fabric",
+    "alphaMode": "OPAQUE",
+    "maps": {
+      "basecolor": "shadow_king_inner_basecolor.png",
+      "normal": "shadow_king_inner_normal.png",
+      "roughness": "shadow_king_inner_roughness.png",
+      "metallic": "shadow_king_inner_metallic.png",
+      "metallic_roughness": "shadow_king_inner_metallic_roughness.png",
+      "ao": "shadow_king_inner_ao.png",
+      "emissive": "shadow_king_inner_emissive.png"
+    }
+  },
+  "cloak": {
+    "baseColorRGB": [
+      48,
+      20,
+      78
+    ],
+    "accentRGB": [
+      204,
+      172,
+      96
+    ],
+    "emissiveRGB": [
+      32,
+      10,
+      62
+    ],
+    "metallicFactor": 0.1,
+    "roughnessFactor": 0.64,
+    "pattern": "royal_fabric",
+    "alphaMode": "OPAQUE",
+    "maps": {
+      "basecolor": "shadow_king_cloak_basecolor.png",
+      "normal": "shadow_king_cloak_normal.png",
+      "roughness": "shadow_king_cloak_roughness.png",
+      "metallic": "shadow_king_cloak_metallic.png",
+      "metallic_roughness": "shadow_king_cloak_metallic_roughness.png",
+      "ao": "shadow_king_cloak_ao.png",
+      "emissive": "shadow_king_cloak_emissive.png"
+    }
+  },
+  "armor": {
+    "baseColorRGB": [
+      24,
+      22,
+      28
+    ],
+    "accentRGB": [
+      212,
+      178,
+      96
+    ],
+    "emissiveRGB": [
+      0,
+      0,
+      0
+    ],
+    "metallicFactor": 0.92,
+    "roughnessFactor": 0.28,
+    "pattern": "armor_engraved",
+    "alphaMode": "OPAQUE",
+    "maps": {
+      "basecolor": "shadow_king_armor_basecolor.png",
+      "normal": "shadow_king_armor_normal.png",
+      "roughness": "shadow_king_armor_roughness.png",
+      "metallic": "shadow_king_armor_metallic.png",
+      "metallic_roughness": "shadow_king_armor_metallic_roughness.png",
+      "ao": "shadow_king_armor_ao.png",
+      "emissive": "shadow_king_armor_emissive.png"
+    }
+  },
+  "metal": {
+    "baseColorRGB": [
+      212,
+      174,
+      88
+    ],
+    "accentRGB": [
+      248,
+      224,
+      148
+    ],
+    "emissiveRGB": [
+      0,
+      0,
+      0
+    ],
+    "metallicFactor": 0.96,
+    "roughnessFactor": 0.2,
+    "pattern": "armor_engraved",
+    "alphaMode": "OPAQUE",
+    "maps": {
+      "basecolor": "shadow_king_metal_basecolor.png",
+      "normal": "shadow_king_metal_normal.png",
+      "roughness": "shadow_king_metal_roughness.png",
+      "metallic": "shadow_king_metal_metallic.png",
+      "metallic_roughness": "shadow_king_metal_metallic_roughness.png",
+      "ao": "shadow_king_metal_ao.png",
+      "emissive": "shadow_king_metal_emissive.png"
+    }
+  },
+  "leather": {
+    "baseColorRGB": [
+      34,
+      26,
+      32
+    ],
+    "accentRGB": [
+      176,
+      142,
+      74
+    ],
+    "emissiveRGB": [
+      0,
+      0,
+      0
+    ],
+    "metallicFactor": 0.08,
+    "roughnessFactor": 0.64,
+    "pattern": "leather",
+    "alphaMode": "OPAQUE",
+    "maps": {
+      "basecolor": "shadow_king_leather_basecolor.png",
+      "normal": "shadow_king_leather_normal.png",
+      "roughness": "shadow_king_leather_roughness.png",
+      "metallic": "shadow_king_leather_metallic.png",
+      "metallic_roughness": "shadow_king_leather_metallic_roughness.png",
+      "ao": "shadow_king_leather_ao.png",
+      "emissive": "shadow_king_leather_emissive.png"
+    }
+  },
+  "boots": {
+    "baseColorRGB": [
+      22,
+      20,
+      26
+    ],
+    "accentRGB": [
+      208,
+      174,
+      92
+    ],
+    "emissiveRGB": [
+      0,
+      0,
+      0
+    ],
+    "metallicFactor": 0.86,
+    "roughnessFactor": 0.32,
+    "pattern": "armor_engraved",
+    "alphaMode": "OPAQUE",
+    "maps": {
+      "basecolor": "shadow_king_boots_basecolor.png",
+      "normal": "shadow_king_boots_normal.png",
+      "roughness": "shadow_king_boots_roughness.png",
+      "metallic": "shadow_king_boots_metallic.png",
+      "metallic_roughness": "shadow_king_boots_metallic_roughness.png",
+      "ao": "shadow_king_boots_ao.png",
+      "emissive": "shadow_king_boots_emissive.png"
+    }
+  },
+  "gem": {
+    "baseColorRGB": [
+      136,
+      48,
+      245
+    ],
+    "accentRGB": [
+      218,
+      158,
+      255
+    ],
+    "emissiveRGB": [
+      146,
+      48,
+      255
+    ],
+    "metallicFactor": 0.18,
+    "roughnessFactor": 0.1,
+    "pattern": "gemstone",
+    "alphaMode": "OPAQUE",
+    "maps": {
+      "basecolor": "shadow_king_gem_basecolor.png",
+      "normal": "shadow_king_gem_normal.png",
+      "roughness": "shadow_king_gem_roughness.png",
+      "metallic": "shadow_king_gem_metallic.png",
+      "metallic_roughness": "shadow_king_gem_metallic_roughness.png",
+      "ao": "shadow_king_gem_ao.png",
+      "emissive": "shadow_king_gem_emissive.png"
+    }
+  },
+  "weapon": {
+    "baseColorRGB": [
+      204,
+      168,
+      86
+    ],
+    "accentRGB": [
+      164,
+      72,
+      255
+    ],
+    "emissiveRGB": [
+      128,
+      38,
+      232
+    ],
+    "metallicFactor": 0.94,
+    "roughnessFactor": 0.22,
+    "pattern": "armor_engraved",
+    "alphaMode": "OPAQUE",
+    "maps": {
+      "basecolor": "shadow_king_weapon_basecolor.png",
+      "normal": "shadow_king_weapon_normal.png",
+      "roughness": "shadow_king_weapon_roughness.png",
+      "metallic": "shadow_king_weapon_metallic.png",
+      "metallic_roughness": "shadow_king_weapon_metallic_roughness.png",
+      "ao": "shadow_king_weapon_ao.png",
+      "emissive": "shadow_king_weapon_emissive.png"
+    }
+  },
+  "fur": {
+    "baseColorRGB": [
+      26,
+      22,
+      32
+    ],
+    "accentRGB": [
+      64,
+      56,
+      72
+    ],
+    "emissiveRGB": [
+      0,
+      0,
+      0
+    ],
+    "metallicFactor": 0.0,
+    "roughnessFactor": 0.92,
+    "pattern": "fur",
+    "alphaMode": "OPAQUE",
+    "maps": {
+      "basecolor": "shadow_king_fur_basecolor.png",
+      "normal": "shadow_king_fur_normal.png",
+      "roughness": "shadow_king_fur_roughness.png",
+      "metallic": "shadow_king_fur_metallic.png",
+      "metallic_roughness": "shadow_king_fur_metallic_roughness.png",
+      "ao": "shadow_king_fur_ao.png",
+      "emissive": "shadow_king_fur_emissive.png"
+    }
+  }
+}

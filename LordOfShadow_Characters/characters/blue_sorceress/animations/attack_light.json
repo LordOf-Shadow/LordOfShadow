@@ -1,0 +1,21 @@
+{
+  "name": "Attack_Light",
+  "category": "combat",
+  "duration": 0.58,
+  "times": [
+    0.0,
+    0.0967,
+    0.1933,
+    0.29,
+    0.3867,
+    0.4833,
+    0.58
+  ],
+  "bones_animated": [
+    "chest",
+    "upper_arm_r",
+    "forearm_r",
+    "upper_arm_l",
+    "cloak_01"
+  ]
+}

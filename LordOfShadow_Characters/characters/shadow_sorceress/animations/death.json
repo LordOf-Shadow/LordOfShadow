@@ -1,0 +1,21 @@
+{
+  "name": "Death",
+  "category": "combat",
+  "duration": 1.25,
+  "times": [
+    0.0,
+    0.2083,
+    0.4167,
+    0.625,
+    0.8333,
+    1.0417,
+    1.25
+  ],
+  "bones_animated": [
+    "pelvis",
+    "spine_01",
+    "head",
+    "upper_arm_l",
+    "upper_arm_r"
+  ]
+}

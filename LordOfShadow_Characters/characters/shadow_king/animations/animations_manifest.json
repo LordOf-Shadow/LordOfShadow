@@ -1,0 +1,149 @@
+[
+  {
+    "name": "Idle",
+    "category": "movement",
+    "duration": 2.4,
+    "keyframes": 9,
+    "channels": 8
+  },
+  {
+    "name": "Walk",
+    "category": "movement",
+    "duration": 1.1,
+    "keyframes": 9,
+    "channels": 12
+  },
+  {
+    "name": "Run",
+    "category": "movement",
+    "duration": 0.72,
+    "keyframes": 9,
+    "channels": 12
+  },
+  {
+    "name": "Sprint",
+    "category": "movement",
+    "duration": 0.56,
+    "keyframes": 9,
+    "channels": 8
+  },
+  {
+    "name": "Turn_Left",
+    "category": "movement",
+    "duration": 0.65,
+    "keyframes": 5,
+    "channels": 3
+  },
+  {
+    "name": "Turn_Right",
+    "category": "movement",
+    "duration": 0.65,
+    "keyframes": 5,
+    "channels": 3
+  },
+  {
+    "name": "Crouch",
+    "category": "movement",
+    "duration": 1.2,
+    "keyframes": 5,
+    "channels": 7
+  },
+  {
+    "name": "Jump",
+    "category": "movement",
+    "duration": 0.75,
+    "keyframes": 5,
+    "channels": 6
+  },
+  {
+    "name": "Land",
+    "category": "movement",
+    "duration": 0.55,
+    "keyframes": 5,
+    "channels": 5
+  },
+  {
+    "name": "Attack_Light",
+    "category": "combat",
+    "duration": 0.58,
+    "keyframes": 7,
+    "channels": 5
+  },
+  {
+    "name": "Attack_Heavy",
+    "category": "combat",
+    "duration": 0.92,
+    "keyframes": 9,
+    "channels": 6
+  },
+  {
+    "name": "Attack_Combo",
+    "category": "combat",
+    "duration": 1.35,
+    "keyframes": 11,
+    "channels": 4
+  },
+  {
+    "name": "Block",
+    "category": "combat",
+    "duration": 0.8,
+    "keyframes": 5,
+    "channels": 5
+  },
+  {
+    "name": "Dodge",
+    "category": "combat",
+    "duration": 0.62,
+    "keyframes": 7,
+    "channels": 5
+  },
+  {
+    "name": "Hit_Reaction",
+    "category": "combat",
+    "duration": 0.5,
+    "keyframes": 5,
+    "channels": 4
+  },
+  {
+    "name": "Death",
+    "category": "combat",
+    "duration": 1.25,
+    "keyframes": 7,
+    "channels": 5
+  },
+  {
+    "name": "Talking",
+    "category": "cinematic",
+    "duration": 1.8,
+    "keyframes": 9,
+    "channels": 4
+  },
+  {
+    "name": "Look_Around",
+    "category": "cinematic",
+    "duration": 2.4,
+    "keyframes": 9,
+    "channels": 4
+  },
+  {
+    "name": "Head_Turn",
+    "category": "cinematic",
+    "duration": 1.2,
+    "keyframes": 5,
+    "channels": 1
+  },
+  {
+    "name": "Royal_Pose",
+    "category": "cinematic",
+    "duration": 2.0,
+    "keyframes": 7,
+    "channels": 6
+  },
+  {
+    "name": "Cast_Special",
+    "category": "special",
+    "duration": 1.8,
+    "keyframes": 9,
+    "channels": 6
+  }
+]

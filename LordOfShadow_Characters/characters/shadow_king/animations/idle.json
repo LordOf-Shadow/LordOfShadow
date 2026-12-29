@@ -1,0 +1,26 @@
+{
+  "name": "Idle",
+  "category": "movement",
+  "duration": 2.4,
+  "times": [
+    0.0,
+    0.3,
+    0.6,
+    0.9,
+    1.2,
+    1.5,
+    1.8,
+    2.1,
+    2.4
+  ],
+  "bones_animated": [
+    "spine_01",
+    "chest",
+    "head",
+    "upper_arm_l",
+    "upper_arm_r",
+    "cloak_01",
+    "cloak_02",
+    "hair_back"
+  ]
+}

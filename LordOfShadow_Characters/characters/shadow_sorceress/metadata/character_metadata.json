@@ -1,0 +1,76 @@
+{
+  "id": "shadow_sorceress",
+  "name_en": "The Shadow Sorceress",
+  "name_ar": "\u0633\u0627\u062d\u0631\u0629 \u0627\u0644\u0638\u0644\u0627\u0644",
+  "archetype": "shadow_mage",
+  "personality": "Dangerous, intelligent, confident, mysterious",
+  "special_ability": "Void Eclipse Orb",
+  "reference_image": "public/assets/aistudio/file_000000000bd491f485f6fcd50020bbc8_ceda9cc7.png",
+  "height_meters": 1.73,
+  "bone_count": 40,
+  "animation_count": 21,
+  "facial_expressions": [
+    "Neutral",
+    "Happy",
+    "Angry",
+    "Sad",
+    "Surprised",
+    "Fearful",
+    "Determined",
+    "Speaking",
+    "Shouting",
+    "Pain",
+    "Blink_L",
+    "Blink_R",
+    "Jaw_Open"
+  ],
+  "lods": [
+    {
+      "lod": 0,
+      "file": "LordOfShadow_Characters/characters/shadow_sorceress/model/shadow_sorceress_lod0.glb",
+      "bytes": 1896020,
+      "vertices": 4513,
+      "triangles": 6134,
+      "submeshes": 11,
+      "morph_targets": 12,
+      "bones": 40,
+      "animations": 21
+    },
+    {
+      "lod": 1,
+      "file": "LordOfShadow_Characters/characters/shadow_sorceress/model/shadow_sorceress_lod1.glb",
+      "bytes": 1728924,
+      "vertices": 2592,
+      "triangles": 3036,
+      "submeshes": 11,
+      "morph_targets": 12,
+      "bones": 40,
+      "animations": 21
+    },
+    {
+      "lod": 2,
+      "file": "LordOfShadow_Characters/characters/shadow_sorceress/model/shadow_sorceress_lod2.glb",
+      "bytes": 698016,
+      "vertices": 2150,
+      "triangles": 2356,
+      "submeshes": 11,
+      "morph_targets": 12,
+      "bones": 40,
+      "animations": 21
+    }
+  ],
+  "materials": [
+    "skin",
+    "hair",
+    "inner",
+    "cloak",
+    "armor",
+    "metal",
+    "leather",
+    "boots",
+    "gem",
+    "weapon"
+  ],
+  "texture_count": 71,
+  "license": "CC0-1.0 (Original Project Asset)"
+}

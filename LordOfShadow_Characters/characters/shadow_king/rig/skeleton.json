@@ -1,0 +1,407 @@
+{
+  "character": "shadow_king",
+  "rig_standard": "Rigify-Compatible Humanoid + Fingers + Face + Cloth",
+  "bone_count": 40,
+  "bones": [
+    {
+      "index": 0,
+      "name": "root",
+      "parent": -1,
+      "rest_world": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "index": 1,
+      "name": "pelvis",
+      "parent": 0,
+      "rest_world": [
+        0.0,
+        1.0272000000000001,
+        0.0
+      ]
+    },
+    {
+      "index": 2,
+      "name": "spine_01",
+      "parent": 1,
+      "rest_world": [
+        0.0,
+        1.1712,
+        0.0
+      ]
+    },
+    {
+      "index": 3,
+      "name": "spine_02",
+      "parent": 2,
+      "rest_world": [
+        0.0,
+        1.3248,
+        0.0
+      ]
+    },
+    {
+      "index": 4,
+      "name": "chest",
+      "parent": 3,
+      "rest_world": [
+        0.0,
+        1.4592,
+        0.0
+      ]
+    },
+    {
+      "index": 5,
+      "name": "neck",
+      "parent": 4,
+      "rest_world": [
+        0.0,
+        1.6127999999999998,
+        0.0
+      ]
+    },
+    {
+      "index": 6,
+      "name": "head",
+      "parent": 5,
+      "rest_world": [
+        0.0,
+        1.728,
+        0.0
+      ]
+    },
+    {
+      "index": 7,
+      "name": "jaw",
+      "parent": 6,
+      "rest_world": [
+        0.0,
+        1.7429999999999999,
+        0.045
+      ]
+    },
+    {
+      "index": 8,
+      "name": "eye_l",
+      "parent": 6,
+      "rest_world": [
+        0.032,
+        1.813,
+        0.072
+      ]
+    },
+    {
+      "index": 9,
+      "name": "eye_r",
+      "parent": 6,
+      "rest_world": [
+        -0.032,
+        1.813,
+        0.072
+      ]
+    },
+    {
+      "index": 10,
+      "name": "shoulder_l",
+      "parent": 4,
+      "rest_world": [
+        0.13679999999999998,
+        1.5168,
+        0.0
+      ]
+    },
+    {
+      "index": 11,
+      "name": "upper_arm_l",
+      "parent": 10,
+      "rest_world": [
+        0.2622,
+        1.5168,
+        0.0
+      ]
+    },
+    {
+      "index": 12,
+      "name": "forearm_l",
+      "parent": 11,
+      "rest_world": [
+        0.2772,
+        1.2,
+        0.01
+      ]
+    },
+    {
+      "index": 13,
+      "name": "hand_l",
+      "parent": 12,
+      "rest_world": [
+        0.2772,
+        0.9216,
+        0.02
+      ]
+    },
+    {
+      "index": 14,
+      "name": "thumb_l",
+      "parent": 13,
+      "rest_world": [
+        0.2992,
+        0.8592,
+        0.03
+      ]
+    },
+    {
+      "index": 15,
+      "name": "index_l",
+      "parent": 13,
+      "rest_world": [
+        0.2932,
+        0.8371999999999999,
+        0.036000000000000004
+      ]
+    },
+    {
+      "index": 16,
+      "name": "middle_l",
+      "parent": 13,
+      "rest_world": [
+        0.2822,
+        0.8331999999999999,
+        0.038
+      ]
+    },
+    {
+      "index": 17,
+      "name": "ring_l",
+      "parent": 13,
+      "rest_world": [
+        0.2702,
+        0.8351999999999999,
+        0.036000000000000004
+      ]
+    },
+    {
+      "index": 18,
+      "name": "pinky_l",
+      "parent": 13,
+      "rest_world": [
+        0.2592,
+        0.8412,
+        0.0325
+      ]
+    },
+    {
+      "index": 19,
+      "name": "shoulder_r",
+      "parent": 4,
+      "rest_world": [
+        -0.13679999999999998,
+        1.5168,
+        0.0
+      ]
+    },
+    {
+      "index": 20,
+      "name": "upper_arm_r",
+      "parent": 19,
+      "rest_world": [
+        -0.2622,
+        1.5168,
+        0.0
+      ]
+    },
+    {
+      "index": 21,
+      "name": "forearm_r",
+      "parent": 20,
+      "rest_world": [
+        -0.2772,
+        1.2,
+        0.01
+      ]
+    },
+    {
+      "index": 22,
+      "name": "hand_r",
+      "parent": 21,
+      "rest_world": [
+        -0.2772,
+        0.9216,
+        0.02
+      ]
+    },
+    {
+      "index": 23,
+      "name": "thumb_r",
+      "parent": 22,
+      "rest_world": [
+        -0.2992,
+        0.8592,
+        0.03
+      ]
+    },
+    {
+      "index": 24,
+      "name": "index_r",
+      "parent": 22,
+      "rest_world": [
+        -0.2932,
+        0.8371999999999999,
+        0.036000000000000004
+      ]
+    },
+    {
+      "index": 25,
+      "name": "middle_r",
+      "parent": 22,
+      "rest_world": [
+        -0.2822,
+        0.8331999999999999,
+        0.038
+      ]
+    },
+    {
+      "index": 26,
+      "name": "ring_r",
+      "parent": 22,
+      "rest_world": [
+        -0.2702,
+        0.8351999999999999,
+        0.036000000000000004
+      ]
+    },
+    {
+      "index": 27,
+      "name": "pinky_r",
+      "parent": 22,
+      "rest_world": [
+        -0.2592,
+        0.8412,
+        0.0325
+      ]
+    },
+    {
+      "index": 28,
+      "name": "thigh_l",
+      "parent": 1,
+      "rest_world": [
+        0.118,
+        1.0072,
+        0.0
+      ]
+    },
+    {
+      "index": 29,
+      "name": "calf_l",
+      "parent": 28,
+      "rest_world": [
+        0.11327999999999999,
+        0.5136000000000001,
+        0.01
+      ]
+    },
+    {
+      "index": 30,
+      "name": "foot_l",
+      "parent": 29,
+      "rest_world": [
+        0.11327999999999999,
+        0.09984,
+        0.0
+      ]
+    },
+    {
+      "index": 31,
+      "name": "toe_l",
+      "parent": 30,
+      "rest_world": [
+        0.11327999999999999,
+        0.02,
+        0.14
+      ]
+    },
+    {
+      "index": 32,
+      "name": "thigh_r",
+      "parent": 1,
+      "rest_world": [
+        -0.118,
+        1.0072,
+        0.0
+      ]
+    },
+    {
+      "index": 33,
+      "name": "calf_r",
+      "parent": 32,
+      "rest_world": [
+        -0.11327999999999999,
+        0.5136000000000001,
+        0.01
+      ]
+    },
+    {
+      "index": 34,
+      "name": "foot_r",
+      "parent": 33,
+      "rest_world": [
+        -0.11327999999999999,
+        0.09984,
+        0.0
+      ]
+    },
+    {
+      "index": 35,
+      "name": "toe_r",
+      "parent": 34,
+      "rest_world": [
+        -0.11327999999999999,
+        0.02,
+        0.14
+      ]
+    },
+    {
+      "index": 36,
+      "name": "cloak_01",
+      "parent": 4,
+      "rest_world": [
+        0.0,
+        1.5192,
+        -0.13
+      ]
+    },
+    {
+      "index": 37,
+      "name": "cloak_02",
+      "parent": 36,
+      "rest_world": [
+        0.0,
+        0.9272000000000001,
+        -0.22
+      ]
+    },
+    {
+      "index": 38,
+      "name": "hair_back",
+      "parent": 6,
+      "rest_world": [
+        0.0,
+        1.768,
+        -0.11
+      ]
+    },
+    {
+      "index": 39,
+      "name": "weapon_r",
+      "parent": 22,
+      "rest_world": [
+        -0.2772,
+        0.8351999999999999,
+        0.04
+      ]
+    }
+  ]
+}

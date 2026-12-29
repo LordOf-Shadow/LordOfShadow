@@ -1,0 +1,24 @@
+{
+  "name": "Attack_Combo",
+  "category": "combat",
+  "duration": 1.35,
+  "times": [
+    0.0,
+    0.135,
+    0.27,
+    0.405,
+    0.54,
+    0.675,
+    0.81,
+    0.945,
+    1.08,
+    1.215,
+    1.35
+  ],
+  "bones_animated": [
+    "chest",
+    "upper_arm_r",
+    "upper_arm_l",
+    "cloak_01"
+  ]
+}

@@ -1,40 +1,43 @@
-# Build Instructions
+# Build Instructions — LORD OF SHADOW (CinematicLife)
 
-## Required developer environment
+## Requirements
+- **JDK**: 21 (Temurin recommended)
+- **Gradle Wrapper**: `9.8.1` (always use `./gradlew`, never bare `gradle`)
+- **AGP**: `9.4.1`, **Kotlin**: `2.5.0`, **Compose BOM**: `2026.09.00`
+- **Android SDK**: `compileSdk 37`, `targetSdk 37`, `minSdk 24`, `build-tools;37.0.0`
 
-- Android Studio with Android SDK Platform 37 and Build Tools 37.0.0.
-- JDK 21 (set `JAVA_HOME` to the JDK 21 installation).
-- Git and Python 3.10+.
-- Network access to Google Maven, Maven Central, Gradle distribution host and the Android SDK package repositories on first sync.
-
-The project pins AGP 9.4.1, Kotlin 2.5.0, Gradle 9.8.1 and SceneView 4.83.0. See `GITHUB_RESEARCH.md` before changing versions.
-
-## Android Studio
-
-1. Extract the project ZIP and open the root directory (the folder containing `settings.gradle.kts`).
-2. Configure Gradle JDK 21.
-3. Install Android SDK Platform 37 and Build Tools 37.0.0 through SDK Manager.
-4. Sync Gradle and wait for the AndroidX/Maven dependencies to resolve.
-5. Select the `app` configuration and run on an Android API 24+ device/emulator in landscape orientation.
-
-## Command line
-
+## Regenerate 3D `.glb` Assets & Inventory (Optional)
+Requires Python 3 (stdlib only, no Blender or external packages needed):
 ```bash
-python3 tools/validate_assets.py
-./scripts/run_gameplay_smoke.sh
-./scripts/run_core_systems_smoke.sh
-./gradlew --version
-./gradlew :core:common:test :core:engine:test :core:input:test :data:test :core:physics:test :core:ai:test :core:animation:test :core:assets:test :domain:test
-./gradlew :app:assembleDebug
-./gradlew :app:assembleRelease
+python3 tools/assets/generate_3d_assets.py
 ```
+This outputs 9 spec-compliant glTF 2.0 `.glb` files into `app/src/main/assets/models/` and updates `reports/asset_inventory.json`.
 
-Debug APK output, when built successfully, is under `app/build/outputs/apk/debug/`.
+## Run All Unit Tests
+```bash
+./gradlew --no-daemon \
+  :core:common:test :core:engine:test :core:input:test :core:physics:test \
+  :core:ai:test :core:animation:test :core:assets:test \
+  :core:graphics:testDebugUnitTest :domain:test :data:test
+```
+Note: `:core:graphics` is an Android library module, so its JVM test task is `:core:graphics:testDebugUnitTest`.
 
-## GitHub Actions
+## Build APKs
+```bash
+# Debug APK
+./gradlew --no-daemon :app:assembleDebug
 
-Workflow: `.github/workflows/android-ci.yml`. It sets up Temurin JDK 21, Android SDK 37, validates production manifests, runs the standalone gameplay smoke test, runs JVM tests and assembles debug and unsigned release APKs. Both APKs are uploaded as a workflow artifact. The workflow has been authored but must execute in GitHub before it can be considered a verified green CI run.
+# Unsigned Release APK (runs lintVitalRelease)
+./gradlew --no-daemon :app:assembleRelease
+```
+Outputs:
+- `app/build/outputs/apk/debug/app-debug.apk`
+- `app/build/outputs/apk/release/app-release-unsigned.apk`
 
-## Known environment limitation
-
-In the preparation environment, `./gradlew` could not download Gradle because DNS lookup for `services.gradle.org` failed. No APK or Gradle build result is claimed. Run the commands above on an environment with network access; fix the errors surfaced by Gradle/CI before declaring the build green.
+## GitHub Actions CI
+`.github/workflows/android-ci.yml` automatically:
+1. Configures Android SDK API 37 + `build-tools;37.0.0`.
+2. Cleans stale pre-migration Kotlin files against the canonical 49-file list.
+3. Ensures `debug.keystore` exists for debug signing.
+4. Runs all JVM unit tests (including `:core:graphics:testDebugUnitTest`).
+5. Builds and uploads both Debug APK and unsigned Release APK artifacts.

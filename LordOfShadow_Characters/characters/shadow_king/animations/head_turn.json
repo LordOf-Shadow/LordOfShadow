@@ -1,0 +1,15 @@
+{
+  "name": "Head_Turn",
+  "category": "cinematic",
+  "duration": 1.2,
+  "times": [
+    0.0,
+    0.3,
+    0.6,
+    0.9,
+    1.2
+  ],
+  "bones_animated": [
+    "head"
+  ]
+}

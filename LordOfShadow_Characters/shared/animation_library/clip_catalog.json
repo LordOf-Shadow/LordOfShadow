@@ -1,0 +1,107 @@
+[
+  {
+    "name": "Idle",
+    "category": "movement",
+    "duration": 2.4
+  },
+  {
+    "name": "Walk",
+    "category": "movement",
+    "duration": 1.1
+  },
+  {
+    "name": "Run",
+    "category": "movement",
+    "duration": 0.72
+  },
+  {
+    "name": "Sprint",
+    "category": "movement",
+    "duration": 0.56
+  },
+  {
+    "name": "Turn_Left",
+    "category": "movement",
+    "duration": 0.65
+  },
+  {
+    "name": "Turn_Right",
+    "category": "movement",
+    "duration": 0.65
+  },
+  {
+    "name": "Crouch",
+    "category": "movement",
+    "duration": 1.2
+  },
+  {
+    "name": "Jump",
+    "category": "movement",
+    "duration": 0.75
+  },
+  {
+    "name": "Land",
+    "category": "movement",
+    "duration": 0.55
+  },
+  {
+    "name": "Attack_Light",
+    "category": "combat",
+    "duration": 0.58
+  },
+  {
+    "name": "Attack_Heavy",
+    "category": "combat",
+    "duration": 0.92
+  },
+  {
+    "name": "Attack_Combo",
+    "category": "combat",
+    "duration": 1.35
+  },
+  {
+    "name": "Block",
+    "category": "combat",
+    "duration": 0.8
+  },
+  {
+    "name": "Dodge",
+    "category": "combat",
+    "duration": 0.62
+  },
+  {
+    "name": "Hit_Reaction",
+    "category": "combat",
+    "duration": 0.5
+  },
+  {
+    "name": "Death",
+    "category": "combat",
+    "duration": 1.25
+  },
+  {
+    "name": "Talking",
+    "category": "cinematic",
+    "duration": 1.8
+  },
+  {
+    "name": "Look_Around",
+    "category": "cinematic",
+    "duration": 2.4
+  },
+  {
+    "name": "Head_Turn",
+    "category": "cinematic",
+    "duration": 1.2
+  },
+  {
+    "name": "Royal_Pose",
+    "category": "cinematic",
+    "duration": 2.0
+  },
+  {
+    "name": "Cast_Special",
+    "category": "special",
+    "duration": 1.6
+  }
+]

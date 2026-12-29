@@ -99,8 +99,9 @@ object WorldBlueprint {
             TorchProp(1290f, 435f, radius = 240f, phase = 1.0f, isViolet = true)
         )
 
-        val startX = checkpoint?.takeIf { it.region == GameRegion.PRISON }?.playerX ?: 165f
-        val startY = checkpoint?.takeIf { it.region == GameRegion.PRISON }?.playerY ?: 690f
+        val metalCollected = checkpoint?.metalFragmentCollected == true
+        val startX = checkpoint?.takeIf { it.region == GameRegion.PRISON }?.playerX ?: 280f
+        val startY = checkpoint?.takeIf { it.region == GameRegion.PRISON }?.playerY ?: 435f
 
         return WorldState(
             screenMode = GameScreenMode.PLAYING,
@@ -108,14 +109,22 @@ object WorldBlueprint {
             player = PlayerState(
                 x = startX,
                 y = startY,
+                facingAngle = 0f,
+                health = checkpoint?.playerHealth ?: 100f,
+                level = checkpoint?.level ?: 1,
+                gold = checkpoint?.gold ?: 120,
+                shadowShards = checkpoint?.shadowShards ?: 25,
+                potions = checkpoint?.potions ?: 5,
+                metalFragmentCollected = metalCollected,
                 hasKey = hasKey,
                 hasCloak = checkpoint?.hasCloak == true,
-                dashUnlocked = checkpoint?.dashUnlocked == true
+                dashUnlocked = checkpoint?.dashUnlocked ?: true
             ),
             guards = guards,
             walls = walls,
             lockedGateBounds = if (gateOpened) null else gateRect,
             torches = torches,
+            metalFragmentPosition = if (metalCollected) null else Vec2(215f, 675f),
             keyPosition = if (hasKey || gateOpened) null else Vec2(855f, 125f),
             gatePosition = Vec2(1132f, 435f),
             exitPosition = Vec2(1290f, 435f),
@@ -123,7 +132,7 @@ object WorldBlueprint {
             evidenceRead = evidenceRead,
             gateOpened = gateOpened,
             bossDefeated = bossDefeated,
-            objectiveText = prisonObjective(hasKey, gateOpened, bossDefeated, language),
+            objectiveText = prisonObjective(hasKey, gateOpened, bossDefeated, language, metalCollected),
             dialogue = if (!hasKey && !gateOpened && !evidenceRead) {
                 DialogueCue(
                     speaker = if (isAr) "آدم" else "Adam",
@@ -258,13 +267,15 @@ object WorldBlueprint {
         hasKey: Boolean,
         gateOpened: Boolean,
         bossDefeated: Boolean,
-        language: GameLanguage = GameLanguage.AR
+        language: GameLanguage = GameLanguage.AR,
+        metalFragmentCollected: Boolean = true
     ): String {
         val isAr = language == GameLanguage.AR
         return when {
-            gateOpened -> if (isAr) "اعبر البوابة الحديدية إلى القبو الصامت" else "Pass through the iron gate into the Quiet Crypt"
+            gateOpened -> if (isAr) "اعبر البوابة البنفسجية إلى القبو الصامت" else "Enter the violet portal to the Quiet Crypt"
             hasKey && !bossDefeated -> if (isAr) "اهزم سجّان السلاسل لفتح البوابة الشرقية" else "Defeat the Warden of Chains at the eastern gate"
             hasKey -> if (isAr) "افتح البوابة الشرقية بمفتاح السجّان" else "Unlock the eastern gate with the Warden's Key"
+            !metalFragmentCollected -> if (isAr) "اهرب من السجن الأسود — ابحث عن قطعة معدن أو مفتاح السجّان" else "Escape the Black Prison — find a metal fragment or the Warden's Key"
             else -> if (isAr) "اسرق مفتاح السجّان من الرواق الشمالي وتجنّب الدورية" else "Steal the Warden's Key from the north alcove"
         }
     }
@@ -277,7 +288,7 @@ object WorldBlueprint {
     ): String {
         val isAr = language == GameLanguage.AR
         return when {
-            hasCloak -> if (isAr) "استيقظت عباءة الظل — جرّب اندفاع الظل في المحراب" else "Shadow Cloak awakened — test Shadow Dash in the sanctum"
+            hasCloak -> if (isAr) "استيقظت عباءة الظل — جرّب مهارات الظل في المحراب" else "Shadow Cloak awakened — test Shadow powers in the sanctum"
             done < total -> if (isAr) "أيقظ أختام القبو الصامت ($done / $total)" else "Awaken the Crypt Seals ($done / $total)"
             else -> if (isAr) "اقترب من المذبح المركزي لاستلام عباءة الظل" else "Approach the central altar to claim the Shadow Cloak"
         }

@@ -1,25 +1,26 @@
-# Third-party libraries and asset licensing
+# Asset Licenses — LORD OF SHADOW (CinematicLife)
 
-## Runtime and build dependencies
+## Procedural 3D Models (`.glb`)
+- **Files**: All 9 `.glb` files in `app/src/main/assets/models/` (`adam_hero.glb`, `prison_guard.glb`, `warden_boss.glb`, `brazier.glb`, `wooden_crate.glb`, `iron_cage.glb`, `knight_statue.glb`, `prison_arch_gate.glb`, `shadow_sword.glb`)
+- **Generator**: `tools/assets/generate_3d_assets.py` (original project code)
+- **License**: `CC0-1.0` (Original Project Asset)
+- **Attribution Required**: None
 
-- SceneView `4.83.0` — Android/Compose 3D scene graph over Filament; Apache-2.0.
-- Google Filament — renderer consumed through SceneView; Apache-2.0.
-- Kotlin, Kotlin Coroutines, Jetpack Compose and AndroidX libraries (AppCompat, DataStore, Media3, Core) — Apache-2.0 family; preserve the exact notices from the resolved release graph.
-- Android Gradle Plugin and Gradle are developer/build tools and are not game art/content; use their own license terms.
+## HUD Portrait & Key Art
+- `app/src/main/res/drawable/img_adam_portrait.png` — derived from the project's user-supplied Adam turnaround sheet (`Project-owned user reference`).
+- `app/src/main/res/drawable/img_main_menu_bg.jpg` and `app/src/main/res/drawable/img_launcher_crest.jpg` — project-bundled artwork.
 
-Dependencies are referenced through Gradle and are downloaded during sync; they are not vendored into the project archive.
+## UI & HUD Vector Icons
+- All 29 SVG files (`assets/ui/icons/*.svg`) and 29 matching Android VectorDrawables (`feature/gameplay/src/main/res/drawable/ic_*.xml`) are original project-authored vector graphics (`CC0-1.0`).
 
-## Bundled original assets
+## Audio Assets
+- All 20 bundled `.wav` stems are self-contained inside the repository; no external streaming audio URLs or third-party proprietary music libraries are linked.
 
-The current GLB blockouts and WAV effects/music were created for this project. These are prototype-level original assets, not third-party ripped assets. The GLB models are low-detail, unrigged blockouts. The WAV tracks are prototype generated recordings and not a finished professional score or dialogue cast.
+## Fonts
+- `app/src/main/res/font/amiri.ttf` — Amiri (SIL Open Font License 1.1)
+- `app/src/main/res/font/cairo.ttf` — Cairo (SIL Open Font License 1.1)
+- `app/src/main/res/font/cinzel.ttf` — Cinzel (SIL Open Font License 1.1)
 
-Audio files currently bundled in `core/audio/src/main/res/raw/`:
-`boss_theme`, `cloak_reveal_theme`, `combat_theme`, `drowned_mines`, `escape_theme`, `exploration_theme`, `footstep_stone`, `forest_night`, `frozen_wind`, `menu_theme`, `prison_drone`, `prison_theme`, `rain_storm`, `shadow_magic`, `stealth_theme`, `sword_hit`, `sword_swing`, `ui_select`.
-
-## External source review
-
-See `ASSET_SOURCES.md` and `LICENSE_AUDIT.md`. The exact individual file license must be recorded before download. No third-party asset packs have been imported into this project milestone.
-
-## Import record requirements
-
-For each external asset, record creator, exact source page, file URL if permitted, exact license and version, license URL, attribution, allowed commercial usage, redistribution limits, changes, download date and SHA-256. Preserve license/readme/credit documents beside the asset. The download script refuses an unreviewed asset and refuses to overwrite an existing destination.
+## Runtime Libraries
+- Kotlin, AndroidX, Jetpack Compose, Material 3, DataStore, Lifecycle (`Apache-2.0`).
+- OpenGL ES 2.0/3.0 is provided natively by the Android OS (`minSdk 24–37`); no proprietary 3D engine runtime license is required.

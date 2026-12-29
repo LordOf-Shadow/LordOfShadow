@@ -50,7 +50,12 @@ class GameSimulationTest {
         val parried = GameSimulation.triggerParry(start).state
         assertTrue(parried.player.parryTimer > 0f)
 
-        val dodged = GameSimulation.triggerDash(start, GameLanguage.AR).state
+        val dashed = GameSimulation.triggerDash(start, GameLanguage.AR).state
+        assertTrue(dashed.player.dashTimer > 0f)
+        assertTrue(dashed.player.invulnTimer > 0f)
+
+        val lockedStart = start.copy(player = start.player.copy(dashUnlocked = false))
+        val dodged = GameSimulation.triggerDash(lockedStart, GameLanguage.AR).state
         assertTrue(dodged.player.dodgeTimer > 0f)
         assertTrue(dodged.player.invulnTimer > 0f)
     }

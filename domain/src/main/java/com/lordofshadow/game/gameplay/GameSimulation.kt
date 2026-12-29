@@ -17,9 +17,11 @@ object GameSimulation {
     private const val GUARD_RADIUS = 19f
     private const val BOSS_RADIUS = 26f
     private const val WALK_SPEED = 192f
+    private const val SPRINT_SPEED = 278f
     private const val CROUCH_SPEED = 108f
     private const val DODGE_SPEED = 390f
     private const val DASH_SPEED = 540f
+    private const val SHADOW_STRIKE_SPEED = 490f
     private const val GUARD_PATROL_SPEED = 78f
     private const val GUARD_INVESTIGATE_SPEED = 108f
     private const val GUARD_CHASE_SPEED = 148f
@@ -60,22 +62,34 @@ object GameSimulation {
         val dodgeTimer = (p.dodgeTimer - dt).coerceAtLeast(0f)
         val dashTimer = (p.dashTimer - dt).coerceAtLeast(0f)
         val dashCooldown = (p.dashCooldown - dt).coerceAtLeast(0f)
+        val shadowStrikeTimer = (p.shadowStrikeTimer - dt).coerceAtLeast(0f)
+        val shadowStrikeCooldown = (p.shadowStrikeCooldown - dt).coerceAtLeast(0f)
+        val shadowCloakActiveTimer = (p.shadowCloakActiveTimer - dt).coerceAtLeast(0f)
+        val shadowCloakCooldown = (p.shadowCloakCooldown - dt).coerceAtLeast(0f)
+        val shadowSenseTimer = (p.shadowSenseTimer - dt).coerceAtLeast(0f)
+        val shadowSenseCooldown = (p.shadowSenseCooldown - dt).coerceAtLeast(0f)
+        val potionCooldown = (p.potionCooldown - dt).coerceAtLeast(0f)
+        val hitFlashTimer = (p.hitFlashTimer - dt).coerceAtLeast(0f)
+        val interactTimer = (p.interactTimer - dt).coerceAtLeast(0f)
         val invulnTimer = (p.invulnTimer - dt).coerceAtLeast(0f)
         val energy = (p.energy + dt * 19f).coerceAtMost(p.maxEnergy)
 
         val inputLen = sqrt(moveX * moveX + moveY * moveY).coerceAtMost(1f)
+        val sprinting = !p.isCrouching && inputLen > 0.88f && energy > 5f
         val moveSpeed = when {
+            shadowStrikeTimer > 0f -> SHADOW_STRIKE_SPEED
             dashTimer > 0f -> DASH_SPEED
             dodgeTimer > 0f -> DODGE_SPEED
             parryTimer > 0f -> 58f
             p.isCrouching -> CROUCH_SPEED
+            sprinting -> SPRINT_SPEED
             else -> WALK_SPEED
         }
 
         val dirX: Float
         val dirY: Float
         val nextFacing: Float
-        if (dashTimer > 0f || dodgeTimer > 0f) {
+        if (dashTimer > 0f || dodgeTimer > 0f || shadowStrikeTimer > 0f) {
             dirX = cos(p.facingAngle)
             dirY = sin(p.facingAngle)
             nextFacing = p.facingAngle
@@ -100,9 +114,19 @@ object GameSimulation {
         val actualSpeed = sqrt((resolvedX - p.x) * (resolvedX - p.x) + (resolvedY - p.y) * (resolvedY - p.y)) /
             dt.coerceAtLeast(0.001f)
 
+        // Smooth elevation along the eastern Prison staircase leading to the violet portal
+        val targetHeight = if (current.region == GameRegion.PRISON && resolvedY in 350f..520f) {
+            when {
+                resolvedX >= 1110f -> 1.8f
+                resolvedX >= 990f -> ((resolvedX - 990f) / 120f) * 1.8f
+                else -> 0f
+            }
+        } else 0f
+        val nextYHeight = p.yHeight + (targetHeight - p.yHeight) * (dt * 10f).coerceAtMost(1f)
+
         var stepTimer = p.stepTimer - dt
         if (actualSpeed > 35f && !p.isCrouching && dashTimer <= 0f && dodgeTimer <= 0f && stepTimer <= 0f) {
-            stepTimer = 0.34f
+            stepTimer = if (sprinting) 0.25f else 0.34f
             events += if (current.region == GameRegion.CRYPT) AudioCue.SFX_FOOTSTEP_STONE else AudioCue.SFX_FOOTSTEP
         }
 
@@ -113,14 +137,21 @@ object GameSimulation {
             dashTimer = dashTimer,
             dodgeTimer = dodgeTimer,
             parryTimer = parryTimer,
-            comboStep = comboStep
+            comboStep = comboStep,
+            isSprinting = sprinting,
+            shadowStrikeTimer = shadowStrikeTimer,
+            hitFlashTimer = hitFlashTimer,
+            interactTimer = interactTimer,
+            isDead = p.health <= 0f
         )
 
         p = p.copy(
             x = resolvedX,
             y = resolvedY,
+            yHeight = nextYHeight,
             facingAngle = nextFacing,
             speed = actualSpeed,
+            isSprinting = sprinting,
             energy = energy,
             attackTimer = attackTimer,
             attackCooldown = attackCooldown,
@@ -132,6 +163,15 @@ object GameSimulation {
             dodgeTimer = dodgeTimer,
             dashTimer = dashTimer,
             dashCooldown = dashCooldown,
+            shadowStrikeTimer = shadowStrikeTimer,
+            shadowStrikeCooldown = shadowStrikeCooldown,
+            shadowCloakActiveTimer = shadowCloakActiveTimer,
+            shadowCloakCooldown = shadowCloakCooldown,
+            shadowSenseTimer = shadowSenseTimer,
+            shadowSenseCooldown = shadowSenseCooldown,
+            potionCooldown = potionCooldown,
+            hitFlashTimer = hitFlashTimer,
+            interactTimer = interactTimer,
             invulnTimer = invulnTimer,
             stepTimer = stepTimer,
             animState = animState
@@ -342,7 +382,7 @@ object GameSimulation {
                     targetX = p.x,
                     targetY = p.y,
                     targetCrouching = p.isCrouching,
-                    targetCloaked = p.hasCloak,
+                    targetCloaked = p.hasCloak || p.shadowCloakActiveTimer > 0f,
                     hasLineOfSight = los,
                     noiseX = distractPos?.x,
                     noiseY = distractPos?.y
@@ -477,7 +517,7 @@ object GameSimulation {
 
         if (hitDamage > 0f) {
             val newHealth = (p.health - hitDamage).coerceAtLeast(0f)
-            p = p.copy(health = newHealth, invulnTimer = 0.85f)
+            p = p.copy(health = newHealth, invulnTimer = 0.85f, hitFlashTimer = 0.28f)
             spawnedFloats += FloatingText(
                 nextFloatId++,
                 "-${hitDamage.toInt()}",
@@ -799,12 +839,41 @@ object GameSimulation {
         val p = current.player
         val playerPos = Vec2(p.x, p.y)
 
+        // 0. Metal fragment pickup (Mission step 1)
+        val frag = current.metalFragmentPosition
+        if (frag != null && !p.metalFragmentCollected && playerPos.distanceTo(frag) < 82f) {
+            val np = p.copy(
+                metalFragmentCollected = true,
+                gold = p.gold + 35,
+                xp = p.xp + 40,
+                interactTimer = 0.35f
+            )
+            val next = current.copy(
+                player = np,
+                metalFragmentPosition = null,
+                checkpointFlashTimer = 2.0f,
+                objectiveText = WorldBlueprint.prisonObjective(np.hasKey, current.gateOpened, current.bossDefeated, language, true),
+                dialogue = DialogueCue(
+                    speaker = if (isAr) "آدم" else "Adam",
+                    text = if (isAr) "قطعة معدن حادة… تصلح لتشتيت الحارس أو فتح المزلاج." else "A sharp metal fragment… useful to distract the guard or pry the lock.",
+                    remainingSeconds = 4.2f
+                )
+            )
+            return SimulationResult(
+                state = next,
+                events = listOf(AudioCue.SFX_UI_SELECT),
+                checkpointToSave = snapshot(next)
+            )
+        }
+
         // 1. Royal decree evidence
         val ev = current.evidencePosition
         if (ev != null && !current.evidenceRead && playerPos.distanceTo(ev) < 78f) {
-            val cp = snapshot(current.copy(evidenceRead = true))
+            val np = p.copy(gold = p.gold + 50, shadowShards = p.shadowShards + 5, interactTimer = 0.35f)
+            val cp = snapshot(current.copy(player = np, evidenceRead = true))
             return SimulationResult(
                 state = current.copy(
+                    player = np,
                     evidenceRead = true,
                     checkpointFlashTimer = 2.0f,
                     dialogue = DialogueCue(
@@ -964,9 +1033,150 @@ object GameSimulation {
         return SimulationResult(current)
     }
 
+    fun triggerShadowStrike(current: WorldState, language: GameLanguage = GameLanguage.AR): SimulationResult {
+        if (current.screenMode != GameScreenMode.PLAYING) return SimulationResult(current)
+        val p = current.player
+        if (p.shadowStrikeCooldown > 0f || p.energy < 30f) return SimulationResult(current)
+        val isAr = language == GameLanguage.AR
+        val reach = 175f
+        var hitAny = false
+        var bossJustDefeated = false
+        var nextFloatId = current.nextFloatingId
+        val newFloats = mutableListOf<FloatingText>()
+
+        val newGuards = current.guards.map { g ->
+            if (!g.alive) return@map g
+            val dist = Vec2(p.x, p.y).distanceTo(Vec2(g.x, g.y))
+            if (dist <= reach) {
+                hitAny = true
+                val dmg = 62f
+                val nh = (g.health - dmg).coerceAtLeast(0f)
+                val dead = nh <= 0f
+                if (dead && g.isBoss) bossJustDefeated = true
+                newFloats += FloatingText(
+                    id = nextFloatId++,
+                    text = if (isAr) "ضربة ظل ${dmg.toInt()}!" else "SHADOW ${dmg.toInt()}!",
+                    x = g.x,
+                    y = g.y - 36f,
+                    remainingSeconds = 1.0f,
+                    isCritical = true
+                )
+                g.copy(
+                    health = nh,
+                    alive = !dead,
+                    stunnedTimer = if (!g.isBoss) 1.8f else g.stunnedTimer,
+                    alertState = if (!g.isBoss) AlertState.STUNNED else g.alertState
+                )
+            } else g
+        }
+        val np = p.copy(
+            energy = (p.energy - 30f).coerceAtLeast(0f),
+            shadowStrikeTimer = 0.24f,
+            shadowStrikeCooldown = 4.2f,
+            invulnTimer = 0.30f,
+            shadowShards = if (hitAny) p.shadowShards + 2 else p.shadowShards,
+            gold = if (bossJustDefeated) p.gold + 300 else p.gold,
+            level = if (bossJustDefeated) p.level + 1 else p.level
+        )
+        val events = mutableListOf(AudioCue.SFX_SHADOW_MAGIC)
+        if (hitAny) events += AudioCue.SFX_SWORD_HIT
+        val nextBossDefeated = current.bossDefeated || bossJustDefeated
+        val next = current.copy(
+            player = np,
+            guards = newGuards,
+            bossDefeated = nextBossDefeated,
+            bossEncounterActive = if (bossJustDefeated) false else current.bossEncounterActive,
+            slashArcs = current.slashArcs + SlashArc(p.x, p.y, p.facingAngle, 1.0f, isHeavy = true),
+            ripples = current.ripples + NoiseRipple(p.x, p.y, 26f, 1.0f, isShadow = true),
+            floatingTexts = current.floatingTexts + newFloats,
+            nextFloatingId = nextFloatId,
+            cameraShake = if (hitAny) 0.72f else 0.35f,
+            objectiveText = if (current.region == GameRegion.PRISON) {
+                WorldBlueprint.prisonObjective(np.hasKey, current.gateOpened, nextBossDefeated, language, np.metalFragmentCollected)
+            } else current.objectiveText
+        )
+        return SimulationResult(next, events, if (bossJustDefeated) snapshot(next) else null)
+    }
+
+    fun triggerShadowCloak(current: WorldState, language: GameLanguage = GameLanguage.AR): SimulationResult {
+        if (current.screenMode != GameScreenMode.PLAYING) return SimulationResult(current)
+        val p = current.player
+        if (p.shadowCloakCooldown > 0f || p.energy < 24f) return SimulationResult(current)
+        val isAr = language == GameLanguage.AR
+        return SimulationResult(
+            state = current.copy(
+                player = p.copy(
+                    energy = (p.energy - 24f).coerceAtLeast(0f),
+                    shadowCloakActiveTimer = 5.0f,
+                    shadowCloakCooldown = 9.0f,
+                    isCrouching = true
+                ),
+                ripples = current.ripples + NoiseRipple(p.x, p.y, 18f, 0.85f, isShadow = true),
+                dialogue = DialogueCue(
+                    speaker = if (isAr) "آدم" else "Adam",
+                    text = if (isAr) "تلاشى جسدك في الظلام لمدة 5 ثوانٍ." else "You vanish into shadow for 5 seconds.",
+                    remainingSeconds = 2.4f
+                )
+            ),
+            events = listOf(AudioCue.SFX_SHADOW_MAGIC)
+        )
+    }
+
+    fun triggerShadowDetection(current: WorldState): SimulationResult {
+        if (current.screenMode != GameScreenMode.PLAYING) return SimulationResult(current)
+        val p = current.player
+        if (p.shadowSenseCooldown > 0f || p.energy < 15f) return SimulationResult(current)
+        return SimulationResult(
+            state = current.copy(
+                player = p.copy(
+                    energy = (p.energy - 15f).coerceAtLeast(0f),
+                    shadowSenseTimer = 6.0f,
+                    shadowSenseCooldown = 7.5f
+                ),
+                ripples = current.ripples + NoiseRipple(p.x, p.y, 40f, 0.95f, isShadow = true)
+            ),
+            events = listOf(AudioCue.SFX_SHADOW_MAGIC)
+        )
+    }
+
+    fun usePotion(current: WorldState, language: GameLanguage = GameLanguage.AR): SimulationResult {
+        if (current.screenMode != GameScreenMode.PLAYING) return SimulationResult(current)
+        val p = current.player
+        if (p.potions <= 0 || p.potionCooldown > 0f || (p.health >= p.maxHealth && p.energy >= p.maxEnergy)) {
+            return SimulationResult(current)
+        }
+        val isAr = language == GameLanguage.AR
+        val healAmt = 45f
+        val newHp = (p.health + healAmt).coerceAtMost(p.maxHealth)
+        val newMp = (p.energy + 35f).coerceAtMost(p.maxEnergy)
+        return SimulationResult(
+            state = current.copy(
+                player = p.copy(
+                    health = newHp,
+                    energy = newMp,
+                    potions = p.potions - 1,
+                    potionCooldown = 1.2f
+                ),
+                floatingTexts = current.floatingTexts + FloatingText(
+                    id = current.nextFloatingId,
+                    text = if (isAr) "+${(newHp - p.health).toInt()} شفاء" else "+${(newHp - p.health).toInt()} HP",
+                    x = p.x,
+                    y = p.y - 32f,
+                    remainingSeconds = 1.0f,
+                    isHeal = true
+                ),
+                nextFloatingId = current.nextFloatingId + 1
+            ),
+            events = listOf(AudioCue.SFX_UI_SELECT)
+        )
+    }
+
     fun resolveInteractPrompt(state: WorldState, language: GameLanguage = GameLanguage.AR): InteractPrompt? {
         val isAr = language == GameLanguage.AR
         val pos = Vec2(state.player.x, state.player.y)
+        state.metalFragmentPosition?.takeIf { !state.player.metalFragmentCollected && pos.distanceTo(it) < 82f }?.let {
+            return InteractPrompt(if (isAr) "أخذ قطعة المعدن" else "Take Metal Fragment", it.x, it.y)
+        }
         state.evidencePosition?.takeIf { !state.evidenceRead && pos.distanceTo(it) < 78f }?.let {
             return InteractPrompt(if (isAr) "قراءة المرسوم" else "Read Decree", it.x, it.y)
         }
@@ -1000,6 +1210,8 @@ object GameSimulation {
         region = state.region,
         playerX = state.player.x,
         playerY = state.player.y,
+        playerHealth = state.player.health,
+        metalFragmentCollected = state.player.metalFragmentCollected,
         hasKey = state.player.hasKey,
         gateOpened = state.gateOpened,
         evidenceRead = state.evidenceRead,
@@ -1007,6 +1219,10 @@ object GameSimulation {
         activatedSealIds = state.seals.filter { it.activated }.map { it.id }.toSet(),
         hasCloak = state.player.hasCloak,
         dashUnlocked = state.player.dashUnlocked,
+        level = state.player.level,
+        gold = state.player.gold,
+        shadowShards = state.player.shadowShards,
+        potions = state.player.potions,
         hasSavedProgress = true
     )
 }

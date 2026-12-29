@@ -6,10 +6,14 @@ import kotlin.math.sin
 import kotlin.math.sqrt
 
 enum class AlertState {
+    IDLE,
     PATROL,
     SUSPICIOUS,
     INVESTIGATING,
+    SEARCH,
     CHASING,
+    ATTACK,
+    RETURN_TO_PATROL,
     STUNNED
 }
 
@@ -42,15 +46,15 @@ object GuardPerception {
         val dy = input.targetY - input.guardY
         val dist = sqrt(dx * dx + dy * dy)
         val effectiveRange = when {
-            input.targetCloaked -> input.visionRange * 0.42f
-            input.targetCrouching -> input.visionRange * 0.65f
+            input.targetCloaked -> input.visionRange * 0.28f
+            input.targetCrouching -> input.visionRange * 0.62f
             else -> input.visionRange
         }
         var sees = false
         if (input.hasLineOfSight && dist <= effectiveRange) {
             val angleToTarget = atan2(dy, dx)
             val diff = normalizeAngle(angleToTarget - input.facingAngle)
-            if (kotlin.math.abs(diff) <= input.halfFovRadians || dist < 44f) {
+            if (kotlin.math.abs(diff) <= input.halfFovRadians || (dist < 42f && !input.targetCloaked)) {
                 sees = true
             }
         }

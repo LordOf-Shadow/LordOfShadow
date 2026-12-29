@@ -1,0 +1,21 @@
+{
+  "workflow": "Metallic-Roughness (glTF 2.0)",
+  "required_maps": [
+    "basecolor",
+    "normal",
+    "roughness",
+    "metallic",
+    "ao",
+    "emissive"
+  ],
+  "optional_maps": [
+    "opacity"
+  ],
+  "color_space": {
+    "basecolor": "sRGB",
+    "emissive": "sRGB",
+    "normal": "Non-Color",
+    "metallic_roughness": "Non-Color",
+    "ao": "Non-Color"
+  }
+}

@@ -77,6 +77,46 @@ class ShadowAudioController(
         }
 
     var sfxEnabled: Boolean = true
+    var dialogueEnabled: Boolean = true
+
+    var masterVolume: Float = 1.0f
+        set(value) {
+            field = value.coerceIn(0f, 1f)
+            applyMusicGain()
+            applyAmbientGain()
+        }
+
+    var musicVolume: Float = 0.72f
+        set(value) {
+            field = value.coerceIn(0f, 1f)
+            applyMusicGain()
+        }
+
+    var ambienceVolume: Float = 0.50f
+        set(value) {
+            field = value.coerceIn(0f, 1f)
+            applyAmbientGain()
+        }
+
+    var sfxVolume: Float = 0.85f
+        set(value) {
+            field = value.coerceIn(0f, 1f)
+        }
+
+    var dialogueVolume: Float = 0.90f
+        set(value) {
+            field = value.coerceIn(0f, 1f)
+        }
+
+    private fun applyMusicGain() {
+        val gain = musicVolume * masterVolume * 0.70f
+        runCatching { musicPlayer?.setVolume(gain, gain) }.onFailure { Log.w("ShadowAudio", "${it.message}") }
+    }
+
+    private fun applyAmbientGain() {
+        val gain = ambienceVolume * masterVolume * 0.55f
+        runCatching { ambientPlayer?.setVolume(gain, gain) }.onFailure { Log.w("ShadowAudio", "${it.message}") }
+    }
 
     init {
         val attrs = AudioAttributes.Builder()
@@ -107,7 +147,8 @@ class ShadowAudioController(
             musicPlayer?.release()
             musicPlayer = MediaPlayer.create(context, resId)?.apply {
                 isLooping = track != MusicTrack.CLOAK_REVEAL
-                setVolume(0.50f, 0.50f)
+                val gain = musicVolume * 0.70f
+                setVolume(gain, gain)
                 start()
             }
         }.onFailure {
@@ -124,7 +165,8 @@ class ShadowAudioController(
             ambientPlayer?.release()
             ambientPlayer = MediaPlayer.create(context, resId)?.apply {
                 isLooping = true
-                setVolume(0.30f, 0.30f)
+                val gain = ambienceVolume * 0.55f
+                setVolume(gain, gain)
                 start()
             }
         }.onFailure {
@@ -135,11 +177,12 @@ class ShadowAudioController(
     fun playSfx(effect: SfxEffect) {
         if (!sfxEnabled) return
         val soundId = loadedSfx[effect] ?: return
-        val vol = when (effect) {
-            SfxEffect.FOOTSTEP, SfxEffect.FOOTSTEP_STONE -> 0.44f
-            SfxEffect.UI_SELECT -> 0.55f
-            else -> 0.80f
+        val baseVol = when (effect) {
+            SfxEffect.FOOTSTEP, SfxEffect.FOOTSTEP_STONE -> 0.52f
+            SfxEffect.UI_SELECT -> 0.65f
+            else -> 0.92f
         }
+        val vol = (baseVol * sfxVolume * masterVolume).coerceIn(0f, 1f)
         runCatching {
             soundPool?.play(soundId, vol, vol, 1, 0, 1.0f)
         }.onFailure {

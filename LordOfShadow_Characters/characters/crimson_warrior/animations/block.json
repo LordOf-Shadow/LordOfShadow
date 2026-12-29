@@ -1,0 +1,19 @@
+{
+  "name": "Block",
+  "category": "combat",
+  "duration": 0.8,
+  "times": [
+    0.0,
+    0.2,
+    0.4,
+    0.6,
+    0.8
+  ],
+  "bones_animated": [
+    "chest",
+    "upper_arm_r",
+    "forearm_r",
+    "upper_arm_l",
+    "forearm_l"
+  ]
+}

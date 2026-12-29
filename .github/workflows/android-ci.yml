@@ -85,6 +85,17 @@ jobs:
           core/engine/src/main/java/com/lordofshadow/core/engine/FrameClock.kt
           core/engine/src/test/java/com/lordofshadow/core/engine/FrameClockTest.kt
           core/graphics/src/main/java/com/lordofshadow/core/graphics/ShadowWorldCanvas.kt
+          core/graphics/src/main/java/com/lordofshadow/core/graphics/gl/CharacterViewer3DView.kt
+          core/graphics/src/main/java/com/lordofshadow/core/graphics/gl/GlbAssetLoader.kt
+          core/graphics/src/main/java/com/lordofshadow/core/graphics/gl/GlbCharacterParser.kt
+          core/graphics/src/main/java/com/lordofshadow/core/graphics/gl/Shadow3DMeshes.kt
+          core/graphics/src/main/java/com/lordofshadow/core/graphics/gl/Shadow3DShaders.kt
+          core/graphics/src/main/java/com/lordofshadow/core/graphics/gl/ShadowProceduralTextures.kt
+          core/graphics/src/main/java/com/lordofshadow/core/graphics/gl/ShadowWorld3DRenderer.kt
+          core/graphics/src/main/java/com/lordofshadow/core/graphics/gl/ShadowWorld3DView.kt
+          core/graphics/src/main/java/com/lordofshadow/core/graphics/gl/ThirdPersonCamera.kt
+          core/graphics/src/test/java/com/lordofshadow/core/graphics/gl/CharacterPipelineTest.kt
+          core/graphics/src/test/java/com/lordofshadow/core/graphics/gl/ThirdPersonEngineTest.kt
           core/input/src/main/java/com/lordofshadow/core/input/TouchInputMapper.kt
           core/input/src/test/java/com/lordofshadow/core/input/TouchInputMapperTest.kt
           core/physics/src/main/java/com/lordofshadow/game/world/CollisionResolver.kt
@@ -96,9 +107,29 @@ jobs:
           domain/src/main/java/com/lordofshadow/game/gameplay/GameSimulation.kt
           domain/src/main/java/com/lordofshadow/game/gameplay/WorldBlueprint.kt
           domain/src/test/java/com/lordofshadow/game/gameplay/GameSimulationTest.kt
+          domain/src/test/java/com/lordofshadow/game/gameplay/TpsSystemsTest.kt
           feature/gameplay/src/main/java/com/lordofshadow/feature/gameplay/GameStrings.kt
           feature/gameplay/src/main/java/com/lordofshadow/feature/gameplay/LordOfShadowGameRoot.kt
           feature/gameplay/src/main/java/com/lordofshadow/feature/gameplay/ShadowTheme.kt
+          feature/gameplay/src/main/java/com/lordofshadow/feature/gameplay/config/SocialLinksConfig.kt
+          feature/gameplay/src/main/java/com/lordofshadow/feature/gameplay/ui/components/AnimatedBackground.kt
+          feature/gameplay/src/main/java/com/lordofshadow/feature/gameplay/ui/components/FantasyButton.kt
+          feature/gameplay/src/main/java/com/lordofshadow/feature/gameplay/ui/components/GameLogo.kt
+          feature/gameplay/src/main/java/com/lordofshadow/feature/gameplay/ui/components/GoldDivider.kt
+          feature/gameplay/src/main/java/com/lordofshadow/feature/gameplay/ui/components/UtilityIconButton.kt
+          feature/gameplay/src/main/java/com/lordofshadow/feature/gameplay/ui/components/VersionLabel.kt
+          feature/gameplay/src/main/java/com/lordofshadow/feature/gameplay/ui/dialogs/CharacterGalleryDialog.kt
+          feature/gameplay/src/main/java/com/lordofshadow/feature/gameplay/ui/hud/GameplayHud.kt
+          feature/gameplay/src/main/java/com/lordofshadow/feature/gameplay/ui/mainmenu/MainMenuAnimations.kt
+          feature/gameplay/src/main/java/com/lordofshadow/feature/gameplay/ui/mainmenu/MainMenuComponents.kt
+          feature/gameplay/src/main/java/com/lordofshadow/feature/gameplay/ui/mainmenu/MainMenuDialogs.kt
+          feature/gameplay/src/main/java/com/lordofshadow/feature/gameplay/ui/mainmenu/MainMenuExtrasDialogs.kt
+          feature/gameplay/src/main/java/com/lordofshadow/feature/gameplay/ui/mainmenu/MainMenuScreen.kt
+          feature/gameplay/src/main/java/com/lordofshadow/feature/gameplay/ui/mainmenu/MainMenuState.kt
+          feature/gameplay/src/main/java/com/lordofshadow/feature/gameplay/ui/theme/GameColors.kt
+          feature/gameplay/src/main/java/com/lordofshadow/feature/gameplay/ui/theme/GameDimensions.kt
+          feature/gameplay/src/main/java/com/lordofshadow/feature/gameplay/ui/theme/GameTheme.kt
+          feature/gameplay/src/main/java/com/lordofshadow/feature/gameplay/ui/theme/GameTypography.kt
           EOF
 
           REMOVED=0
@@ -143,6 +174,7 @@ jobs:
           :core:ai:test
           :core:animation:test
           :core:assets:test
+          :core:graphics:testDebugUnitTest
           :domain:test
           :data:test
 

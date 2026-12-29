@@ -1,0 +1,77 @@
+{
+  "id": "shadow_king",
+  "name_en": "The Shadow King",
+  "name_ar": "\u0645\u0644\u0643 \u0627\u0644\u0638\u0644\u0627\u0644",
+  "archetype": "royal_sovereign",
+  "personality": "Authoritative, intimidating, intelligent, experienced",
+  "special_ability": "Sovereign Shadow Command",
+  "reference_image": "public/assets/aistudio/file_00000000b45c91f4bcc4a74a3d3c18de_8396e62d.png",
+  "height_meters": 1.92,
+  "bone_count": 40,
+  "animation_count": 21,
+  "facial_expressions": [
+    "Neutral",
+    "Happy",
+    "Angry",
+    "Sad",
+    "Surprised",
+    "Fearful",
+    "Determined",
+    "Speaking",
+    "Shouting",
+    "Pain",
+    "Blink_L",
+    "Blink_R",
+    "Jaw_Open"
+  ],
+  "lods": [
+    {
+      "lod": 0,
+      "file": "LordOfShadow_Characters/characters/shadow_king/model/shadow_king_lod0.glb",
+      "bytes": 2105420,
+      "vertices": 4351,
+      "triangles": 5578,
+      "submeshes": 11,
+      "morph_targets": 12,
+      "bones": 40,
+      "animations": 21
+    },
+    {
+      "lod": 1,
+      "file": "LordOfShadow_Characters/characters/shadow_king/model/shadow_king_lod1.glb",
+      "bytes": 1964012,
+      "vertices": 2816,
+      "triangles": 3156,
+      "submeshes": 11,
+      "morph_targets": 12,
+      "bones": 40,
+      "animations": 21
+    },
+    {
+      "lod": 2,
+      "file": "LordOfShadow_Characters/characters/shadow_king/model/shadow_king_lod2.glb",
+      "bytes": 770752,
+      "vertices": 2418,
+      "triangles": 2540,
+      "submeshes": 11,
+      "morph_targets": 12,
+      "bones": 40,
+      "animations": 21
+    }
+  ],
+  "materials": [
+    "skin",
+    "hair",
+    "inner",
+    "cloak",
+    "armor",
+    "metal",
+    "leather",
+    "boots",
+    "gem",
+    "weapon",
+    "fur"
+  ],
+  "texture_count": 77,
+  "license": "CC0-1.0 (Original Project Asset)"
+}

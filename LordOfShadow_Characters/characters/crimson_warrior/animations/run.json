@@ -1,0 +1,30 @@
+{
+  "name": "Run",
+  "category": "movement",
+  "duration": 0.72,
+  "times": [
+    0.0,
+    0.09,
+    0.18,
+    0.27,
+    0.36,
+    0.45,
+    0.54,
+    0.63,
+    0.72
+  ],
+  "bones_animated": [
+    "pelvis",
+    "spine_02",
+    "thigh_l",
+    "calf_l",
+    "thigh_r",
+    "calf_r",
+    "upper_arm_l",
+    "forearm_l",
+    "upper_arm_r",
+    "forearm_r",
+    "cloak_01",
+    "cloak_02"
+  ]
+}

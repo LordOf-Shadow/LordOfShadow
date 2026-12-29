@@ -137,24 +137,51 @@ fun ShadowWorldCanvas(
 @Composable
 fun ShadowMiniMap(
     world: WorldState,
+    cameraYawRadians: Float = 0f,
     modifier: Modifier = Modifier
 ) {
+    val labelPaint = remember {
+        Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            textAlign = Paint.Align.CENTER
+            textSize = 22f
+            color = android.graphics.Color.rgb(236, 204, 128)
+            typeface = Typeface.create(Typeface.SERIF, Typeface.BOLD)
+            setShadowLayer(4f, 0f, 1f, android.graphics.Color.BLACK)
+        }
+    }
+
     Canvas(
         modifier = modifier
-            .size(width = 122.dp, height = 74.dp)
-            .clip(RoundedCornerShape(10.dp))
-            .background(Color(0xCC0F0D14))
-            .border(1.dp, GoldAccent.copy(alpha = 0.45f), RoundedCornerShape(10.dp))
+            .size(106.dp)
+            .clip(androidx.compose.foundation.shape.CircleShape)
+            .background(Color(0xDD0B0910))
+            .border(2.dp, GoldAccent.copy(alpha = 0.85f), androidx.compose.foundation.shape.CircleShape)
     ) {
-        val sx = size.width / world.region.worldWidth
-        val sy = size.height / world.region.worldHeight
+        val cx = size.width * 0.5f
+        val cy = size.height * 0.5f
+        val mapScale = 0.14f // local radar magnification around player
 
-        // Walls
+        // Inner antique ring
+        drawCircle(
+            color = GoldAccent.copy(alpha = 0.25f),
+            radius = size.minDimension * 0.44f,
+            center = Offset(cx, cy),
+            style = Stroke(width = 1.5f)
+        )
+
+        val px = world.player.x
+        val py = world.player.y
+
+        // Walls translated relative to Adam
         for (wall in world.walls) {
+            val l = cx + (wall.left - px) * mapScale
+            val t = cy + (wall.top - py) * mapScale
+            val r = cx + (wall.right - px) * mapScale
+            val b = cy + (wall.bottom - py) * mapScale
             drawRect(
-                color = Color(0xFF474052),
-                topLeft = Offset(wall.left * sx, wall.top * sy),
-                size = Size((wall.right - wall.left) * sx, (wall.bottom - wall.top) * sy)
+                color = Color(0xFF4B4457),
+                topLeft = Offset(l, t),
+                size = Size((r - l).coerceAtLeast(1.5f), (b - t).coerceAtLeast(1.5f))
             )
         }
 
@@ -162,63 +189,61 @@ fun ShadowMiniMap(
         world.lockedGateBounds?.let { g ->
             drawRect(
                 color = AlertRed,
-                topLeft = Offset(g.left * sx, g.top * sy),
-                size = Size(maxOf(2f, (g.right - g.left) * sx), (g.bottom - g.top) * sy)
+                topLeft = Offset(cx + (g.left - px) * mapScale, cy + (g.top - py) * mapScale),
+                size = Size(((g.right - g.left) * mapScale).coerceAtLeast(2.5f), (g.bottom - g.top) * mapScale)
             )
         }
 
-        // Key / Evidence / Seals / Altar
-        world.keyPosition?.let {
-            drawCircle(GoldBright, radius = 3.2f, center = Offset(it.x * sx, it.y * sy))
+        // Key / Fragment / Portal / Seals
+        world.metalFragmentPosition?.let {
+            drawCircle(Color(0xFFD5DCF0), radius = 3.2f, center = Offset(cx + (it.x - px) * mapScale, cy + (it.y - py) * mapScale))
         }
-        world.evidencePosition?.takeIf { !world.evidenceRead }?.let {
-            drawCircle(GoldAccent.copy(alpha = 0.8f), radius = 2.4f, center = Offset(it.x * sx, it.y * sy))
+        world.keyPosition?.let {
+            drawCircle(GoldBright, radius = 4.0f, center = Offset(cx + (it.x - px) * mapScale, cy + (it.y - py) * mapScale))
+        }
+        world.exitPosition?.let {
+            drawCircle(VioletShadow, radius = 4.8f, center = Offset(cx + (it.x - px) * mapScale, cy + (it.y - py) * mapScale))
         }
         for (s in world.seals) {
             drawCircle(
                 color = if (s.activated) VioletShadow else GoldAccent,
-                radius = 3.0f,
-                center = Offset(s.x * sx, s.y * sy)
-            )
-        }
-        world.cloakPedestalPosition?.let {
-            drawCircle(
-                color = if (world.seals.all { s -> s.activated }) VioletShadow else Color(0xFF7B728F),
-                radius = 3.6f,
-                center = Offset(it.x * sx, it.y * sy)
-            )
-        }
-        world.exitPosition?.let {
-            drawCircle(
-                color = if (world.gateOpened) VioletShadow else Color(0xFF6B5C87),
-                radius = 3.4f,
-                center = Offset(it.x * sx, it.y * sy),
-                style = Stroke(width = 1.4f)
+                radius = 3.8f,
+                center = Offset(cx + (s.x - px) * mapScale, cy + (s.y - py) * mapScale)
             )
         }
 
-        // Guards & Boss
+        // Enemies & Warden Boss
         for (g in world.guards) {
             if (!g.alive) continue
-            val c = when {
-                g.isBoss -> Color(0xFFFF385C)
-                g.alertState == AlertState.CHASING -> AlertRed
-                g.alertState == AlertState.INVESTIGATING || g.alertState == AlertState.SUSPICIOUS -> AlertAmber
-                else -> Color(0xFFD98757)
-            }
+            val gx = cx + (g.x - px) * mapScale
+            val gy = cy + (g.y - py) * mapScale
             drawCircle(
-                color = c,
-                radius = if (g.isBoss) 4.4f else 2.6f,
-                center = Offset(g.x * sx, g.y * sy)
+                color = if (g.isBoss) Color(0xFFFF2442) else AlertRed,
+                radius = if (g.isBoss) 5.5f else 3.4f,
+                center = Offset(gx, gy)
             )
         }
 
-        // Player
-        drawCircle(
-            color = if (world.player.hasCloak) VioletShadow else Color.White,
-            radius = 3.4f,
-            center = Offset(world.player.x * sx, world.player.y * sy)
-        )
+        // Player golden directional arrow at radar center
+        val facingDeg = (world.player.facingAngle * 180f / PI).toFloat() + 90f
+        rotate(degrees = facingDeg, pivot = Offset(cx, cy)) {
+            val arrow = Path().apply {
+                moveTo(cx, cy - 8f)
+                lineTo(cx + 5.5f, cy + 6f)
+                lineTo(cx, cy + 3f)
+                lineTo(cx - 5.5f, cy + 6f)
+                close()
+            }
+            drawPath(arrow, color = GoldBright)
+        }
+
+        // N compass indicator
+        val nAngle = -cameraYawRadians - (PI * 0.5).toFloat()
+        val nx = cx + cos(nAngle) * (size.minDimension * 0.39f)
+        val ny = cy + sin(nAngle) * (size.minDimension * 0.39f) + 7f
+        drawIntoCanvas { canvas ->
+            canvas.nativeCanvas.drawText("N", nx, ny, labelPaint)
+        }
     }
 }
 
