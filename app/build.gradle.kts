@@ -5,12 +5,12 @@ plugins {
 
 android {
     namespace = "com.lordofshadow.game"
-    compileSdk = 37
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.lordofshadow.game"
         minSdk = 24
-        targetSdk = 37
+        targetSdk = 36
         versionCode = 3
         versionName = "0.3.0-modular"
     }
