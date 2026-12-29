@@ -2,8 +2,13 @@ name: CinematicLife Android CI
 
 on:
   push:
-    branches: [ main, master, develop ]
+    branches:
+      - main
+      - master
+      - develop
+
   pull_request:
+
   workflow_dispatch:
 
 permissions:
@@ -15,88 +20,151 @@ concurrency:
 
 jobs:
   validate-and-build:
+
+    name: Validate, Test and Build Android
+
     runs-on: ubuntu-latest
+
     timeout-minutes: 45
 
     steps:
-      # ------------------------------------------
-      # 1. Checkout repository
-      # ------------------------------------------
-      - name: Checkout
+
+      # ==================================================
+      # 1. CHECKOUT
+      # ==================================================
+
+      - name: Checkout repository
         uses: actions/checkout@v4
 
-      # ------------------------------------------
-      # 2. Java 21
-      # ------------------------------------------
+
+      # ==================================================
+      # 2. JAVA DEVELOPMENT KIT
+      # ==================================================
+
       - name: Set up JDK 21
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '21'
 
-      # ------------------------------------------
-      # 3. Android SDK
-      # ------------------------------------------
+
+      # ==================================================
+      # 3. ANDROID SDK
+      # ==================================================
+
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
 
       - name: Install Android SDK 37
-        run: sdkmanager 'platforms;android-37' 'build-tools;37.0.0' 'platform-tools'
+        run: |
+          sdkmanager \
+            'platforms;android-37' \
+            'build-tools;37.0.0' \
+            'platform-tools'
 
-      # ------------------------------------------
-      # 4. Gradle
-      # ------------------------------------------
+
+      # ==================================================
+      # 4. GRADLE CONFIGURATION
+      # ==================================================
+
       - name: Set up Gradle and cache
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Make wrapper executable
+      - name: Make Gradle wrapper executable
         run: chmod +x ./gradlew
 
-      # ------------------------------------------
-      # 5. Validate assets
-      # ------------------------------------------
+
+      # ==================================================
+      # 5. VALIDATE GAME ASSETS
+      # ==================================================
+
       - name: Validate production manifests and assets
-        run: python3 tools/validate_assets.py
+        run: |
+          python3 tools/validate_assets.py
 
-      # ------------------------------------------
-      # 6. Asset pipeline tests
-      # ------------------------------------------
+
+      # ==================================================
+      # 6. ASSET PIPELINE TESTS
+      # ==================================================
+
       - name: Test asset-pipeline safety
-        run: python3 -m unittest discover -s tools/tests -v
+        run: |
+          python3 -m unittest discover \
+            -s tools/tests \
+            -v
 
-      # ------------------------------------------
-      # 7. Gameplay smoke test
-      # ------------------------------------------
+
+      # ==================================================
+      # 7. FIX SCRIPT PERMISSIONS
+      # ==================================================
+
+      - name: Prepare smoke test scripts
+        shell: bash
+        run: |
+          set -e
+
+          echo "Preparing gameplay smoke test scripts..."
+
+          if [ ! -f "scripts/run_gameplay_smoke.sh" ]; then
+            echo "ERROR: Gameplay smoke test script not found."
+            exit 1
+          fi
+
+          if [ ! -f "scripts/run_core_systems_smoke.sh" ]; then
+            echo "ERROR: Core systems smoke test script not found."
+            exit 1
+          fi
+
+          chmod +x scripts/run_gameplay_smoke.sh
+          chmod +x scripts/run_core_systems_smoke.sh
+
+          echo "Smoke test scripts are ready."
+
+
+      # ==================================================
+      # 8. GAMEPLAY SMOKE TEST
+      # ==================================================
+
       - name: Smoke-test prison escape and progression
-        run: ./scripts/run_gameplay_smoke.sh
+        shell: bash
+        run: |
+          bash ./scripts/run_gameplay_smoke.sh
 
-      # ------------------------------------------
-      # 8. Core systems smoke test
-      # ------------------------------------------
+
+      # ==================================================
+      # 9. CORE SYSTEMS SMOKE TEST
+      # ==================================================
+
       - name: Smoke-test core services and content repository
-        run: ./scripts/run_core_systems_smoke.sh
+        shell: bash
+        run: |
+          bash ./scripts/run_core_systems_smoke.sh
 
-      # ------------------------------------------
-      # 9. JVM unit tests
-      # ------------------------------------------
+
+      # ==================================================
+      # 10. JVM UNIT TESTS
+      # ==================================================
+
       - name: Run JVM unit tests across core, domain, and data modules
-        run: >-
-          ./gradlew --no-daemon --stacktrace
-          :core:common:test
-          :core:engine:test
-          :core:input:test
-          :core:physics:test
-          :core:ai:test
-          :core:animation:test
-          :core:assets:test
-          :core:graphics:testDebugUnitTest
-          :domain:test
-          :data:test
+        shell: bash
+        run: |
+          ./gradlew --no-daemon --stacktrace \
+            :core:common:test \
+            :core:engine:test \
+            :core:input:test \
+            :core:physics:test \
+            :core:ai:test \
+            :core:animation:test \
+            :core:assets:test \
+            :core:graphics:testDebugUnitTest \
+            :domain:test \
+            :data:test
 
-      # ------------------------------------------
-      # 10. GLB failure diagnostics
-      # Runs even when JVM tests fail.
-      # ------------------------------------------
+
+      # ==================================================
+      # 11. GLB TEST FAILURE DIAGNOSTICS
+      # ==================================================
+
       - name: Print GLB Test Failure Details
         if: always()
         shell: bash
@@ -104,19 +172,22 @@ jobs:
           set -u
 
           echo "=========================================="
-          echo "LORD OF SHADOW - GLB TEST FAILURE DETAILS"
+          echo "LORD OF SHADOW - GLB TEST DIAGNOSTICS"
           echo "=========================================="
 
           REPORT_DIR="core/graphics/build/test-results/testDebugUnitTest"
 
           if [ ! -d "$REPORT_DIR" ]; then
-            echo "ERROR: Test results directory not found."
-            echo "Searching for available test reports..."
+            echo "WARNING: GLB test results directory not found."
 
-            find core/graphics/build \
-              -type d \
-              -name "test-results" \
-              -print 2>/dev/null || true
+            echo "Searching for available test result directories..."
+
+            if [ -d "core/graphics/build" ]; then
+              find core/graphics/build \
+                -type d \
+                -name "test-results" \
+                -print || true
+            fi
 
             exit 0
           fi
@@ -124,16 +195,19 @@ jobs:
           XML_COUNT=0
 
           while IFS= read -r -d '' file; do
+
             XML_COUNT=$((XML_COUNT + 1))
 
             echo ""
             echo "------------------------------------------"
-            echo "REPORT FILE: $file"
+            echo "XML REPORT: $file"
             echo "------------------------------------------"
 
             cat "$file"
 
             echo ""
+            echo "------------------------------------------"
+
           done < <(
             find "$REPORT_DIR" \
               -type f \
@@ -144,24 +218,78 @@ jobs:
           echo ""
           echo "=========================================="
           echo "XML REPORTS FOUND: $XML_COUNT"
-          echo "GLB DIAGNOSTICS COMPLETED"
           echo "=========================================="
 
-      # ------------------------------------------
-      # 11. Resolve Android dependencies
-      # ------------------------------------------
+          if [ "$XML_COUNT" -eq 0 ]; then
+            echo "WARNING: No XML reports were generated."
+          fi
+
+          echo "GLB DIAGNOSTICS COMPLETED."
+
+
+      # ==================================================
+      # 12. ANDROID DEPENDENCY RESOLUTION
+      # ==================================================
+
       - name: Resolve Android dependency graph
-        run: ./gradlew --no-daemon :app:dependencies
+        run: |
+          ./gradlew --no-daemon --stacktrace \
+            :app:dependencies
 
-      # ------------------------------------------
-      # 12. Build Debug and Release APK
-      # ------------------------------------------
+
+      # ==================================================
+      # 13. BUILD DEBUG AND RELEASE APK
+      # ==================================================
+
       - name: Assemble Android debug and release APKs
-        run: ./gradlew --no-daemon :app:assembleDebug :app:assembleRelease
+        run: |
+          ./gradlew --no-daemon --stacktrace \
+            :app:assembleDebug \
+            :app:assembleRelease
 
-      # ------------------------------------------
-      # 13. Upload Debug APK
-      # ------------------------------------------
+
+      # ==================================================
+      # 14. VERIFY APK OUTPUTS
+      # ==================================================
+
+      - name: Verify APK outputs
+        shell: bash
+        run: |
+          set -e
+
+          DEBUG_DIR="app/build/outputs/apk/debug"
+          RELEASE_DIR="app/build/outputs/apk/release"
+
+          echo "Checking Debug APK..."
+
+          if ! find "$DEBUG_DIR" -maxdepth 1 -type f -name "*.apk" | grep -q .; then
+            echo "ERROR: Debug APK was not generated."
+            exit 1
+          fi
+
+          echo "Checking Release APK..."
+
+          if ! find "$RELEASE_DIR" -maxdepth 1 -type f -name "*.apk" | grep -q .; then
+            echo "ERROR: Release APK was not generated."
+            exit 1
+          fi
+
+          echo "APK verification completed."
+
+          echo ""
+          echo "Generated APK files:"
+
+          find "$DEBUG_DIR" "$RELEASE_DIR" \
+            -maxdepth 1 \
+            -type f \
+            -name "*.apk" \
+            -print
+
+
+      # ==================================================
+      # 15. UPLOAD DEBUG APK
+      # ==================================================
+
       - name: Upload debug APK
         if: success()
         uses: actions/upload-artifact@v4
@@ -171,10 +299,12 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
-      # ------------------------------------------
-      # 14. Upload Release APK
-      # ------------------------------------------
-      - name: Upload release APK (unsigned unless signing is configured)
+
+      # ==================================================
+      # 16. UPLOAD RELEASE APK
+      # ==================================================
+
+      - name: Upload release APK
         if: success()
         uses: actions/upload-artifact@v4
         with:
