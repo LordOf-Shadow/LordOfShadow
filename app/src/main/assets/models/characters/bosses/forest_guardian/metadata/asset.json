@@ -1,0 +1,7 @@
+{
+  "id": "forest_guardian",
+  "category": "bosses",
+  "source": "GLB/enemies/antler-wraith.glb",
+  "model_path": "models/characters/bosses/forest_guardian/model/antler_wraith.glb",
+  "bytes": 4140712
+}

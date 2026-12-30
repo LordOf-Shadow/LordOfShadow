@@ -1,0 +1,272 @@
+{
+  "version": "3.0",
+  "source_repository": "https://github.com/LordOf-Shadow/LordOfShadow/tree/main/GLB",
+  "external_glb_folder_status": "Imported 19 optimized GLB models (32.99 MB) directly from GitHub GLB/ into organized character folders. 38 total valid glTF 2.0 GLB files on disk (53.62 MB). 7 oversized source GLBs (>8.5 MB each) are documented in reports/glb_import_report.json to keep the Android APK lean.",
+  "characters": [
+    {
+      "id": "adam",
+      "category": "heroes",
+      "name_en": "ADAM — The Prisoner & Heir of Shadow",
+      "name_ar": "آدم — السجين ووريث الظلال",
+      "role": "PLAYABLE_HERO",
+      "folder": "models/characters/heroes/adam",
+      "runtime_model": "models/characters/heroes/adam/model/adam_master.glb",
+      "legacy_model": "models/characters/heroes/adam/model/adam_hero.glb",
+      "lods": [
+        "models/characters/heroes/adam/model/adam_lod0.glb",
+        "models/characters/heroes/adam/model/adam_lod1.glb",
+        "models/characters/heroes/adam/model/adam_lod2.glb"
+      ],
+      "weapon_model": "models/characters/heroes/adam/weapons/adam_shadow_sword.glb",
+      "source_glb": "GLB/ADAM/model-1798577562432.glb"
+    },
+    {
+      "id": "darius",
+      "category": "bosses",
+      "name_en": "DARIUS — The Shadow King",
+      "name_ar": "داريوس — ملك الظلال",
+      "role": "CHAPTER8_FINAL_BOSS",
+      "folder": "models/characters/bosses/darius",
+      "runtime_model": "models/characters/bosses/darius/model/darius_shadow_king.glb",
+      "source_glb": "GLB/DARIUSFather/model-1798577692393.glb"
+    },
+    {
+      "id": "kael",
+      "category": "bosses",
+      "name_en": "KAEL — The First Son & Royal Heir",
+      "name_ar": "كايل — الابن الأول والوريث الملكي",
+      "role": "CHAPTER3_BOSS",
+      "folder": "models/characters/bosses/kael",
+      "runtime_model": "models/characters/bosses/kael/model/kael_royal_heir.glb",
+      "source_glb": "GLB/KAELBreath/anime-knight-character.glb"
+    },
+    {
+      "id": "lilith",
+      "category": "bosses",
+      "name_en": "LILITH — The Dark Sorceress",
+      "name_ar": "ليليث — الساحرة المظلمة",
+      "role": "CHAPTER4_BOSS",
+      "folder": "models/characters/bosses/lilith",
+      "runtime_model": "models/characters/bosses/lilith/model/lilith_dark_sorceress.glb",
+      "source_glb": "GLB/LILITHsister/anime-mage-girl.glb"
+    },
+    {
+      "id": "seraphina",
+      "category": "bosses",
+      "name_en": "SERAPHINA — The Phantom Warrior",
+      "name_ar": "سيرافينا — محاربة الطيف",
+      "role": "CHAPTER5_BOSS",
+      "folder": "models/characters/bosses/seraphina",
+      "runtime_model": "models/characters/bosses/seraphina/model/seraphina_phantom.glb",
+      "source_glb": "GLB/SERAPHINASister/female-samurai-warrior.glb"
+    },
+    {
+      "id": "prison_commander",
+      "category": "bosses",
+      "name_en": "The Prison Commander",
+      "name_ar": "قائد السجن",
+      "role": "CHAPTER1_BOSS",
+      "folder": "models/characters/bosses/prison_commander",
+      "runtime_model": "models/characters/bosses/prison_commander/model/armored_demon_lord.glb",
+      "source_glb": "GLB/enemies/armored-demon-lord.glb"
+    },
+    {
+      "id": "forest_guardian",
+      "category": "bosses",
+      "name_en": "The Forest Guardian",
+      "name_ar": "حارس الغابة",
+      "role": "CHAPTER2_BOSS",
+      "folder": "models/characters/bosses/forest_guardian",
+      "runtime_model": "models/characters/bosses/forest_guardian/model/antler_wraith.glb",
+      "source_glb": "GLB/enemies/antler-wraith.glb"
+    },
+    {
+      "id": "ancient_shadow_guardian",
+      "category": "bosses",
+      "name_en": "The Ancient Shadow Guardian",
+      "name_ar": "حارس الظل القديم",
+      "role": "CHAPTER6_BOSS",
+      "folder": "models/characters/bosses/ancient_shadow_guardian",
+      "runtime_model": "models/characters/bosses/ancient_shadow_guardian/model/lich_sorcerer.glb",
+      "source_glb": "GLB/enemies/lich-undead-sorcerer.glb"
+    },
+    {
+      "id": "shadow_dragon",
+      "category": "bosses",
+      "name_en": "Eclipse Wyrm",
+      "name_ar": "تنين الكسوف",
+      "role": "SECRET_BOSS",
+      "folder": "models/characters/bosses/shadow_dragon",
+      "runtime_model": "models/characters/bosses/shadow_dragon/model/dragon_model.glb",
+      "source_glb": "GLB/enemies/Dragon_Model.glb"
+    },
+    {
+      "id": "prison_guard",
+      "category": "guards",
+      "name_en": "Royal Prison Guard",
+      "name_ar": "حارس السجن الملكي",
+      "role": "PRISON_GUARD",
+      "folder": "models/characters/guards/prison_guard",
+      "runtime_model": "models/characters/guards/prison_guard/model/prison_guard_hd.glb",
+      "source_glb": "GLB/guards/prison-guard.glb"
+    },
+    {
+      "id": "medieval_knight",
+      "category": "guards",
+      "name_en": "Royal Elite Knight",
+      "name_ar": "فارس النخبة الملكي",
+      "role": "ELITE_KNIGHT",
+      "folder": "models/characters/guards/medieval_knight",
+      "runtime_model": "models/characters/guards/medieval_knight/model/medieval_knight.glb",
+      "source_glb": "GLB/guards/medieval-knight-character.glb"
+    },
+    {
+      "id": "roman_legionary",
+      "category": "guards",
+      "name_en": "Capital Legionary",
+      "name_ar": "جندي العاصمة",
+      "role": "ROYAL_SOLDIER",
+      "folder": "models/characters/guards/roman_legionary",
+      "runtime_model": "models/characters/guards/roman_legionary/model/roman_legionary.glb",
+      "source_glb": "GLB/guards/roman-legionary-soldier.glb"
+    },
+    {
+      "id": "ancient_warrior",
+      "category": "guards",
+      "name_en": "Ancient Temple Warden",
+      "name_ar": "حارس المعبد القديم",
+      "role": "TEMPLE_GUARD",
+      "folder": "models/characters/guards/ancient_warrior",
+      "runtime_model": "models/characters/guards/ancient_warrior/model/ancient_warrior.glb",
+      "source_glb": "GLB/guards/ancient-chinese-warrior.glb"
+    },
+    {
+      "id": "shadow_knight",
+      "category": "enemies",
+      "name_en": "Dark Fantasy Knight",
+      "name_ar": "فارس الظلام",
+      "role": "HEAVY_KNIGHT",
+      "folder": "models/characters/enemies/shadow_knight",
+      "runtime_model": "models/characters/enemies/shadow_knight/model/dark_fantasy_knight.glb",
+      "source_glb": "GLB/enemies/low-poly-dark-fantasy-knight.glb"
+    },
+    {
+      "id": "dark_elf_warrior",
+      "category": "enemies",
+      "name_en": "Shadow Assassin",
+      "name_ar": "قاتل الظلال",
+      "role": "ASSASSIN",
+      "folder": "models/characters/enemies/dark_elf_warrior",
+      "runtime_model": "models/characters/enemies/dark_elf_warrior/model/dark_elf_warrior.glb",
+      "source_glb": "GLB/enemies/dark-elf-warrior.glb"
+    },
+    {
+      "id": "dark_mage",
+      "category": "enemies",
+      "name_en": "Dark Mage",
+      "name_ar": "ساحرة الظلام",
+      "role": "DARK_MAGE",
+      "folder": "models/characters/enemies/dark_mage",
+      "runtime_model": "models/characters/enemies/dark_mage/model/female_sorceress.glb",
+      "source_glb": "GLB/enemies/female-sorceress.glb"
+    },
+    {
+      "id": "blind_stalker",
+      "category": "enemies",
+      "name_en": "Blind Shadow Stalker",
+      "name_ar": "مطارِد الظل الأعمى",
+      "role": "SHADOW_CREATURE",
+      "folder": "models/characters/enemies/blind_stalker",
+      "runtime_model": "models/characters/enemies/blind_stalker/model/blind_stalker.glb",
+      "source_glb": "GLB/enemies/blind-stalker.glb"
+    },
+    {
+      "id": "grim_reaper",
+      "category": "enemies",
+      "name_en": "Reaper Wraith",
+      "name_ar": "حاصد الأرواح",
+      "role": "ELITE_UNDEAD",
+      "folder": "models/characters/enemies/grim_reaper",
+      "runtime_model": "models/characters/enemies/grim_reaper/model/grim_reaper.glb",
+      "source_glb": "GLB/enemies/grim-reaper-character.glb"
+    },
+    {
+      "id": "warhammer",
+      "category": "weapons",
+      "name_en": "Royal Warhammer",
+      "name_ar": "مطرقة الحرب الملكية",
+      "role": "WEAPON",
+      "folder": "models/characters/weapons/warhammer",
+      "runtime_model": "models/characters/weapons/warhammer/model/warhammer.glb",
+      "source_glb": "GLB/Swords/pixellabs-warhammer-3626.glb"
+    },
+    {
+      "id": "shadow_king",
+      "category": "bosses",
+      "name_en": "The Shadow King (LOD Set)",
+      "name_ar": "ملك الظلال (LOD)",
+      "role": "FINAL_BOSS_LOD",
+      "folder": "models/characters/bosses/shadow_king",
+      "lods": [
+        "models/characters/bosses/shadow_king/model/shadow_king_lod0.glb",
+        "models/characters/bosses/shadow_king/model/shadow_king_lod1.glb",
+        "models/characters/bosses/shadow_king/model/shadow_king_lod2.glb"
+      ]
+    },
+    {
+      "id": "crimson_warrior",
+      "category": "heroes",
+      "name_en": "Crimson Warrior (LOD Set)",
+      "name_ar": "المحارب القرمزي (LOD)",
+      "role": "ELITE_KNIGHT_LOD",
+      "folder": "models/characters/heroes/crimson_warrior",
+      "lods": [
+        "models/characters/heroes/crimson_warrior/model/crimson_warrior_lod0.glb",
+        "models/characters/heroes/crimson_warrior/model/crimson_warrior_lod1.glb",
+        "models/characters/heroes/crimson_warrior/model/crimson_warrior_lod2.glb"
+      ]
+    },
+    {
+      "id": "blue_sorceress",
+      "category": "allies",
+      "name_en": "Blue Royal Sorceress (LOD Set)",
+      "name_ar": "الساحرة الملكية الزرقاء (LOD)",
+      "role": "ARCANE_ALLY_LOD",
+      "folder": "models/characters/allies/blue_sorceress",
+      "lods": [
+        "models/characters/allies/blue_sorceress/model/blue_sorceress_lod0.glb",
+        "models/characters/allies/blue_sorceress/model/blue_sorceress_lod1.glb",
+        "models/characters/allies/blue_sorceress/model/blue_sorceress_lod2.glb"
+      ]
+    },
+    {
+      "id": "shadow_sorceress",
+      "category": "villains",
+      "name_en": "Shadow Sorceress (LOD Set)",
+      "name_ar": "ساحرة الظلال (LOD)",
+      "role": "VOID_VILLAIN_LOD",
+      "folder": "models/characters/villains/shadow_sorceress",
+      "lods": [
+        "models/characters/villains/shadow_sorceress/model/shadow_sorceress_lod0.glb",
+        "models/characters/villains/shadow_sorceress/model/shadow_sorceress_lod1.glb",
+        "models/characters/villains/shadow_sorceress/model/shadow_sorceress_lod2.glb"
+      ]
+    }
+  ],
+  "props": [
+    { "id": "brazier", "name_en": "Burning Brazier", "name_ar": "مجمر مشتعل", "model": "models/props/brazier/model/brazier.glb" },
+    { "id": "iron_cage", "name_en": "Iron Prison Cage", "name_ar": "قفص السجن الحديدي", "model": "models/props/iron_cage/model/iron_cage.glb" },
+    { "id": "knight_statue", "name_en": "Knight Statue", "name_ar": "تمثال الفارس", "model": "models/props/knight_statue/model/knight_statue.glb" },
+    { "id": "prison_arch_gate", "name_en": "Prison Arch Gate", "name_ar": "بوابة السجن المقوسة", "model": "models/props/prison_arch_gate/model/prison_arch_gate.glb" },
+    { "id": "wooden_crate", "name_en": "Wooden Supply Crate", "name_ar": "صندوق خشبي", "model": "models/props/wooden_crate/model/wooden_crate.glb" }
+  ],
+  "oversized_github_sources_pending_decimation": [
+    "GLB/Hero/Hero_08.glb",
+    "GLB/Hero/Hero_20.glb",
+    "GLB/Swords/kosue4554-sword-4474.glb",
+    "GLB/Swords/veransi7-ice-4635.glb",
+    "GLB/enemies/lava-giant.glb",
+    "GLB/enemies/three-headed-hound.glb",
+    "GLB/guards/nickpanek-scarecrow-monster-1663.glb"
+  ]
+}

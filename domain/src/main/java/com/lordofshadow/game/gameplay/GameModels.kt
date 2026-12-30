@@ -7,10 +7,129 @@ import com.lordofshadow.core.common.Vec2
 import com.lordofshadow.game.ai.AlertState
 import com.lordofshadow.game.world.RectBounds
 
-enum class GameRegion(val id: String, val worldWidth: Float, val worldHeight: Float) {
-    PRISON("prison", 1420f, 860f),
-    CRYPT("shadow_sanctum", 1320f, 860f)
+enum class GameRegion(
+    val id: String,
+    val worldWidth: Float,
+    val worldHeight: Float,
+    val stageOrder: Int,
+    val defaultMusic: AudioCue,
+    val defaultAmbient: AudioCue,
+    val isForest: Boolean = false,
+    val isEscapeStage: Boolean = false
+) {
+    PRISON("prison", 1420f, 860f, 1, AudioCue.PRISON_MUSIC, AudioCue.AMBIENT_PRISON_DRONE, isEscapeStage = true),
+    SHROUDED_FOREST("shrouded_forest", 1620f, 980f, 2, AudioCue.CRYPT_MUSIC, AudioCue.AMBIENT_FOREST_NIGHT, isForest = true),
+    FROST_BRIDGE("frost_bridge", 1520f, 820f, 3, AudioCue.BOSS_MUSIC, AudioCue.AMBIENT_FROZEN_WIND),
+    ROAD_OF_BANNERS("road_of_banners", 1640f, 900f, 4, AudioCue.ESCAPE_MUSIC, AudioCue.AMBIENT_RAIN_STORM, isEscapeStage = true),
+    ROYAL_SIEGE("royal_siege", 1640f, 940f, 5, AudioCue.COMBAT_MUSIC, AudioCue.AMBIENT_FROZEN_WIND),
+    CRYPT("shadow_sanctum", 1320f, 860f, 6, AudioCue.CRYPT_MUSIC, AudioCue.AMBIENT_DARK_CRYPT),
+    BLOOD_GATE("blood_gate", 1580f, 880f, 7, AudioCue.COMBAT_MUSIC, AudioCue.AMBIENT_RAIN_STORM),
+    ROYAL_THRONE("royal_throne", 1560f, 920f, 8, AudioCue.BOSS_MUSIC, AudioCue.AMBIENT_DARK_CRYPT),
+    OATH_OF_FLAME("shadow_core_sanctuary", 1580f, 920f, 9, AudioCue.CLOAK_REVEAL_MUSIC, AudioCue.AMBIENT_DARK_CRYPT),
+    // Open-World Side Zones
+    CITY_OF_ASH("city_of_ash", 1560f, 920f, 10, AudioCue.ESCAPE_MUSIC, AudioCue.AMBIENT_RAIN_STORM, isEscapeStage = true),
+    DROWNED_MINES("drowned_mines", 1540f, 900f, 11, AudioCue.STEALTH_MUSIC, AudioCue.AMBIENT_DROWNED_MINES);
+
+    fun nextRegion(): GameRegion? = when (this) {
+        PRISON -> SHROUDED_FOREST
+        SHROUDED_FOREST -> FROST_BRIDGE
+        FROST_BRIDGE -> ROAD_OF_BANNERS
+        ROAD_OF_BANNERS -> ROYAL_SIEGE
+        ROYAL_SIEGE -> CRYPT
+        CRYPT -> BLOOD_GATE
+        BLOOD_GATE -> ROYAL_THRONE
+        ROYAL_THRONE -> OATH_OF_FLAME
+        OATH_OF_FLAME -> null
+        CITY_OF_ASH -> BLOOD_GATE
+        DROWNED_MINES -> CRYPT
+    }
+
+    fun title(language: GameLanguage): String = when (this) {
+        PRISON -> if (language == GameLanguage.AR) "الفصل 1: السجين" else "Ch 1: The Prisoner"
+        SHROUDED_FOREST -> if (language == GameLanguage.AR) "الفصل 2: العالم المنسي" else "Ch 2: The Forgotten World"
+        FROST_BRIDGE -> if (language == GameLanguage.AR) "الفصل 3: الخائن (كايل)" else "Ch 3: The Betrayer"
+        ROAD_OF_BANNERS -> if (language == GameLanguage.AR) "الفصل 4: الأخت المظلمة (ليليث)" else "Ch 4: The Dark Sister"
+        ROYAL_SIEGE -> if (language == GameLanguage.AR) "الفصل 5: الأخت المفقودة (سيرافينا)" else "Ch 5: The Lost Sister"
+        CRYPT -> if (language == GameLanguage.AR) "الفصل 6: سر الدم" else "Ch 6: The Blood Secret"
+        BLOOD_GATE -> if (language == GameLanguage.AR) "الفصل 7: جيش الملك" else "Ch 7: The King's Army"
+        ROYAL_THRONE -> if (language == GameLanguage.AR) "الفصل 8: ملك الظلال (داريوس)" else "Ch 8: The Shadow King"
+        OATH_OF_FLAME -> if (language == GameLanguage.AR) "الفصل 9: سيد الظلال" else "Ch 9: Lord of Shadow"
+        CITY_OF_ASH -> if (language == GameLanguage.AR) "مهمة جانبية: القرية المنسية" else "Side: Forgotten Village"
+        DROWNED_MINES -> if (language == GameLanguage.AR) "مهمة جانبية: الكهوف السفلية" else "Side: Underground Caves"
+    }
+
+    fun subtitle(language: GameLanguage): String = when (this) {
+        PRISON -> if (language == GameLanguage.AR) "سجن آدم ومواجهة قائد السجن" else "Adam's Prison & The Prison Commander"
+        SHROUDED_FOREST -> if (language == GameLanguage.AR) "غابة الظل، القرية المنسية، وحارس الغابة" else "Shadow Forest & The Forest Guardian"
+        FROST_BRIDGE -> if (language == GameLanguage.AR) "القلعة المدمرة — مبارزة كايل وفتح اندفاع الظل" else "Ruined Royal Fortress — Kael (Shadow Dash)"
+        ROAD_OF_BANNERS -> if (language == GameLanguage.AR) "برج السحر المظلم — ليليث وفتح نسخة الظل" else "Tower of Dark Magic — Lilith (Shadow Clone)"
+        ROYAL_SIEGE -> if (language == GameLanguage.AR) "قصر الطيف — سيرافينا وفتح سرعة الطيف" else "The Phantom Palace — Seraphina (Phantom Speed)"
+        CRYPT -> if (language == GameLanguage.AR) "معبد الظل القديم وحارس الظل القديم" else "Ancient Shadow Temple & Shadow Guardian"
+        BLOOD_GATE -> if (language == GameLanguage.AR) "العاصمة الملكية ومواجهة القائد العام" else "Royal Capital & The Royal General"
+        ROYAL_THRONE -> if (language == GameLanguage.AR) "قلعة داريوس ومواجهة ملك الظلال" else "Darius Castle & The Shadow King"
+        OATH_OF_FLAME -> if (language == GameLanguage.AR) "حرم نواة الظل والتحول إلى سيد الظلال" else "Shadow Core Sanctuary & Transformation"
+        CITY_OF_ASH -> if (language == GameLanguage.AR) "دوريات ملكية وأسرار القرية المنسية" else "Abandoned village patrols & royal records"
+        DROWNED_MINES -> if (language == GameLanguage.AR) "أنفاق غارقة وكنوز السلالة القديمة" else "Flooded tunnels & royal bloodline relics"
+    }
+
+    fun defaultSpawn(): Vec2 = when (this) {
+        PRISON -> Vec2(280f, 435f)
+        CRYPT -> Vec2(160f, 430f)
+        CITY_OF_ASH -> Vec2(150f, 460f)
+        BLOOD_GATE -> Vec2(140f, 440f)
+        SHROUDED_FOREST -> Vec2(150f, 490f)
+        DROWNED_MINES -> Vec2(150f, 450f)
+        FROST_BRIDGE -> Vec2(150f, 410f)
+        OATH_OF_FLAME -> Vec2(150f, 460f)
+        ROAD_OF_BANNERS -> Vec2(150f, 450f)
+        ROYAL_SIEGE -> Vec2(150f, 470f)
+        ROYAL_THRONE -> Vec2(150f, 460f)
+    }
 }
+
+enum class EnemyArchetype(
+    val speedMultiplier: Float,
+    val baseDamage: Float,
+    val attackRange: Float,
+    val visualScale: Float,
+    val isHeavy: Boolean = false,
+    val isRanged: Boolean = false
+) {
+    PRISON_GUARD(1.0f, 22f, 52f, 1.0f),
+    ELITE_GUARD(1.08f, 28f, 58f, 1.12f, isHeavy = true),
+    ARCHER(0.92f, 18f, 185f, 0.94f, isRanged = true),
+    SHADOW_BEAST(1.32f, 20f, 50f, 0.92f),
+    UNDEAD_SENTINEL(0.90f, 24f, 54f, 1.04f),
+    STONE_GOLEM(0.76f, 34f, 66f, 1.32f, isHeavy = true),
+    FROST_KNIGHT(1.12f, 27f, 60f, 1.14f, isHeavy = true),
+    ROYAL_CAPTAIN(1.05f, 28f, 96f, 1.36f, isHeavy = true),
+    BOSS_WARDEN(1.0f, 24f, 104f, 1.48f, isHeavy = true),
+    BOSS_FOREST_ALPHA(1.22f, 26f, 102f, 1.45f, isHeavy = true),
+    BOSS_KAEL(1.18f, 30f, 108f, 1.46f, isHeavy = true),
+    BOSS_AZRAN(1.16f, 33f, 112f, 1.50f, isHeavy = true),
+    BOSS_LILITH(1.32f, 29f, 106f, 1.38f, isHeavy = true),
+    BOSS_SERAPHINA(1.22f, 31f, 110f, 1.42f, isHeavy = true),
+    BOSS_DARIUS(1.24f, 34f, 114f, 1.56f, isHeavy = true)
+}
+
+enum class BiomePropKind {
+    TREE,
+    CRYSTAL,
+    ICE_SPIRE,
+    BANNER,
+    WATER_POOL,
+    RUIN_PILLAR,
+    BRAZIER_STATUE,
+    LAVA_POOL,
+    ASH_TREE
+}
+
+data class BiomeProp(
+    val kind: BiomePropKind,
+    val x: Float,
+    val y: Float,
+    val scale: Float = 1.0f
+)
 
 enum class AudioCue {
     // 8 Music themes
@@ -98,6 +217,9 @@ data class PlayerState(
     val hasKey: Boolean = false,
     val hasCloak: Boolean = false,
     val dashUnlocked: Boolean = true,
+    val shadowCloneUnlocked: Boolean = false,
+    val phantomSpeedUnlocked: Boolean = false,
+    val shadowCoreAbsorbed: Boolean = false,
     val attackTimer: Float = 0f,
     val attackCooldown: Float = 0f,
     val comboStep: Int = 0,
@@ -118,6 +240,9 @@ data class PlayerState(
     val interactTimer: Float = 0f,
     val invulnTimer: Float = 0f,
     val stepTimer: Float = 0f,
+    val swordDrawProgress: Float = 0f, // 0 = sheathed on back, 1 = drawn in hand
+    val swordDrawnTimer: Float = 0f,
+    val swordDrawFlashTimer: Float = 0f,
     val animState: CharacterAnimState = CharacterAnimState.IDLE
 )
 
@@ -143,7 +268,8 @@ data class EnemyState(
     val isBoss: Boolean = false,
     val bossPhase: BossAttackPhase = BossAttackPhase.IDLE,
     val bossPhaseTimer: Float = 0f,
-    val bossPhaseTwo: Boolean = false
+    val bossPhaseTwo: Boolean = false,
+    val archetype: EnemyArchetype = if (isBoss) EnemyArchetype.BOSS_WARDEN else EnemyArchetype.PRISON_GUARD
 )
 
 data class TorchProp(
@@ -200,11 +326,15 @@ data class CheckpointData(
     val activatedSealIds: Set<String> = emptySet(),
     val hasCloak: Boolean = false,
     val dashUnlocked: Boolean = true,
+    val shadowCloneUnlocked: Boolean = false,
+    val phantomSpeedUnlocked: Boolean = false,
+    val shadowCoreAbsorbed: Boolean = false,
     val level: Int = 1,
     val gold: Int = 120,
     val shadowShards: Int = 25,
     val potions: Int = 5,
-    val hasSavedProgress: Boolean = false
+    val hasSavedProgress: Boolean = false,
+    val unlockedStages: Set<String> = setOf(GameRegion.PRISON.name)
 )
 
 data class GameSettings(
@@ -293,6 +423,7 @@ data class WorldState(
     val walls: List<RectBounds> = emptyList(),
     val lockedGateBounds: RectBounds? = null,
     val torches: List<TorchProp> = emptyList(),
+    val biomeProps: List<BiomeProp> = emptyList(),
     val metalFragmentPosition: Vec2? = null,
     val keyPosition: Vec2? = null,
     val gatePosition: Vec2? = null,
@@ -302,6 +433,7 @@ data class WorldState(
     val gateOpened: Boolean = false,
     val bossEncounterActive: Boolean = false,
     val bossDefeated: Boolean = false,
+    val bossTriggerX: Float = 815f,
     val seals: List<SealProp> = emptyList(),
     val cloakPedestalPosition: Vec2? = null,
     val distractStonePosition: Vec2? = null,
@@ -320,7 +452,8 @@ data class WorldState(
     val distractCooldown: Float = 0f,
     val distractCharges: Int = 4,
     val activeMusicCue: AudioCue = AudioCue.MENU_MUSIC,
-    val activeAmbientCue: AudioCue = AudioCue.AMBIENT_PRISON_DRONE
+    val activeAmbientCue: AudioCue = AudioCue.AMBIENT_PRISON_DRONE,
+    val unlockedStages: Set<String> = setOf(GameRegion.PRISON.name)
 )
 
 data class SimulationResult(

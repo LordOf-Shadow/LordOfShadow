@@ -1,0 +1,7 @@
+{
+  "id": "shadow_knight",
+  "category": "enemies",
+  "source": "GLB/enemies/low-poly-dark-fantasy-knight.glb",
+  "model_path": "models/characters/enemies/shadow_knight/model/dark_fantasy_knight.glb",
+  "bytes": 1431852
+}

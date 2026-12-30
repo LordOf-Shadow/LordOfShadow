@@ -245,11 +245,7 @@ fun LordOfShadowGameRoot(
                         onContinue = {
                             onAudioCue(AudioCue.SFX_UI_SELECT)
                             world = if (hasSavedCheckpoint) {
-                                if (savedCheckpoint.region == GameRegion.CRYPT) {
-                                    WorldBlueprint.buildCrypt(savedCheckpoint, settings.language)
-                                } else {
-                                    WorldBlueprint.buildPrison(savedCheckpoint, settings.language)
-                                }
+                                WorldBlueprint.buildRegion(savedCheckpoint.region, savedCheckpoint, settings.language)
                             } else {
                                 WorldBlueprint.buildPrison(null, settings.language)
                             }
@@ -379,6 +375,7 @@ fun LordOfShadowGameRoot(
                     GameScreenMode.PAUSED -> PauseMenuOverlay(
                         strings = strings,
                         region = world.region,
+                        language = settings.language,
                         reducedMotion = settings.reducedMotion,
                         onResume = {
                             onAudioCue(AudioCue.SFX_UI_SELECT)
@@ -395,11 +392,7 @@ fun LordOfShadowGameRoot(
                         },
                         onRestart = {
                             onAudioCue(AudioCue.SFX_UI_SELECT)
-                            world = if (world.region == GameRegion.CRYPT) {
-                                WorldBlueprint.buildCrypt(null, settings.language)
-                            } else {
-                                WorldBlueprint.buildPrison(null, settings.language)
-                            }
+                            world = WorldBlueprint.buildRegion(world.region, null, settings.language)
                         },
                         onMainMenu = {
                             onAudioCue(AudioCue.SFX_UI_SELECT)
@@ -414,14 +407,11 @@ fun LordOfShadowGameRoot(
                         primaryLabel = strings.retryCheckpoint,
                         onPrimary = {
                             onAudioCue(AudioCue.SFX_UI_SELECT)
-                            world = if (savedCheckpoint.region == GameRegion.CRYPT) {
-                                WorldBlueprint.buildCrypt(savedCheckpoint, settings.language)
-                            } else {
-                                WorldBlueprint.buildPrison(
-                                    if (savedCheckpoint.hasSavedProgress) savedCheckpoint else null,
-                                    settings.language
-                                )
-                            }
+                            world = WorldBlueprint.buildRegion(
+                                savedCheckpoint.region,
+                                if (savedCheckpoint.hasSavedProgress) savedCheckpoint else null,
+                                settings.language
+                            )
                         },
                         secondaryLabel = strings.mainMenu,
                         onSecondary = {
@@ -430,21 +420,38 @@ fun LordOfShadowGameRoot(
                         }
                     )
 
-                    GameScreenMode.VICTORY -> OutcomeOverlay(
-                        title = strings.victoryTitle,
-                        body = strings.victoryBody,
-                        accent = ShadowColors.Violet,
-                        primaryLabel = strings.exploreCrypt,
-                        onPrimary = {
-                            onAudioCue(AudioCue.SFX_UI_SELECT)
-                            world = world.copy(screenMode = GameScreenMode.PLAYING)
-                        },
-                        secondaryLabel = strings.codex,
-                        onSecondary = {
-                            onAudioCue(AudioCue.SFX_UI_SELECT)
-                            activeDialog = MenuDialog.CAMPAIGN_CODEX
-                        }
-                    )
+                    GameScreenMode.VICTORY -> {
+                        val finaleComplete = world.region == GameRegion.OATH_OF_FLAME || world.player.shadowCoreAbsorbed
+                        OutcomeOverlay(
+                            title = if (finaleComplete) {
+                                if (isArabic) "سيد الظلال" else "LORD OF SHADOW"
+                            } else strings.victoryTitle,
+                            body = if (finaleComplete) {
+                                if (isArabic) {
+                                    "امتص آدم نواة الظل وحقق التحول الأخير!\n\n«استيقظ الوريث... الآن تبدأ الحرب الحقيقية.»"
+                                } else {
+                                    "Adam absorbed the Shadow Core and claimed his final transformation!\n\n\"The heir has awakened. The true war begins now.\""
+                                }
+                            } else {
+                                strings.victoryBody
+                            },
+                            accent = ShadowColors.Violet,
+                            primaryLabel = if (finaleComplete) strings.mainMenu else strings.exploreCrypt,
+                            onPrimary = {
+                                onAudioCue(AudioCue.SFX_UI_SELECT)
+                                world = if (finaleComplete) {
+                                    world.copy(screenMode = GameScreenMode.MENU)
+                                } else {
+                                    world.copy(screenMode = GameScreenMode.PLAYING)
+                                }
+                            },
+                            secondaryLabel = strings.codex,
+                            onSecondary = {
+                                onAudioCue(AudioCue.SFX_UI_SELECT)
+                                activeDialog = MenuDialog.CAMPAIGN_CODEX
+                            }
+                        )
+                    }
                 }
 
                 AnimatedVisibility(
@@ -524,21 +531,17 @@ fun LordOfShadowGameRoot(
                             onUpdateSettings(updated)
                             if (updated.language != settings.language) {
                                 world = world.copy(
-                                    objectiveText = if (world.region == GameRegion.CRYPT) {
-                                        WorldBlueprint.cryptObjective(
-                                            world.seals.count { it.activated },
-                                            world.seals.size,
-                                            world.player.hasCloak,
-                                            updated.language
-                                        )
-                                    } else {
-                                        WorldBlueprint.prisonObjective(
-                                            world.player.hasKey,
-                                            world.gateOpened,
-                                            world.bossDefeated,
-                                            updated.language
-                                        )
-                                    }
+                                    objectiveText = WorldBlueprint.regionObjective(
+                                        region = world.region,
+                                        hasKey = world.player.hasKey,
+                                        gateOpened = world.gateOpened,
+                                        bossDefeated = world.bossDefeated,
+                                        sealsDone = world.seals.count { it.activated },
+                                        sealsTotal = world.seals.size,
+                                        hasCloak = world.player.hasCloak,
+                                        metalFragmentCollected = world.player.metalFragmentCollected,
+                                        language = updated.language
+                                    )
                                 )
                             }
                         },
@@ -553,11 +556,18 @@ fun LordOfShadowGameRoot(
                         onLoadCheckpoint = {
                             onAudioCue(AudioCue.SFX_UI_SELECT)
                             activeDialog = MenuDialog.NONE
-                            world = if (savedCheckpoint.region == GameRegion.CRYPT) {
-                                WorldBlueprint.buildCrypt(savedCheckpoint, settings.language)
-                            } else {
-                                WorldBlueprint.buildPrison(savedCheckpoint, settings.language)
-                            }
+                            world = WorldBlueprint.buildRegion(savedCheckpoint.region, savedCheckpoint, settings.language)
+                        },
+                        onPlayRegion = { targetRegion ->
+                            onAudioCue(AudioCue.SFX_UI_SELECT)
+                            activeDialog = MenuDialog.NONE
+                            moveInput = MoveInput.Zero
+                            cameraYawOffset = 0f
+                            val nextWorld = WorldBlueprint.buildRegion(targetRegion, null, settings.language)
+                                .copy(unlockedStages = savedCheckpoint.unlockedStages + targetRegion.name)
+                            world = nextWorld
+                            onAudioCue(nextWorld.activeMusicCue)
+                            onAudioCue(nextWorld.activeAmbientCue)
                         },
                         onPreviewAudio = { music, ambient ->
                             onAudioCue(music)

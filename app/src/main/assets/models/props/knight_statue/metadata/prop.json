@@ -1,0 +1,7 @@
+{
+  "id": "knight_statue",
+  "name_en": "Knight Statue",
+  "name_ar": "تمثال الفارس",
+  "folder": "models/props/knight_statue",
+  "model": "models/props/knight_statue/model/knight_statue.glb"
+}

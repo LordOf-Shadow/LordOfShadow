@@ -39,6 +39,7 @@ class CheckpointRepository(private val context: Context) {
         val GOLD = intPreferencesKey("player_gold")
         val SHARDS = intPreferencesKey("shadow_shards")
         val POTIONS = intPreferencesKey("player_potions")
+        val UNLOCKED_STAGES = stringSetPreferencesKey("unlocked_stages")
 
         val AUTO_SAVE = booleanPreferencesKey("auto_save_enabled")
         val NOTIFICATIONS_ENABLED = booleanPreferencesKey("notifications_enabled")
@@ -108,10 +109,12 @@ class CheckpointRepository(private val context: Context) {
     val checkpointFlow: Flow<CheckpointData> = context.shadowDataStore.data.map { prefs ->
         val regionName = prefs[Keys.REGION]
         val region = GameRegion.entries.firstOrNull { it.name == regionName } ?: GameRegion.PRISON
+        val spawn = region.defaultSpawn()
+        val storedUnlocked = prefs[Keys.UNLOCKED_STAGES] ?: setOf(GameRegion.PRISON.name)
         CheckpointData(
             region = region,
-            playerX = prefs[Keys.PLAYER_X] ?: if (region == GameRegion.PRISON) 165f else 160f,
-            playerY = prefs[Keys.PLAYER_Y] ?: if (region == GameRegion.PRISON) 690f else 430f,
+            playerX = prefs[Keys.PLAYER_X] ?: spawn.x,
+            playerY = prefs[Keys.PLAYER_Y] ?: spawn.y,
             playerHealth = (prefs[Keys.PLAYER_HEALTH] ?: 100f).coerceIn(1f, 100f),
             metalFragmentCollected = prefs[Keys.METAL_FRAGMENT] ?: false,
             hasKey = prefs[Keys.HAS_KEY] ?: false,
@@ -125,7 +128,8 @@ class CheckpointRepository(private val context: Context) {
             gold = (prefs[Keys.GOLD] ?: 120).coerceAtLeast(0),
             shadowShards = (prefs[Keys.SHARDS] ?: 25).coerceAtLeast(0),
             potions = (prefs[Keys.POTIONS] ?: 5).coerceIn(0, 5),
-            hasSavedProgress = prefs[Keys.HAS_SAVE] ?: false
+            hasSavedProgress = prefs[Keys.HAS_SAVE] ?: false,
+            unlockedStages = storedUnlocked + GameRegion.PRISON.name + region.name
         )
     }
 
@@ -215,6 +219,7 @@ class CheckpointRepository(private val context: Context) {
             prefs[Keys.GOLD] = data.gold
             prefs[Keys.SHARDS] = data.shadowShards
             prefs[Keys.POTIONS] = data.potions
+            prefs[Keys.UNLOCKED_STAGES] = data.unlockedStages + GameRegion.PRISON.name + data.region.name
         }
     }
 
@@ -237,6 +242,7 @@ class CheckpointRepository(private val context: Context) {
             prefs.remove(Keys.GOLD)
             prefs.remove(Keys.SHARDS)
             prefs.remove(Keys.POTIONS)
+            prefs.remove(Keys.UNLOCKED_STAGES)
         }
     }
 

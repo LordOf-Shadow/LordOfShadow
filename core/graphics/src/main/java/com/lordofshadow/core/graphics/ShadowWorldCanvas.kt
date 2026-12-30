@@ -28,7 +28,9 @@ import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.unit.dp
 import com.lordofshadow.core.common.GraphicsQuality
 import com.lordofshadow.game.ai.AlertState
+import com.lordofshadow.game.gameplay.BiomePropKind
 import com.lordofshadow.game.gameplay.BossAttackPhase
+import com.lordofshadow.game.gameplay.EnemyArchetype
 import com.lordofshadow.game.gameplay.GameRegion
 import com.lordofshadow.game.gameplay.EnemyState
 import com.lordofshadow.game.gameplay.PlayerState
@@ -94,6 +96,7 @@ fun ShadowWorldCanvas(
             drawGuardVisionCones(world)
             drawRipples(world)
             drawWalls(world)
+            drawBiomePropsCanvas(world)
             drawLockedGate(world)
             drawDashAfterimages(world)
             drawPlayer(world.player, world.elapsedTime)
@@ -104,10 +107,15 @@ fun ShadowWorldCanvas(
             drawFloatingTexts(world, floatingPaint)
         }
 
-        val vignetteColor = if (world.region == GameRegion.CRYPT) {
-            Color(0xCC0A0614)
-        } else {
-            Color(0xBB09080C)
+        val vignetteColor = when (world.region) {
+            GameRegion.CRYPT, GameRegion.ROYAL_THRONE, GameRegion.ROYAL_SIEGE -> Color(0xCC0A0614)
+            GameRegion.SHROUDED_FOREST -> Color(0xC205120C)
+            GameRegion.DROWNED_MINES -> Color(0xC2061016)
+            GameRegion.FROST_BRIDGE -> Color(0xB80A1420)
+            GameRegion.BLOOD_GATE -> Color(0xC2140608)
+            GameRegion.OATH_OF_FLAME -> Color(0xC41A0804)
+            GameRegion.ROAD_OF_BANNERS -> Color(0xC00B0E18)
+            else -> Color(0xBB09080C)
         }
         drawRect(
             brush = Brush.radialGradient(
@@ -250,11 +258,32 @@ fun ShadowMiniMap(
 private fun DrawScope.drawFloorTiles(world: WorldState) {
     val w = world.region.worldWidth
     val h = world.region.worldHeight
-    val base = if (world.region == GameRegion.CRYPT) CryptFloor else PrisonFloor
+    val base = when (world.region) {
+        GameRegion.CRYPT -> CryptFloor
+        GameRegion.CITY_OF_ASH -> Color(0xFF1D1A1E)
+        GameRegion.BLOOD_GATE -> Color(0xFF231618)
+        GameRegion.SHROUDED_FOREST -> Color(0xFF121F18)
+        GameRegion.DROWNED_MINES -> Color(0xFF132028)
+        GameRegion.FROST_BRIDGE -> Color(0xFF1E2D3B)
+        GameRegion.OATH_OF_FLAME -> Color(0xFF241410)
+        GameRegion.ROAD_OF_BANNERS -> Color(0xFF1B1F29)
+        GameRegion.ROYAL_SIEGE -> Color(0xFF1F1C2A)
+        GameRegion.ROYAL_THRONE -> Color(0xFF1B1626)
+        GameRegion.PRISON -> PrisonFloor
+    }
     drawRect(color = base, topLeft = Offset.Zero, size = Size(w, h))
 
     val tileSize = 64f
-    val seamColor = if (world.region == GameRegion.CRYPT) Color(0xFF231C33) else Color(0xFF28232E)
+    val seamColor = when (world.region) {
+        GameRegion.CRYPT, GameRegion.ROYAL_THRONE, GameRegion.ROYAL_SIEGE -> Color(0xFF231C33)
+        GameRegion.SHROUDED_FOREST -> Color(0xFF1B2E24)
+        GameRegion.FROST_BRIDGE -> Color(0xFF2A3E52)
+        GameRegion.DROWNED_MINES -> Color(0xFF1B2E38)
+        GameRegion.BLOOD_GATE -> Color(0xFF311E22)
+        GameRegion.OATH_OF_FLAME -> Color(0xFF3A1E14)
+        GameRegion.ROAD_OF_BANNERS -> Color(0xFF252B3A)
+        else -> Color(0xFF28232E)
+    }
     var x = 0f
     while (x <= w) {
         drawLine(seamColor, Offset(x, 0f), Offset(x, h), strokeWidth = 1.6f)
@@ -301,7 +330,16 @@ private fun DrawScope.drawBossArenaMarkings(world: WorldState) {
 }
 
 private fun DrawScope.drawWalls(world: WorldState) {
-    val topColor = if (world.region == GameRegion.CRYPT) StoneTopCrypt else StoneTopPrison
+    val topColor = when (world.region) {
+        GameRegion.CRYPT, GameRegion.ROYAL_THRONE, GameRegion.ROYAL_SIEGE -> StoneTopCrypt
+        GameRegion.SHROUDED_FOREST -> Color(0xFF1F362B)
+        GameRegion.FROST_BRIDGE -> Color(0xFF3E5B75)
+        GameRegion.DROWNED_MINES -> Color(0xFF243947)
+        GameRegion.BLOOD_GATE -> Color(0xFF42272C)
+        GameRegion.OATH_OF_FLAME -> Color(0xFF4A251B)
+        GameRegion.ROAD_OF_BANNERS -> Color(0xFF32394A)
+        else -> StoneTopPrison
+    }
     for (wall in world.walls) {
         val width = wall.right - wall.left
         val height = wall.bottom - wall.top
@@ -321,6 +359,54 @@ private fun DrawScope.drawWalls(world: WorldState) {
             size = Size((width - 6f).coerceAtLeast(2f), (height - 6f).coerceAtLeast(2f)),
             style = Stroke(width = 2.2f)
         )
+    }
+}
+
+private fun DrawScope.drawBiomePropsCanvas(world: WorldState) {
+    for (prop in world.biomeProps) {
+        val s = prop.scale
+        when (prop.kind) {
+            BiomePropKind.TREE -> {
+                drawCircle(Color.Black.copy(alpha = 0.4f), radius = 34f * s, center = Offset(prop.x + 6f, prop.y + 8f))
+                drawCircle(Color(0xFF163D28), radius = 32f * s, center = Offset(prop.x, prop.y))
+                drawCircle(Color(0xFF235A3B), radius = 21f * s, center = Offset(prop.x - 4f, prop.y - 4f))
+            }
+            BiomePropKind.WATER_POOL -> {
+                drawOval(Color(0x99164E63), topLeft = Offset(prop.x - 46f * s, prop.y - 34f * s), size = Size(92f * s, 68f * s))
+                drawOval(Color(0x5538BDF8), topLeft = Offset(prop.x - 36f * s, prop.y - 24f * s), size = Size(72f * s, 48f * s), style = Stroke(2f))
+            }
+            BiomePropKind.CRYSTAL -> {
+                drawCircle(Color(0x5538BDF8), radius = 24f * s, center = Offset(prop.x, prop.y))
+                drawCircle(Color(0xFF7DD3FC), radius = 10f * s, center = Offset(prop.x, prop.y))
+            }
+            BiomePropKind.ICE_SPIRE -> {
+                drawCircle(Color(0x55BAE6FD), radius = 28f * s, center = Offset(prop.x, prop.y))
+                drawRect(Color(0xCCE0F2FE), topLeft = Offset(prop.x - 10f * s, prop.y - 10f * s), size = Size(20f * s, 20f * s))
+            }
+            BiomePropKind.BANNER -> {
+                drawRect(Color(0xFF8C1D28), topLeft = Offset(prop.x - 10f * s, prop.y - 18f * s), size = Size(20f * s, 36f * s))
+                drawRect(GoldAccent, topLeft = Offset(prop.x - 10f * s, prop.y - 18f * s), size = Size(20f * s, 4f * s))
+            }
+            BiomePropKind.RUIN_PILLAR -> {
+                drawCircle(Color(0xFF474454), radius = 18f * s, center = Offset(prop.x, prop.y))
+                drawCircle(StoneEdge, radius = 14f * s, center = Offset(prop.x, prop.y), style = Stroke(2f))
+            }
+            BiomePropKind.BRAZIER_STATUE -> {
+                drawCircle(Color(0x55FFA347), radius = 26f * s, center = Offset(prop.x, prop.y))
+                drawCircle(Color(0xFF524A5C), radius = 14f * s, center = Offset(prop.x, prop.y))
+                drawCircle(WarmTorch, radius = 7f * s, center = Offset(prop.x, prop.y))
+            }
+            BiomePropKind.LAVA_POOL -> {
+                drawOval(Color(0xAA9A1F0A), topLeft = Offset(prop.x - 46f * s, prop.y - 34f * s), size = Size(92f * s, 68f * s))
+                drawOval(Color(0xCCFB923C), topLeft = Offset(prop.x - 32f * s, prop.y - 22f * s), size = Size(64f * s, 44f * s))
+                drawOval(Color(0xBBFEF08A), topLeft = Offset(prop.x - 16f * s, prop.y - 11f * s), size = Size(32f * s, 22f * s))
+            }
+            BiomePropKind.ASH_TREE -> {
+                drawCircle(Color.Black.copy(alpha = 0.4f), radius = 28f * s, center = Offset(prop.x + 5f, prop.y + 6f))
+                drawCircle(Color(0xFF271F1E), radius = 22f * s, center = Offset(prop.x, prop.y))
+                drawCircle(Color(0xFFF97316).copy(alpha = 0.65f), radius = 7f * s, center = Offset(prop.x - 4f, prop.y - 3f))
+            }
+        }
     }
 }
 
@@ -675,15 +761,22 @@ private fun DrawScope.drawGuardOrBoss(g: EnemyState, time: Float) {
     }
 
     drawCircle(Color.Black.copy(alpha = 0.55f), radius = 21f, center = Offset(g.x + 3f, g.y + 7f))
-    val bodyColor = when (g.alertState) {
-        AlertState.CHASING -> Color(0xFF6B1E24)
-        AlertState.STUNNED -> Color(0xFF3E3B42)
+    val bodyColor = when {
+        g.alertState == AlertState.CHASING -> Color(0xFF6B1E24)
+        g.alertState == AlertState.STUNNED -> Color(0xFF3E3B42)
+        g.archetype == EnemyArchetype.SHADOW_BEAST -> Color(0xFF231630)
+        g.archetype == EnemyArchetype.STONE_GOLEM -> Color(0xFF4F544C)
+        g.archetype == EnemyArchetype.FROST_KNIGHT -> Color(0xFF2C5378)
+        g.archetype == EnemyArchetype.ARCHER -> Color(0xFF274A33)
+        g.archetype == EnemyArchetype.ELITE_GUARD -> Color(0xFF5D2129)
+        g.archetype == EnemyArchetype.UNDEAD_SENTINEL -> Color(0xFF2A4A52)
         else -> Color(0xFF473A32)
     }
+    val sc = g.archetype.visualScale
     rotate((g.facingAngle * 180f / PI).toFloat(), pivot = Offset(g.x, g.y)) {
-        drawOval(bodyColor, Offset(g.x - 14f, g.y - 16f), Size(28f, 32f))
-        drawCircle(Color(0xFF9C95A1), radius = 9f, center = Offset(g.x + 2f, g.y))
-        drawLine(Color(0xFF8C7B65), Offset(g.x - 8f, g.y + 15f), Offset(g.x + 28f, g.y + 15f), strokeWidth = 3f)
+        drawOval(bodyColor, Offset(g.x - 14f * sc, g.y - 16f * sc), Size(28f * sc, 32f * sc))
+        drawCircle(Color(0xFF9C95A1), radius = 9f * sc, center = Offset(g.x + 2f, g.y))
+        drawLine(Color(0xFF8C7B65), Offset(g.x - 8f, g.y + 15f * sc), Offset(g.x + 28f * sc, g.y + 15f * sc), strokeWidth = 3f)
         drawCircle(WarmTorch.copy(alpha = 0.85f), radius = 5f + sin(time * 8f) * 0.8f, center = Offset(g.x + 18f, g.y - 12f))
     }
 
@@ -727,17 +820,28 @@ private fun DrawScope.drawAmbientParticles(world: WorldState, quality: GraphicsQ
     val count = (32 * quality.particleScale).toInt().coerceAtLeast(8)
     val w = world.region.worldWidth
     val h = world.region.worldHeight
-    val pColor = if (world.region == GameRegion.CRYPT) {
-        VioletShadow.copy(alpha = 0.45f)
-    } else {
-        Color(0xFFB6C2D9).copy(alpha = 0.34f)
+    val isFloating = world.region in setOf(GameRegion.CRYPT, GameRegion.SHROUDED_FOREST, GameRegion.ROYAL_THRONE, GameRegion.OATH_OF_FLAME)
+    val isSnow = world.region == GameRegion.FROST_BRIDGE
+    val pColor = when (world.region) {
+        GameRegion.CRYPT, GameRegion.ROYAL_THRONE, GameRegion.ROYAL_SIEGE -> VioletShadow.copy(alpha = 0.45f)
+        GameRegion.SHROUDED_FOREST -> Color(0xFF6EE7B7).copy(alpha = 0.42f)
+        GameRegion.FROST_BRIDGE -> Color(0xFFE0F2FE).copy(alpha = 0.58f)
+        GameRegion.OATH_OF_FLAME -> Color(0xFFFB923C).copy(alpha = 0.56f)
+        GameRegion.ROAD_OF_BANNERS -> Color(0xFFFDE68A).copy(alpha = 0.36f)
+        GameRegion.BLOOD_GATE -> Color(0xFFFCA5A5).copy(alpha = 0.36f)
+        else -> Color(0xFFB6C2D9).copy(alpha = 0.34f)
     }
     for (i in 0 until count) {
         val seed = i * 173.3f
         val px = ((seed * 3.1f + world.elapsedTime * (22f + i % 15)) % w)
-        val py = ((seed * 1.7f + world.elapsedTime * (if (world.region == GameRegion.CRYPT) -14f else 92f)) % h + h) % h
-        if (world.region == GameRegion.CRYPT) {
-            drawCircle(pColor, radius = 2.6f, center = Offset(px, py))
+        val vy = when {
+            isFloating -> -14f
+            isSnow -> 42f
+            else -> 92f
+        }
+        val py = ((seed * 1.7f + world.elapsedTime * vy) % h + h) % h
+        if (isFloating || isSnow) {
+            drawCircle(pColor, radius = if (isSnow) 3.0f else 2.6f, center = Offset(px, py))
         } else {
             drawLine(pColor, Offset(px, py), Offset(px - 3f, py + 13f), strokeWidth = 1.4f)
         }

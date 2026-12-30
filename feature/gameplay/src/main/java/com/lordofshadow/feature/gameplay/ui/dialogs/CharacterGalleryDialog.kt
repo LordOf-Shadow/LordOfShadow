@@ -52,19 +52,67 @@ import kotlin.math.roundToInt
 
 data class CharacterGalleryEntry(
     val id: String,
+    val category: String,
     val nameEn: String,
     val nameAr: String,
     val roleEn: String,
     val roleAr: String,
     val abilityEn: String,
-    val abilityAr: String
+    val abilityAr: String,
+    val customAssetPath: String? = null
 )
 
 private val GALLERY_CHARACTERS = listOf(
-    CharacterGalleryEntry("blue_sorceress", "Blue Royal Sorceress", "الساحرة الملكية الزرقاء", "Arcane Mage", "ساحرة ملكية", "Azure Astral Sphere", "كرة النجوم الزرقاء"),
-    CharacterGalleryEntry("shadow_sorceress", "Shadow Sorceress", "ساحرة الظلال", "Void Sorceress", "ساحرة الفراغ", "Void Eclipse Orb", "جرم كسوف الظل"),
-    CharacterGalleryEntry("crimson_warrior", "Crimson Warrior", "المحارب القرمزي", "Royal Knight", "فارس ملكي", "Crimson Cleave Combo", "ضربة القرمزي"),
-    CharacterGalleryEntry("shadow_king", "The Shadow King", "ملك الظلال", "Dark Sovereign", "ملك الظلام", "Sovereign Shadow Command", "أمر سيادة الظل")
+    CharacterGalleryEntry(
+        "adam_master", "heroes", "Adam — Master Hero", "آدم — سيد الظلال",
+        "Playable Hero", "البطل الرئيسي", "Shadow Transformation", "تحول الظل",
+        customAssetPath = "models/characters/heroes/adam/model/adam_master.glb"
+    ),
+    CharacterGalleryEntry(
+        "darius", "bosses", "Darius — Shadow King", "داريوس — ملك الظلال",
+        "Ch 8 Final Boss", "الزعيم — الفصل 8", "Sovereign Shadow Command", "أمر سيادة الظل",
+        customAssetPath = "models/characters/bosses/darius/model/darius_shadow_king.glb"
+    ),
+    CharacterGalleryEntry(
+        "kael", "bosses", "Kael — Royal Heir", "كايل — الوريث الملكي",
+        "Ch 3 Boss", "زعيم الفصل 3", "Unlocks Shadow Dash", "يفتح اندفاع الظل",
+        customAssetPath = "models/characters/bosses/kael/model/kael_royal_heir.glb"
+    ),
+    CharacterGalleryEntry(
+        "lilith", "bosses", "Lilith — Dark Sorceress", "ليليث — الساحرة المظلمة",
+        "Ch 4 Boss", "زعيمة الفصل 4", "Unlocks Shadow Clone", "يفتح نسخة الظل",
+        customAssetPath = "models/characters/bosses/lilith/model/lilith_dark_sorceress.glb"
+    ),
+    CharacterGalleryEntry(
+        "seraphina", "bosses", "Seraphina — Phantom", "سيرافينا — محاربة الطيف",
+        "Ch 5 Boss", "زعيمة الفصل 5", "Unlocks Phantom Speed", "يفتح سرعة الطيف",
+        customAssetPath = "models/characters/bosses/seraphina/model/seraphina_phantom.glb"
+    ),
+    CharacterGalleryEntry(
+        "prison_commander", "bosses", "Prison Commander", "قائد السجن",
+        "Ch 1 Boss", "زعيم الفصل 1", "Demon Lord Cleave", "ضربة قائد السجن",
+        customAssetPath = "models/characters/bosses/prison_commander/model/armored_demon_lord.glb"
+    ),
+    CharacterGalleryEntry(
+        "forest_guardian", "bosses", "Forest Guardian", "حارس الغابة",
+        "Ch 2 Boss", "زعيم الفصل 2", "Antler Wraith Surge", "غضب روح الغابة",
+        customAssetPath = "models/characters/bosses/forest_guardian/model/antler_wraith.glb"
+    ),
+    CharacterGalleryEntry(
+        "ancient_shadow_guardian", "bosses", "Ancient Shadow Guardian", "حارس الظل القديم",
+        "Ch 6 Boss", "زعيم الفصل 6", "Lich Sorcery", "سحر المعبد القديم",
+        customAssetPath = "models/characters/bosses/ancient_shadow_guardian/model/lich_sorcerer.glb"
+    ),
+    CharacterGalleryEntry(
+        "prison_guard", "guards", "Prison Guard HD", "حارس السجن",
+        "Royal Guard", "الحرس الملكي", "Cell Patrol Blade", "دورية السجن",
+        customAssetPath = "models/characters/guards/prison_guard/model/prison_guard_hd.glb"
+    ),
+    CharacterGalleryEntry("adam", "heroes", "Adam — Eclipse Rig (LOD)", "آدم — نموذج LOD", "Rigged Hero", "بطل متحرك", "Umbral Shadow Dash", "اندفاع الظل الكسوفي"),
+    CharacterGalleryEntry("blue_sorceress", "allies", "Blue Royal Sorceress", "الساحرة الملكية الزرقاء", "Arcane Mage", "ساحرة ملكية", "Azure Astral Sphere", "كرة النجوم الزرقاء"),
+    CharacterGalleryEntry("shadow_sorceress", "villains", "Shadow Sorceress", "ساحرة الظلال", "Void Sorceress", "ساحرة الفراغ", "Void Eclipse Orb", "جرم كسوف الظل"),
+    CharacterGalleryEntry("crimson_warrior", "heroes", "Crimson Warrior", "المحارب القرمزي", "Royal Knight", "فارس ملكي", "Crimson Cleave Combo", "ضربة القرمزي"),
+    CharacterGalleryEntry("shadow_king", "bosses", "Shadow King (LOD)", "ملك الظلال (LOD)", "Dark Sovereign", "ملك الظلام", "Sovereign Command", "أمر سيادة الظل")
 )
 
 private val GALLERY_CLIPS = listOf(
@@ -93,7 +141,8 @@ fun CharacterGalleryDialog(
     var telemetry by remember { mutableStateOf(CharacterViewerTelemetry()) }
 
     val entry = GALLERY_CHARACTERS[selectedIdx]
-    val assetPath = "models/characters/${entry.id}_lod${selectedLod}.glb"
+    val assetPath = entry.customAssetPath ?: "models/characters/${entry.category}/${entry.id}/model/${entry.id}_lod${selectedLod}.glb"
+    val usesLod = entry.customAssetPath == null
 
     GothicDialogFrame(
         title = if (isArabic) "معرض الشخصيات ثلاثية الأبعاد" else "3D Character Gallery",
@@ -195,8 +244,9 @@ fun CharacterGalleryDialog(
                     .align(Alignment.TopStart)
                     .padding(10.dp)
             ) {
+                val lodLabel = if (usesLod) "LOD$selectedLod" else "GLB"
                 Text(
-                    text = "LOD$selectedLod • ${telemetry.vertexCount}v/${telemetry.triangleCount}t • ${telemetry.boneCount}B • ${telemetry.morphTargetCount}M • ${telemetry.animationCount}C • ${telemetry.fps.roundToInt()}FPS",
+                    text = "$lodLabel • ${telemetry.vertexCount}v/${telemetry.triangleCount}t • ${telemetry.boneCount}B • ${telemetry.morphTargetCount}M • ${telemetry.animationCount}C • ${telemetry.fps.roundToInt()}FPS",
                     fontSize = 10.sp,
                     color = GameColors.RoyalGoldLight,
                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
@@ -229,17 +279,19 @@ fun CharacterGalleryDialog(
                         selectedLabelColor = GameColors.RoyalGoldLight
                     )
                 )
-                listOf(0, 1, 2).forEach { lod ->
-                    FilterChip(
-                        selected = selectedLod == lod,
-                        onClick = { selectedLod = lod },
-                        label = { Text("LOD$lod", fontSize = 10.5.sp) },
-                        colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = GameColors.AntiqueGold,
-                            selectedLabelColor = GameColors.DeepBlack
-                        ),
-                        modifier = Modifier.testTag("gallery_lod_$lod")
-                    )
+                if (usesLod) {
+                    listOf(0, 1, 2).forEach { lod ->
+                        FilterChip(
+                            selected = selectedLod == lod,
+                            onClick = { selectedLod = lod },
+                            label = { Text("LOD$lod", fontSize = 10.5.sp) },
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = GameColors.AntiqueGold,
+                                selectedLabelColor = GameColors.DeepBlack
+                            ),
+                            modifier = Modifier.testTag("gallery_lod_$lod")
+                        )
+                    }
                 }
             }
         }

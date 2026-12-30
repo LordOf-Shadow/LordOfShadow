@@ -1,0 +1,21 @@
+{
+  "id": "crimson_warrior",
+  "category": "heroes",
+  "name_en": "Crimson Warrior",
+  "name_ar": "المحارب القرمزي",
+  "role": "ELITE_KNIGHT",
+  "folder": "models/characters/heroes/crimson_warrior",
+  "lods": [
+    "models/characters/heroes/crimson_warrior/model/crimson_warrior_lod0.glb",
+    "models/characters/heroes/crimson_warrior/model/crimson_warrior_lod1.glb",
+    "models/characters/heroes/crimson_warrior/model/crimson_warrior_lod2.glb"
+  ],
+  "runtime_model": null,
+  "weapon_model": null,
+  "folders": {
+    "model": "models/characters/heroes/crimson_warrior/model",
+    "textures": "models/characters/heroes/crimson_warrior/textures",
+    "animations": "models/characters/heroes/crimson_warrior/animations",
+    "metadata": "models/characters/heroes/crimson_warrior/metadata"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "id": "wooden_crate",
+  "name_en": "Wooden Supply Crate",
+  "name_ar": "صندوق خشبي",
+  "folder": "models/props/wooden_crate",
+  "model": "models/props/wooden_crate/model/wooden_crate.glb"
+}

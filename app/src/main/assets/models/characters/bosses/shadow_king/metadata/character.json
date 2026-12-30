@@ -1,0 +1,21 @@
+{
+  "id": "shadow_king",
+  "category": "bosses",
+  "name_en": "The Shadow King (Darius)",
+  "name_ar": "ملك الظلال (داريوس)",
+  "role": "FINAL_BOSS",
+  "folder": "models/characters/bosses/shadow_king",
+  "lods": [
+    "models/characters/bosses/shadow_king/model/shadow_king_lod0.glb",
+    "models/characters/bosses/shadow_king/model/shadow_king_lod1.glb",
+    "models/characters/bosses/shadow_king/model/shadow_king_lod2.glb"
+  ],
+  "runtime_model": null,
+  "weapon_model": null,
+  "folders": {
+    "model": "models/characters/bosses/shadow_king/model",
+    "textures": "models/characters/bosses/shadow_king/textures",
+    "animations": "models/characters/bosses/shadow_king/animations",
+    "metadata": "models/characters/bosses/shadow_king/metadata"
+  }
+}

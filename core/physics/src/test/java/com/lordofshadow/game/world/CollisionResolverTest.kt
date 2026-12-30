@@ -18,4 +18,20 @@ class CollisionResolverTest {
         assertFalse(CollisionResolver.hasLineOfSight(50f, 100f, 220f, 100f, listOf(wall)))
         assertTrue(CollisionResolver.hasLineOfSight(50f, 250f, 220f, 250f, listOf(wall)))
     }
+
+    @Test
+    fun resolvesFastMovementWithoutTunnelingThroughThinWall() {
+        val thinWall = RectBounds(120f, 0f, 134f, 400f)
+        val (rx, _) = CollisionResolver.resolveCircleSweptAgainstWalls(
+            startX = 90f,
+            startY = 200f,
+            targetX = 190f,
+            targetY = 200f,
+            radius = 18f,
+            worldWidth = 500f,
+            worldHeight = 400f,
+            obstacles = listOf(thinWall)
+        )
+        assertTrue("Expected player to stop before thin wall, got x=$rx", rx <= 102.5f)
+    }
 }

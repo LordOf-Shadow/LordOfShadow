@@ -1,0 +1,7 @@
+{
+  "id": "prison_commander",
+  "category": "bosses",
+  "source": "GLB/enemies/armored-demon-lord.glb",
+  "model_path": "models/characters/bosses/prison_commander/model/armored_demon_lord.glb",
+  "bytes": 1498556
+}

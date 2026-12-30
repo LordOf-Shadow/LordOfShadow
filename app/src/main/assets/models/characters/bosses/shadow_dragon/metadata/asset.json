@@ -1,0 +1,7 @@
+{
+  "id": "shadow_dragon",
+  "category": "bosses",
+  "source": "GLB/enemies/Dragon_Model.glb",
+  "model_path": "models/characters/bosses/shadow_dragon/model/dragon_model.glb",
+  "bytes": 364472
+}

@@ -1,0 +1,7 @@
+{
+  "id": "prison_arch_gate",
+  "name_en": "Prison Arch Gate",
+  "name_ar": "بوابة السجن المقوسة",
+  "folder": "models/props/prison_arch_gate",
+  "model": "models/props/prison_arch_gate/model/prison_arch_gate.glb"
+}

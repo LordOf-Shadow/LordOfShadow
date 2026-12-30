@@ -212,6 +212,7 @@ jobs:
           core/save/src/main/java/com/lordofshadow/game/save/CheckpointRepository.kt
           data/src/main/java/com/lordofshadow/data/content/ContentRepository.kt
           data/src/test/java/com/lordofshadow/data/content/ContentRepositoryTest.kt
+          domain/src/main/java/com/lordofshadow/game/gameplay/ExtendedStagesBlueprint.kt
           domain/src/main/java/com/lordofshadow/game/gameplay/GameModels.kt
           domain/src/main/java/com/lordofshadow/game/gameplay/GameSimulation.kt
           domain/src/main/java/com/lordofshadow/game/gameplay/WorldBlueprint.kt

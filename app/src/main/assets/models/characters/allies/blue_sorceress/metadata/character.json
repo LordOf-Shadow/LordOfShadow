@@ -1,0 +1,21 @@
+{
+  "id": "blue_sorceress",
+  "category": "allies",
+  "name_en": "Blue Royal Sorceress",
+  "name_ar": "الساحرة الملكية الزرقاء",
+  "role": "ARCANE_ALLY",
+  "folder": "models/characters/allies/blue_sorceress",
+  "lods": [
+    "models/characters/allies/blue_sorceress/model/blue_sorceress_lod0.glb",
+    "models/characters/allies/blue_sorceress/model/blue_sorceress_lod1.glb",
+    "models/characters/allies/blue_sorceress/model/blue_sorceress_lod2.glb"
+  ],
+  "runtime_model": null,
+  "weapon_model": null,
+  "folders": {
+    "model": "models/characters/allies/blue_sorceress/model",
+    "textures": "models/characters/allies/blue_sorceress/textures",
+    "animations": "models/characters/allies/blue_sorceress/animations",
+    "metadata": "models/characters/allies/blue_sorceress/metadata"
+  }
+}

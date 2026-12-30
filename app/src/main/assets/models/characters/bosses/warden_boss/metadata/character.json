@@ -1,0 +1,17 @@
+{
+  "id": "warden_boss",
+  "category": "bosses",
+  "name_en": "Warden of Chains",
+  "name_ar": "سجّان السلاسل",
+  "role": "CHAPTER1_BOSS",
+  "folder": "models/characters/bosses/warden_boss",
+  "lods": [],
+  "runtime_model": "models/characters/bosses/warden_boss/model/warden_boss.glb",
+  "weapon_model": null,
+  "folders": {
+    "model": "models/characters/bosses/warden_boss/model",
+    "textures": "models/characters/bosses/warden_boss/textures",
+    "animations": "models/characters/bosses/warden_boss/animations",
+    "metadata": "models/characters/bosses/warden_boss/metadata"
+  }
+}

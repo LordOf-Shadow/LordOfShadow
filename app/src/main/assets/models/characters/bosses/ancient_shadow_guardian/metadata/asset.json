@@ -1,0 +1,7 @@
+{
+  "id": "ancient_shadow_guardian",
+  "category": "bosses",
+  "source": "GLB/enemies/lich-undead-sorcerer.glb",
+  "model_path": "models/characters/bosses/ancient_shadow_guardian/model/lich_sorcerer.glb",
+  "bytes": 1847516
+}

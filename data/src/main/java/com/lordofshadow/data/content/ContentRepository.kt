@@ -1,6 +1,7 @@
 package com.lordofshadow.data.content
 
 import com.lordofshadow.game.gameplay.AudioCue
+import com.lordofshadow.game.gameplay.GameRegion
 
 data class CampaignChapter(
     val number: Int,
@@ -13,7 +14,8 @@ data class CampaignChapter(
     val targetMinutes: Int,
     val ambientCue: AudioCue,
     val musicCue: AudioCue,
-    val playable: Boolean = false
+    val playable: Boolean = false,
+    val region: GameRegion? = null
 )
 
 data class CharacterProfile(
@@ -39,84 +41,77 @@ data class AbilityRecord(
 object ContentRepository {
     val chapters: List<CampaignChapter> = listOf(
         CampaignChapter(
-            1, "The Black Prison", "السجن الأسود",
-            "Stone cells, fog, torchlight", "زنزانات حجرية، ضباب، مشاعل متقطعة",
-            "Break the seals, defeat Warden of Chains, and escape", "كسر الأختام، هزيمة سجّان السلاسل، والهروب",
-            14, AudioCue.AMBIENT_PRISON_DRONE, AudioCue.PRISON_MUSIC, playable = true
+            1, "The Prisoner", "السجين",
+            "Adam's Prison beneath Darius Castle", "سجن آدم أسفل قلعة داريوس",
+            "Break chains, defeat The Prison Commander, and escape", "كسر القيود وهزيمة قائد السجن والهروب",
+            14, AudioCue.AMBIENT_PRISON_DRONE, AudioCue.PRISON_MUSIC, playable = true, region = GameRegion.PRISON
         ),
         CampaignChapter(
-            2, "The City of Ash", "مدينة الرماد",
-            "Dense streets, heavy rain, puddles", "أسواق حجرية، مطر غزير، أسطح ضيقة",
-            "Rescue Layan from a royal patrol", "إنقاذ ليان من دورية ملكية",
-            13, AudioCue.AMBIENT_RAIN_STORM, AudioCue.ESCAPE_MUSIC
+            2, "The Forgotten World", "العالم المنسي",
+            "Shadow Forest & Forgotten Village", "غابة الظل والقرية المنسية",
+            "Discover the Shadow Core truth & defeat The Forest Guardian", "كشف سر نواة الظل وهزيمة حارس الغابة",
+            15, AudioCue.AMBIENT_FOREST_NIGHT, AudioCue.CRYPT_MUSIC, playable = true, region = GameRegion.SHROUDED_FOREST
         ),
         CampaignChapter(
-            3, "The Blood Gate", "بوابة الدم",
-            "Fortress bridge, thunder", "جسر حصين، رعد وعاصفة",
-            "Break through royal guards", "اختراق حراس القصر الملكي",
-            12, AudioCue.AMBIENT_RAIN_STORM, AudioCue.COMBAT_MUSIC
+            3, "The Betrayer", "الخائن",
+            "The Ruined Royal Fortress", "القلعة الملكية المدمرة",
+            "Duel Kael, the Royal Heir, and absorb Shadow Dash", "مبارزة كايل وامتصاص اندفاع الظل",
+            14, AudioCue.AMBIENT_FROZEN_WIND, AudioCue.BOSS_MUSIC, playable = true, region = GameRegion.FROST_BRIDGE
         ),
         CampaignChapter(
-            4, "A Brother's Verdict", "حكم الأخ",
-            "Glacier bridge, snow", "جسر جليدي، رياح وثلوج كثيفة",
-            "Duel Kael, the frostbound brother", "مبارزة كايل الأخ المتجمد",
-            14, AudioCue.AMBIENT_FROZEN_WIND, AudioCue.BOSS_MUSIC
+            4, "The Dark Sister", "الأخت المظلمة",
+            "The Tower of Dark Magic", "برج السحر المظلم",
+            "Defeat Lilith, the Dark Sorceress, and gain Shadow Clone", "هزيمة ليليث وفتح نسخة الظل",
+            15, AudioCue.AMBIENT_RAIN_STORM, AudioCue.ESCAPE_MUSIC, playable = true, region = GameRegion.ROAD_OF_BANNERS
         ),
         CampaignChapter(
-            5, "The Shrouded Forest", "الغابة المحجوبة",
-            "Mist, roots, ancient shrine", "ضباب متحرك، جذور، ضريح قديم",
-            "Find Mira and defeat a corrupted beast", "العثور على ميرا وهزيمة الوحش الحارس",
-            13, AudioCue.AMBIENT_FOREST_NIGHT, AudioCue.CRYPT_MUSIC
+            5, "The Lost Sister", "الأخت المفقودة",
+            "The Phantom Palace", "قصر الطيف",
+            "Prove yourself against Seraphina and gain Phantom Speed", "مبارزة سيرافينا وفتح سرعة الطيف",
+            14, AudioCue.AMBIENT_FROZEN_WIND, AudioCue.COMBAT_MUSIC, playable = true, region = GameRegion.ROYAL_SIEGE
         ),
         CampaignChapter(
-            6, "The Drowned Mines", "المناجم الغارقة",
-            "Flooded tunnels, dripping water", "أنفاق حديدية غارقة بالماء",
-            "Forge a blade against royal armor", "صناعة نصل الكسوف لكسر درع الملك",
-            12, AudioCue.AMBIENT_DROWNED_MINES, AudioCue.CRYPT_MUSIC
+            6, "The Blood Secret", "سر الدم",
+            "The Ancient Shadow Temple", "معبد الظل القديم",
+            "Uncover the bloodline & defeat The Ancient Shadow Guardian", "كشف سر السلالة وهزيمة حارس الظل القديم",
+            16, AudioCue.AMBIENT_DARK_CRYPT, AudioCue.CRYPT_MUSIC, playable = true, region = GameRegion.CRYPT
         ),
         CampaignChapter(
-            7, "The Oath of Flame", "قسم اللهب",
-            "Volcanic citadel, ash", "قلعة بركانية، رماد متطاير",
-            "Face Azran, the flamebound brother", "مواجهة آزران الأخ الأكبر",
-            14, AudioCue.AMBIENT_DARK_CRYPT, AudioCue.BOSS_MUSIC
+            7, "The King's Army", "جيش الملك",
+            "The Royal Capital & Military Camps", "العاصمة الملكية ومعسكرات الجيش",
+            "Fight the royal legions & defeat The Royal General", "اختراق جيش الملك وهزيمة القائد العام",
+            16, AudioCue.AMBIENT_RAIN_STORM, AudioCue.COMBAT_MUSIC, playable = true, region = GameRegion.BLOOD_GATE
         ),
         CampaignChapter(
-            8, "The Road of Banners", "طريق الرايات",
-            "Ravine, storm, lightning", "طريق جبلي، عاصفة وبرق",
-            "Unite survivors and protect the convoy", "توحيد الناجين وحماية القافلة",
-            14, AudioCue.AMBIENT_RAIN_STORM, AudioCue.ESCAPE_MUSIC
+            8, "The Shadow King", "ملك الظلال",
+            "Darius Castle — Throne Hall", "قلعة داريوس — قاعة العرش",
+            "Confront Darius, the Shadow King, across five phases", "مواجهة داريوس ملك الظلال بخمس مراحل",
+            18, AudioCue.AMBIENT_DARK_CRYPT, AudioCue.BOSS_MUSIC, playable = true, region = GameRegion.ROYAL_THRONE
         ),
         CampaignChapter(
-            9, "The Royal Siege", "حصار القصر",
-            "Capital walls and palace courts", "أسوار العاصمة وساحة التماثيل",
-            "Fight through the royal elite", "اقتحام نخبة الحرس الملكي",
-            15, AudioCue.AMBIENT_FROZEN_WIND, AudioCue.COMBAT_MUSIC
-        ),
-        CampaignChapter(
-            10, "Father of Shadows", "أبو الظلال",
-            "Eclipse throne hall", "قاعة العرش، كسوف فوق القصر",
-            "Three-phase Darius boss and final choice", "زعيم داريوس بثلاث مراحل والنهاية",
-            18, AudioCue.AMBIENT_DARK_CRYPT, AudioCue.CLOAK_REVEAL_MUSIC
+            9, "Lord of Shadow", "سيد الظلال",
+            "The Shadow Core Sanctuary", "حرم نواة الظل",
+            "Absorb the complete Shadow Core and awaken the true heir", "امتصاص نواة الظل والتحول إلى سيد الظلال",
+            12, AudioCue.AMBIENT_DARK_CRYPT, AudioCue.CLOAK_REVEAL_MUSIC, playable = true, region = GameRegion.OATH_OF_FLAME
         )
     )
 
     val characters: List<CharacterProfile> = listOf(
-        CharacterProfile("protagonist_001", "Adam", "آدم", "Playable Heir", "الوريث القابل للعب", "Shadow Heart / Umbral Control", "قلب الظلال / السيطرة الكسوفية", true),
-        CharacterProfile("boss_chain_warden", "Warden of Chains", "سجّان السلاسل", "Chapter 1 Boss", "زعيم الفصل الأول", "Sealed Chains & Shockwave Slam", "السلاسل المختومة وموجة الصدمة", true),
-        CharacterProfile("father_001", "Darius", "داريوس", "King of the Eclipse Court", "ملك بلاط الكسوف", "Royal Dominion / Absolute Shadow", "السيادة الملكية / الظل المطلق"),
-        CharacterProfile("brother_azran_001", "Azran", "آزران", "Crownfire Legion Commander", "قائد فيلق نار التاج", "Crownfire / Volcanic Flame", "نار التاج / اللهب البركاني"),
-        CharacterProfile("brother_kael_001", "Kael", "كايل", "Relic Scholar", "باحث الآثار المحرّمة", "Winter Dominion / Ice Control", "سيادة الشتاء / التحكم بالجليد"),
-        CharacterProfile("mira_001", "Mira", "ميرا", "Keeper of Forbidden Records", "حارسة السجلات المحرّمة", "Lumen Healing / Truth Sight", "الشفاء الضوئي / بصيرة الحقيقة"),
-        CharacterProfile("layan_001", "Layan", "ليان", "Scout & Relic Hunter", "كشافة وصائدة آثار", "Infiltration & Reconnaissance", "التسلل والاستطلاع"),
-        CharacterProfile("prison_guard_001", "Prison Guard", "حارس السجن", "Royal Watch Sentinel", "حارس الدورية الملكية", "Patrol, Vision & Alert", "الدورية والرصد والتنبيه", true)
+        CharacterProfile("adam", "ADAM", "آدم", "The Protagonist — Imprisoned Heir", "البطل — الوريث السجين", "Shadow Dash, Shadow Clone, Phantom Speed, Absorption & Transformation", "اندفاع الظل، نسخة الظل، سرعة الطيف، الامتصاص والتحول", true),
+        CharacterProfile("darius", "DARIUS", "داريوس", "The Shadow King (Chapter 8 Boss)", "ملك الظلال (زعيم الفصل 8)", "Shadow Core, Royal Sword & Absolute Authority", "نواة الظل، السيف الملكي والسيادة المطلقة", true),
+        CharacterProfile("kael", "KAEL", "كايل", "The First Son — Royal Heir (Chapter 3)", "الابن الأول — الوريث الملكي (الفصل 3)", "Heavy Royal Strikes & Shadow Dash", "ضربات ملكية ثقيلة واندفاع الظل", true),
+        CharacterProfile("lilith", "LILITH", "ليليث", "The First Daughter — Dark Sorceress (Chapter 4)", "الابنة الأولى — الساحرة المظلمة (الفصل 4)", "Dark Magic, Illusions & Shadow Clone", "السحر المظلم، الأوهام ونسخة الظل", true),
+        CharacterProfile("seraphina", "SERAPHINA", "سيرافينا", "The Second Daughter — Phantom Warrior (Chapter 5)", "الابنة الثانية — محاربة الطيف (الفصل 5)", "Rapid Combos, Teleportation & Phantom Speed", "هجمات خاطفة، انتقال آني وسرعة الطيف", true),
+        CharacterProfile("prison_commander", "The Prison Commander", "قائد السجن", "Chapter 1 Boss", "زعيم الفصل الأول", "Sealed Chains & Fortress Cleave", "السلاسل المختومة وضربة الحصن", true),
+        CharacterProfile("forest_guardian", "The Forest Guardian", "حارس الغابة", "Chapter 2 Boss", "زعيم الفصل الثاني", "Ancient Roots & Wraith Charge", "الجذور القديمة وهجوم الشبح", true),
+        CharacterProfile("ancient_shadow_guardian", "The Ancient Shadow Guardian", "حارس الظل القديم", "Chapter 6 Boss", "زعيم الفصل السادس", "Bloodline Seals & Void Necromancy", "أختام السلالة وسحر الفراغ", true)
     )
 
     val abilities: List<AbilityRecord> = listOf(
-        AbilityRecord("shadow_dash", "Shadow Dash", "اندفاع الظل", "Instant umbral reposition with brief invulnerability.", "انتقال ظلي خاطف مع مناعة مؤقتة بعد فتح العباءة.", true),
-        AbilityRecord("parry_ward", "Shadow Parry", "صدّ الظل", "Deflect enemy blows to stun and open critical counter windows.", "صدّ هجمات الأعداء لصعقهم وفتح نافذة ضربة مضاعفة.", true),
-        AbilityRecord("tactical_dodge", "Evasive Roll", "مراوغة قتالية", "Quick dodge through attacks with tight stamina cost.", "تدحرج سريع لتفادي الضربات بتكلفة طاقة منخفضة.", true),
-        AbilityRecord("shadow_bind", "Dark Bind", "قيد الظلام", "Snare enemies with chains of eclipse shadow.", "تقييد الأعداء بسلاسل من ظل الكسوف.", false),
-        AbilityRecord("night_veil", "Veil of Night", "حجاب الليل", "Blend fully into dim corridors to slip past patrols.", "الاندماج بالظلام لتجاوز الدوريات.", false),
-        AbilityRecord("eclipse_spear", "Eclipse Spear", "رمح الكسوف", "Long-range forged strike capable of piercing royal armor.", "ضربة بعيدة المدى تخترق الدروع الملكية.", false)
+        AbilityRecord("shadow_dash", "Shadow Dash", "اندفاع الظل", "Absorbed from Kael (Ch 3). Rapid umbral reposition through shadows.", "تُكتسب من كايل (الفصل 3) — انتقال سريع عبر الظلال.", true),
+        AbilityRecord("shadow_clone", "Shadow Clone", "نسخة الظل", "Absorbed from Lilith (Ch 4). Summons a duplicate strike in combat.", "تُكتسب من ليليث (الفصل 4) — ضربة مزدوجة بنسخة ظل.", true),
+        AbilityRecord("phantom_speed", "Phantom Speed", "سرعة الطيف", "Absorbed from Seraphina (Ch 5). Extreme dash speed and brief invisibility.", "تُكتسب من سيرافينا (الفصل 5) — سرعة فائقة واختفاء مؤقت.", true),
+        AbilityRecord("shadow_absorption", "Shadow Absorption", "امتصاص الظل", "Adam's birthright power to inherit the strength of fallen foes.", "قدرة آدم الفطرية لامتصاص قوى الزعماء وإخوته.", true),
+        AbilityRecord("shadow_transformation", "Shadow Transformation", "تحول الظلال", "Awakened inside the Shadow Core Sanctuary (Ch 9).", "يتيقظ في حرم نواة الظل (الفصل 9) لتحويل آدم إلى سيد الظلال.", true)
     )
 }

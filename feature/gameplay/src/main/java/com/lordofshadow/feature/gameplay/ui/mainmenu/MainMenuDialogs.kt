@@ -57,6 +57,7 @@ import com.lordofshadow.feature.gameplay.ui.components.UtilityIconButton
 import com.lordofshadow.feature.gameplay.ui.settings.SettingsWindow
 import com.lordofshadow.feature.gameplay.ui.theme.GameColors
 import com.lordofshadow.feature.gameplay.ui.theme.GameDimensions
+import com.lordofshadow.core.common.GameLanguage
 import com.lordofshadow.game.gameplay.AudioCue
 import com.lordofshadow.game.gameplay.CheckpointData
 import com.lordofshadow.game.gameplay.GameRegion
@@ -231,12 +232,14 @@ fun GothicCampaignDialog(
     savedCheckpoint: CheckpointData,
     reducedMotion: Boolean = false,
     onLoadCheckpoint: () -> Unit,
+    onPlayRegion: (GameRegion) -> Unit = {},
     onPreviewAudio: (AudioCue, AudioCue) -> Unit,
     onOpenCharacterGallery: () -> Unit = {},
     onDismiss: () -> Unit
 ) {
     var tabIndex by remember { mutableIntStateOf(0) }
     val tabs = listOf(strings.chaptersTab, strings.saveSlotLabel, strings.charactersTab, strings.abilitiesTab)
+    val lang = if (isArabic) GameLanguage.AR else GameLanguage.EN
 
     GothicDialogFrame(
         title = strings.storyMissionsBtn,
@@ -258,29 +261,70 @@ fun GothicCampaignDialog(
         Spacer(Modifier.height(10.dp))
         LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.weight(1f)) {
             when (tabIndex) {
-                0 -> items(ContentRepository.chapters) { ch ->
-                    Surface(
-                        color = GameColors.SurfaceDark,
-                        shape = RoundedCornerShape(12.dp),
-                        border = BorderStroke(1.dp, if (ch.playable) GameColors.RoyalGold.copy(alpha = 0.62f) else GameColors.Muted.copy(alpha = 0.16f))
-                    ) {
-                        Row(modifier = Modifier.fillMaxWidth().padding(12.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                            Row(modifier = Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                                Icon(painter = painterResource(id = R.drawable.ic_quest), contentDescription = null, tint = if (ch.playable) GameColors.BrightGold else GameColors.Muted, modifier = Modifier.size(20.dp))
-                                Column {
-                                    Text("${ch.number}. ${if (isArabic) ch.titleAr else ch.titleEn}", style = MaterialTheme.typography.titleMedium, color = GameColors.TextWhite)
-                                    Text("${if (isArabic) ch.locationAr else ch.locationEn} • ${if (isArabic) ch.conflictAr else ch.conflictEn}", style = MaterialTheme.typography.bodyMedium, color = GameColors.Muted)
+                0 -> {
+                    items(ContentRepository.chapters) { ch ->
+                        val targetRegion = ch.region
+                        val isUnlocked = targetRegion != null && (targetRegion.name in savedCheckpoint.unlockedStages || targetRegion == GameRegion.PRISON)
+                        Surface(
+                            color = GameColors.SurfaceDark,
+                            shape = RoundedCornerShape(12.dp),
+                            border = BorderStroke(1.dp, if (ch.playable) GameColors.RoyalGold.copy(alpha = if (isUnlocked) 0.72f else 0.40f) else GameColors.Muted.copy(alpha = 0.16f))
+                        ) {
+                            Column(modifier = Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                                    Row(modifier = Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                                        Icon(painter = painterResource(id = R.drawable.ic_quest), contentDescription = null, tint = if (ch.playable) GameColors.BrightGold else GameColors.Muted, modifier = Modifier.size(20.dp))
+                                        Column {
+                                            Text("${ch.number}. ${if (isArabic) ch.titleAr else ch.titleEn}", style = MaterialTheme.typography.titleMedium, color = GameColors.TextWhite)
+                                            Text("${if (isArabic) ch.locationAr else ch.locationEn} • ${if (isArabic) ch.conflictAr else ch.conflictEn}", style = MaterialTheme.typography.bodyMedium, color = GameColors.Muted)
+                                        }
+                                    }
+                                    Spacer(Modifier.width(8.dp))
+                                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                                        if (targetRegion != null && ch.playable) {
+                                            Button(
+                                                onClick = { onPlayRegion(targetRegion) },
+                                                colors = ButtonDefaults.buttonColors(containerColor = GameColors.RoyalGold, contentColor = GameColors.DeepBlack),
+                                                modifier = Modifier.height(48.dp).testTag("play_stage_${targetRegion.id}")
+                                            ) {
+                                                Text(
+                                                    text = if (isArabic) "العب" else "Play",
+                                                    fontSize = 12.sp,
+                                                    fontWeight = FontWeight.Bold
+                                                )
+                                            }
+                                        }
+                                        OutlinedButton(
+                                            onClick = { onPreviewAudio(ch.musicCue, ch.ambientCue) },
+                                            border = BorderStroke(1.dp, GameColors.MagicalPurple.copy(alpha = 0.65f)),
+                                            modifier = Modifier.height(48.dp).testTag("preview_chapter_${ch.number}")
+                                        ) {
+                                            Icon(painter = painterResource(id = R.drawable.ic_audio_on), contentDescription = strings.playPreview, tint = GameColors.VioletBright, modifier = Modifier.size(16.dp))
+                                        }
+                                    }
                                 }
                             }
-                            Spacer(Modifier.width(8.dp))
-                            OutlinedButton(
-                                onClick = { onPreviewAudio(ch.musicCue, ch.ambientCue) },
-                                border = BorderStroke(1.dp, GameColors.MagicalPurple.copy(alpha = 0.65f)),
-                                modifier = Modifier.height(48.dp)
-                            ) {
-                                Icon(painter = painterResource(id = R.drawable.ic_audio_on), contentDescription = strings.playPreview, tint = GameColors.VioletBright, modifier = Modifier.size(16.dp))
-                                Spacer(Modifier.width(6.dp))
-                                Text(if (ch.playable) strings.playableBadge else strings.playPreview, fontSize = 11.sp, color = if (ch.playable) GameColors.BrightGold else GameColors.TextWhite)
+                        }
+                    }
+                    item {
+                        Surface(
+                            color = GameColors.SurfaceDark,
+                            shape = RoundedCornerShape(12.dp),
+                            border = BorderStroke(1.dp, GameColors.MagicalPurple.copy(alpha = 0.55f))
+                        ) {
+                            Row(modifier = Modifier.fillMaxWidth().padding(12.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(GameRegion.CRYPT.title(lang), style = MaterialTheme.typography.titleMedium, color = GameColors.VioletBright)
+                                    Text(GameRegion.CRYPT.subtitle(lang), style = MaterialTheme.typography.bodyMedium, color = GameColors.Muted)
+                                }
+                                Spacer(Modifier.width(8.dp))
+                                Button(
+                                    onClick = { onPlayRegion(GameRegion.CRYPT) },
+                                    colors = ButtonDefaults.buttonColors(containerColor = GameColors.MagicalPurple, contentColor = Color.White),
+                                    modifier = Modifier.height(48.dp).testTag("play_stage_shadow_sanctum")
+                                ) {
+                                    Text(if (isArabic) "العب" else "Play", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                                }
                             }
                         }
                     }
@@ -297,12 +341,15 @@ fun GothicCampaignDialog(
                                 Icon(painter = painterResource(id = R.drawable.ic_save), contentDescription = null, tint = if (savedCheckpoint.hasSavedProgress) GameColors.BrightGold else GameColors.Muted, modifier = Modifier.size(26.dp))
                                 Column {
                                     Text(
-                                        text = if (savedCheckpoint.hasSavedProgress) (if (savedCheckpoint.region == GameRegion.CRYPT) strings.regionCrypt else strings.regionPrison) else (if (isArabic) "لا توجد نقطة حفظ بعد" else "No saved checkpoint yet"),
+                                        text = if (savedCheckpoint.hasSavedProgress) savedCheckpoint.region.title(lang) else (if (isArabic) "لا توجد نقطة حفظ بعد" else "No saved checkpoint yet"),
                                         style = MaterialTheme.typography.titleMedium,
                                         color = GameColors.TextWhite
                                     )
                                     Text(
-                                        text = if (savedCheckpoint.hasSavedProgress) "${strings.sealsLabel}: ${savedCheckpoint.activatedSealIds.size}/3" else (if (isArabic) "ابدأ لعبة جديدة لحفظ تقدمك تلقائياً." else "Start a new game to save progress automatically."),
+                                        text = if (savedCheckpoint.hasSavedProgress) {
+                                            if (isArabic) "المراحل المفتوحة: ${savedCheckpoint.unlockedStages.size}/${GameRegion.entries.size} • ${strings.sealsLabel}: ${savedCheckpoint.activatedSealIds.size}/3"
+                                            else "Stages unlocked: ${savedCheckpoint.unlockedStages.size}/${GameRegion.entries.size} • ${strings.sealsLabel}: ${savedCheckpoint.activatedSealIds.size}/3"
+                                        } else (if (isArabic) "ابدأ لعبة جديدة لحفظ تقدمك تلقائياً." else "Start a new game to save progress automatically."),
                                         style = MaterialTheme.typography.bodyMedium,
                                         color = GameColors.Muted
                                     )

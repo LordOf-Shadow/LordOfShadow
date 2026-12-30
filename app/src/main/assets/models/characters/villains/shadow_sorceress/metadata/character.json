@@ -1,0 +1,21 @@
+{
+  "id": "shadow_sorceress",
+  "category": "villains",
+  "name_en": "Shadow Sorceress",
+  "name_ar": "ساحرة الظلال",
+  "role": "VOID_VILLAIN",
+  "folder": "models/characters/villains/shadow_sorceress",
+  "lods": [
+    "models/characters/villains/shadow_sorceress/model/shadow_sorceress_lod0.glb",
+    "models/characters/villains/shadow_sorceress/model/shadow_sorceress_lod1.glb",
+    "models/characters/villains/shadow_sorceress/model/shadow_sorceress_lod2.glb"
+  ],
+  "runtime_model": null,
+  "weapon_model": null,
+  "folders": {
+    "model": "models/characters/villains/shadow_sorceress/model",
+    "textures": "models/characters/villains/shadow_sorceress/textures",
+    "animations": "models/characters/villains/shadow_sorceress/animations",
+    "metadata": "models/characters/villains/shadow_sorceress/metadata"
+  }
+}

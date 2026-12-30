@@ -103,9 +103,11 @@ object GameSimulation {
             nextFacing = p.facingAngle
         }
 
-        val (resolvedX, resolvedY) = CollisionResolver.resolveCircleAgainstWalls(
-            x = p.x + dirX * moveSpeed * dt,
-            y = p.y + dirY * moveSpeed * dt,
+        val (resolvedX, resolvedY) = CollisionResolver.resolveCircleSweptAgainstWalls(
+            startX = p.x,
+            startY = p.y,
+            targetX = p.x + dirX * moveSpeed * dt,
+            targetY = p.y + dirY * moveSpeed * dt,
             radius = PLAYER_RADIUS,
             worldWidth = current.region.worldWidth,
             worldHeight = current.region.worldHeight,
@@ -127,7 +129,11 @@ object GameSimulation {
         var stepTimer = p.stepTimer - dt
         if (actualSpeed > 35f && !p.isCrouching && dashTimer <= 0f && dodgeTimer <= 0f && stepTimer <= 0f) {
             stepTimer = if (sprinting) 0.25f else 0.34f
-            events += if (current.region == GameRegion.CRYPT) AudioCue.SFX_FOOTSTEP_STONE else AudioCue.SFX_FOOTSTEP
+            events += if (current.region == GameRegion.CRYPT || current.region == GameRegion.DROWNED_MINES || current.region == GameRegion.ROYAL_THRONE) {
+                AudioCue.SFX_FOOTSTEP_STONE
+            } else {
+                AudioCue.SFX_FOOTSTEP
+            }
         }
 
         val animState = AnimationStateMachine.resolvePlayerState(
@@ -206,10 +212,10 @@ object GameSimulation {
             if (na > 0f) s.copy(alpha = na) else null
         }
 
-        // Boss activation check
+        // Boss activation check across all stages featuring a live boss
         val bossPresent = current.guards.any { it.isBoss && it.alive }
         var bossActive = current.bossEncounterActive
-        if (bossPresent && !bossActive && current.region == GameRegion.PRISON && p.x >= BOSS_ARENA_TRIGGER_X) {
+        if (bossPresent && !bossActive && p.x >= current.bossTriggerX) {
             bossActive = true
             events += AudioCue.BOSS_MUSIC
         }
@@ -258,8 +264,8 @@ object GameSimulation {
                     newRipples += NoiseRipple(g.x, g.y, 28f, 1.0f, isDanger = true)
                     events += AudioCue.SFX_SHADOW_MAGIC
                     dialogueUpdate = DialogueCue(
-                        speaker = if (isAr) "سجّان السلاسل" else "Warden of Chains",
-                        text = if (isAr) "لن تمر! سلاسل القصر تختم ما في داخلك!" else "You shall not pass! The royal chains seal what stirs inside!",
+                        speaker = g.name,
+                        text = if (isAr) "تزداد قوتي في الظلام! لن تتجاوز هذه الساحة!" else "My strength surges in the dark! You will not leave this arena!",
                         remainingSeconds = 3.8f
                     )
                 }
@@ -269,14 +275,17 @@ object GameSimulation {
                         val diff = GuardPerception.normalizeAngle(angleToPlayer - gAngle)
                         gAngle += diff * (dt * 6f).coerceAtMost(1f)
                         if (dist > 82f) {
-                            val move = (if (phaseTwo) BOSS_CHASE_SPEED * 1.2f else BOSS_CHASE_SPEED) * dt
-                            val (rx, ry) = CollisionResolver.resolveCircleAgainstWalls(
-                                g.x + (dx / dist) * move,
-                                g.y + (dy / dist) * move,
-                                BOSS_RADIUS,
-                                current.region.worldWidth,
-                                current.region.worldHeight,
-                                obstacles
+                            val baseSpeed = BOSS_CHASE_SPEED * g.archetype.speedMultiplier
+                            val move = (if (phaseTwo) baseSpeed * 1.2f else baseSpeed) * dt
+                            val (rx, ry) = CollisionResolver.resolveCircleSweptAgainstWalls(
+                                startX = g.x,
+                                startY = g.y,
+                                targetX = g.x + (dx / dist) * move,
+                                targetY = g.y + (dy / dist) * move,
+                                radius = BOSS_RADIUS,
+                                worldWidth = current.region.worldWidth,
+                                worldHeight = current.region.worldHeight,
+                                obstacles = obstacles
                             )
                             gx = rx
                             gy = ry
@@ -286,7 +295,7 @@ object GameSimulation {
                             } else {
                                 BossAttackPhase.TELEGRAPH_CLEAVE
                             }
-                            bTimer = if (phaseTwo) 0.58f else 0.72f
+                            bTimer = if (phaseTwo) 0.56f else 0.72f
                             events += AudioCue.SFX_SWORD_SWING
                         }
                     }
@@ -296,7 +305,7 @@ object GameSimulation {
                         if (bTimer <= 0f) {
                             bPhase = BossAttackPhase.STRIKE_CLEAVE
                             bTimer = 0.16f
-                            if (dist < 104f) {
+                            if (dist < g.archetype.attackRange + 8f) {
                                 if (p.parryTimer > 0f) {
                                     parriedThisFrame = true
                                     stunned = 2.1f
@@ -311,7 +320,7 @@ object GameSimulation {
                                         isParry = true
                                     )
                                 } else if (p.invulnTimer <= 0f) {
-                                    hitDamage += if (phaseTwo) 32f else 24f
+                                    hitDamage += if (phaseTwo) g.archetype.baseDamage * 1.25f else g.archetype.baseDamage
                                     events += AudioCue.SFX_SWORD_HIT
                                 }
                             }
@@ -419,15 +428,15 @@ object GameSimulation {
             when (alert) {
                 AlertState.CHASING -> {
                     targetPoint = Vec2(p.x, p.y)
-                    gSpeed = GUARD_CHASE_SPEED
+                    gSpeed = GUARD_CHASE_SPEED * g.archetype.speedMultiplier
                 }
                 AlertState.INVESTIGATING, AlertState.SUSPICIOUS -> {
                     targetPoint = invTarget ?: g.waypoints[wpIdx % g.waypoints.size]
-                    gSpeed = GUARD_INVESTIGATE_SPEED
+                    gSpeed = GUARD_INVESTIGATE_SPEED * g.archetype.speedMultiplier
                 }
                 else -> {
                     targetPoint = g.waypoints[wpIdx % g.waypoints.size]
-                    gSpeed = GUARD_PATROL_SPEED
+                    gSpeed = GUARD_PATROL_SPEED * g.archetype.speedMultiplier
                 }
             }
 
@@ -437,16 +446,19 @@ object GameSimulation {
             var gx = g.x
             var gy = g.y
             var gAngle = g.facingAngle
-            if (dist > 14f) {
+            val keepDistance = if (g.archetype.isRanged && alert == AlertState.CHASING) 130f else 14f
+            if (dist > keepDistance) {
                 val ndx = dx / dist
                 val ndy = dy / dist
                 val desiredAngle = atan2(ndy, ndx)
                 val diff = GuardPerception.normalizeAngle(desiredAngle - gAngle)
                 gAngle += diff * (dt * 6f).coerceAtMost(1f)
                 val move = gSpeed * dt
-                val (rgx, rgy) = CollisionResolver.resolveCircleAgainstWalls(
-                    x = g.x + ndx * move,
-                    y = g.y + ndy * move,
+                val (rgx, rgy) = CollisionResolver.resolveCircleSweptAgainstWalls(
+                    startX = g.x,
+                    startY = g.y,
+                    targetX = g.x + ndx * move,
+                    targetY = g.y + ndy * move,
                     radius = GUARD_RADIUS,
                     worldWidth = current.region.worldWidth,
                     worldHeight = current.region.worldHeight,
@@ -468,13 +480,14 @@ object GameSimulation {
             var attackCd = (g.attackCooldown - dt).coerceAtLeast(0f)
             var telegraph = (g.telegraphTimer - dt).coerceAtLeast(0f)
             var stunned = g.stunnedTimer
-            if (alert == AlertState.CHASING && perception.distanceToTarget < 52f && attackCd <= 0f) {
+            val atkReach = g.archetype.attackRange
+            if (alert == AlertState.CHASING && perception.distanceToTarget < atkReach && attackCd <= 0f) {
                 if (telegraph <= 0f) {
-                    telegraph = 0.42f
+                    telegraph = if (g.archetype.isRanged) 0.62f else 0.42f
                 }
             }
-            if (telegraph > 0f && telegraph - dt <= 0f && perception.distanceToTarget < 64f) {
-                attackCd = 1.25f
+            if (telegraph > 0f && telegraph - dt <= 0f && perception.distanceToTarget < atkReach + 16f) {
+                attackCd = if (g.archetype.isRanged) 1.75f else 1.25f
                 if (p.parryTimer > 0f) {
                     parriedThisFrame = true
                     stunned = 1.9f
@@ -488,7 +501,7 @@ object GameSimulation {
                         isParry = true
                     )
                 } else if (p.invulnTimer <= 0f) {
-                    hitDamage += 22f
+                    hitDamage += g.archetype.baseDamage
                     events += AudioCue.SFX_SWORD_HIT
                 }
             }
@@ -531,6 +544,28 @@ object GameSimulation {
             }
         }
 
+        // Sword draw / unsheathe animation state: draws smoothly when in combat or near threat, sheathes after ~5.5s
+        val combatEngaged = attackTimer > 0f || parryTimer > 0f || dashTimer > 0f || shadowStrikeTimer > 0f || bossActive || anyChasing
+        val wasSheathed = p.swordDrawnTimer <= 0f
+        var swordDrawnTimer = if (combatEngaged) 5.5f else (p.swordDrawnTimer - dt).coerceAtLeast(0f)
+        var swordDrawFlashTimer = (p.swordDrawFlashTimer - dt).coerceAtLeast(0f)
+        if (combatEngaged && wasSheathed && p.swordDrawProgress < 0.25f) {
+            swordDrawFlashTimer = 0.45f
+            newRipples += NoiseRipple(p.x, p.y, 16f, 0.72f, isShadow = true)
+        }
+        val targetDraw = if (swordDrawnTimer > 0f) 1f else 0f
+        val drawRate = if (targetDraw > p.swordDrawProgress) 5.2f else 2.4f
+        val nextDrawProgress = if (targetDraw > p.swordDrawProgress) {
+            (p.swordDrawProgress + dt * drawRate).coerceAtMost(1f)
+        } else {
+            (p.swordDrawProgress - dt * drawRate).coerceAtLeast(0f)
+        }
+        p = p.copy(
+            swordDrawProgress = nextDrawProgress,
+            swordDrawnTimer = swordDrawnTimer,
+            swordDrawFlashTimer = swordDrawFlashTimer
+        )
+
         if (current.ripples.isEmpty() && updatedGuards.none { it.alertState == AlertState.INVESTIGATING }) {
             distractPos = null
         }
@@ -546,44 +581,64 @@ object GameSimulation {
 
         val prompt = resolveInteractPrompt(current.copy(player = p, guards = updatedGuards), language)
 
-        // Transition out of Prison when passing the eastern exit
-        if (current.region == GameRegion.PRISON && current.gateOpened && current.exitPosition != null) {
-            if (Vec2(p.x, p.y).distanceTo(current.exitPosition) < 60f) {
-                val cryptCheckpoint = CheckpointData(
-                    region = GameRegion.CRYPT,
-                    playerX = 160f,
-                    playerY = 430f,
-                    hasKey = true,
-                    gateOpened = true,
+        // Transition to the next story chapter only when stepping through an unobstructed open doorway/portal
+        val nextRegion = current.region.nextRegion()
+        if (nextRegion != null && current.gateOpened && current.exitPosition != null) {
+            if (Vec2(p.x, p.y).distanceTo(current.exitPosition) < 62f &&
+                CollisionResolver.hasLineOfSight(p.x, p.y, current.exitPosition.x, current.exitPosition.y, obstacles)
+            ) {
+                val spawn = nextRegion.defaultSpawn()
+                val nextCheckpoint = CheckpointData(
+                    region = nextRegion,
+                    playerX = spawn.x,
+                    playerY = spawn.y,
+                    playerHealth = p.maxHealth,
+                    hasKey = nextRegion in setOf(
+                        GameRegion.CRYPT,
+                        GameRegion.FROST_BRIDGE,
+                        GameRegion.OATH_OF_FLAME,
+                        GameRegion.ROAD_OF_BANNERS,
+                        GameRegion.ROYAL_SIEGE,
+                        GameRegion.ROYAL_THRONE
+                    ),
+                    gateOpened = false,
                     evidenceRead = current.evidenceRead,
-                    bossDefeated = true,
-                    hasCloak = false,
-                    dashUnlocked = false,
-                    hasSavedProgress = true
+                    bossDefeated = false,
+                    hasCloak = p.hasCloak || current.region == GameRegion.CRYPT,
+                    dashUnlocked = p.dashUnlocked || current.region == GameRegion.CRYPT || current.region == GameRegion.FROST_BRIDGE,
+                    shadowCloneUnlocked = p.shadowCloneUnlocked || current.region == GameRegion.ROAD_OF_BANNERS,
+                    phantomSpeedUnlocked = p.phantomSpeedUnlocked || current.region == GameRegion.ROYAL_SIEGE,
+                    shadowCoreAbsorbed = p.shadowCoreAbsorbed,
+                    level = p.level,
+                    gold = p.gold,
+                    shadowShards = p.shadowShards,
+                    potions = p.potions,
+                    hasSavedProgress = true,
+                    unlockedStages = current.unlockedStages + current.region.name + nextRegion.name
                 )
                 return SimulationResult(
-                    state = WorldBlueprint.buildCrypt(cryptCheckpoint, language).copy(
+                    state = WorldBlueprint.buildRegion(nextRegion, nextCheckpoint, language).copy(
                         checkpointFlashTimer = 2.6f,
                         elapsedTime = current.elapsedTime + dt
                     ),
-                    events = events + AudioCue.SFX_SHADOW_MAGIC + AudioCue.CRYPT_MUSIC + AudioCue.AMBIENT_DARK_CRYPT,
-                    checkpointToSave = cryptCheckpoint
+                    events = events + AudioCue.SFX_SHADOW_MAGIC + nextRegion.defaultMusic + nextRegion.defaultAmbient,
+                    checkpointToSave = nextCheckpoint
                 )
             }
         }
 
-        // Determine dynamic music cue
+        // Determine dynamic music & ambient cue per biome
         val desiredMusic = when {
             bossActive && updatedGuards.any { it.isBoss && it.alive } -> AudioCue.BOSS_MUSIC
             anyChasing -> AudioCue.COMBAT_MUSIC
             p.isCrouching -> AudioCue.STEALTH_MUSIC
-            current.region == GameRegion.CRYPT -> AudioCue.CRYPT_MUSIC
-            p.hasKey || current.gateOpened -> AudioCue.ESCAPE_MUSIC
-            else -> AudioCue.PRISON_MUSIC
+            current.region == GameRegion.PRISON && (p.hasKey || current.gateOpened) -> AudioCue.ESCAPE_MUSIC
+            else -> current.region.defaultMusic
         }
         val desiredAmbient = when (current.region) {
             GameRegion.PRISON -> if (p.x > 760f || current.gateOpened) AudioCue.AMBIENT_RAIN_STORM else AudioCue.AMBIENT_PRISON_DRONE
             GameRegion.CRYPT -> if (current.seals.count { it.activated } >= 2) AudioCue.AMBIENT_DROWNED_MINES else AudioCue.AMBIENT_DARK_CRYPT
+            else -> current.region.defaultAmbient
         }
 
         if (desiredMusic != current.activeMusicCue) events += desiredMusic
@@ -637,14 +692,18 @@ object GameSimulation {
         if (current.screenMode != GameScreenMode.PLAYING) return SimulationResult(current)
         val p = current.player
         if (p.parryCooldown > 0f || p.energy < 14f) return SimulationResult(current)
+        val drawFlash = if (p.swordDrawProgress < 0.2f) 0.45f else p.swordDrawFlashTimer
         return SimulationResult(
             state = current.copy(
                 player = p.copy(
                     parryTimer = 0.42f,
                     parryCooldown = 0.65f,
-                    energy = p.energy - 14f
+                    energy = p.energy - 14f,
+                    swordDrawnTimer = 5.5f,
+                    swordDrawFlashTimer = drawFlash
                 ),
-                slashArcs = current.slashArcs + SlashArc(p.x, p.y, p.facingAngle, 0.9f, isParry = true)
+                slashArcs = current.slashArcs + SlashArc(p.x, p.y, p.facingAngle, 0.9f, isParry = true),
+                ripples = if (p.swordDrawProgress < 0.2f) current.ripples + NoiseRipple(p.x, p.y, 16f, 0.72f, isShadow = true) else current.ripples
             ),
             events = listOf(AudioCue.SFX_UI_SELECT)
         )
@@ -745,9 +804,36 @@ object GameSimulation {
         }
 
         val nextBossDefeated = current.bossDefeated || bossJustDefeated
+        val defeatedBoss = newGuards.firstOrNull { !it.alive && it.isBoss }
+        val defeatedBossId = defeatedBoss?.id
+        val defeatedBossName = defeatedBoss?.name
+        val unlockedDashNow = p.dashUnlocked || (bossJustDefeated && defeatedBossId == "boss_kael")
+        val unlockedCloneNow = p.shadowCloneUnlocked || (bossJustDefeated && defeatedBossId == "boss_lilith")
+        val unlockedPhantomNow = p.phantomSpeedUnlocked || (bossJustDefeated && defeatedBossId == "boss_seraphina")
+        val thronePortalOpen = current.gateOpened || (bossJustDefeated && current.region == GameRegion.ROYAL_THRONE)
         val nextDialogue = when {
-            bossJustDefeated -> DialogueCue(
-                speaker = if (isAr) "سجّان السلاسل" else "Warden of Chains",
+            bossJustDefeated && current.region == GameRegion.ROYAL_THRONE -> DialogueCue(
+                speaker = if (isAr) "الملك داريوس" else "King Darius",
+                text = if (isAr) "سقط عرشي... لكن نواة الظل ما زالت تنتظرك خلف البوابة الشرقية يا آدم." else "My throne falls... the Shadow Core Sanctuary awaits beyond the eastern portal, Adam.",
+                remainingSeconds = 6.2f
+            )
+            bossJustDefeated && defeatedBossId == "boss_kael" -> DialogueCue(
+                speaker = if (isAr) "كايل" else "Kael",
+                text = if (isAr) "قوتك تفوق التوقع... انتزعت قدرة اندفاع الظل! البوابة الشرقية مفتوحة." else "Your strength surpasses winter... Shadow Dash is yours! The east gate yields.",
+                remainingSeconds = 5.6f
+            )
+            bossJustDefeated && defeatedBossId == "boss_lilith" -> DialogueCue(
+                speaker = if (isAr) "ليليث" else "Lilith",
+                text = if (isAr) "حطمت أوهامي يا أخي... خذ قدرة نسخة الظل وواصل طريقك نحو سيرافينا." else "You shattered my illusions, brother... claim Shadow Clone and face Seraphina.",
+                remainingSeconds = 5.6f
+            )
+            bossJustDefeated && defeatedBossId == "boss_seraphina" -> DialogueCue(
+                speaker = if (isAr) "سيرافينا" else "Seraphina",
+                text = if (isAr) "نصل الطيف يعترف بك الآن... فتحت سرعة الطيف! الطريق إلى معبد الظل أمامك." else "The phantom blade acknowledges you... Phantom Speed unlocked! Onward to the Ancient Temple.",
+                remainingSeconds = 5.6f
+            )
+            bossJustDefeated && current.region == GameRegion.PRISON -> DialogueCue(
+                speaker = if (isAr) "قائد السجن" else "The Prison Commander",
                 text = if (isAr) {
                     "لم يأمر الملك بموتك يا أمير... أمرنا فقط ألّا نسمح لما بداخلك بالخروج."
                 } else {
@@ -755,24 +841,33 @@ object GameSimulation {
                 },
                 remainingSeconds = 5.5f
             )
+            bossJustDefeated -> DialogueCue(
+                speaker = defeatedBossName ?: (if (isAr) "الزعيم" else "Boss"),
+                text = if (isAr) "انكسر الحصن أمامك... البوابة الشرقية أصبحت مفتوحة!" else "Our defense shatters before you... the eastern gate yields!",
+                remainingSeconds = 4.6f
+            )
             hitAny && newGuards.any { !it.alive && it.id == "prison_guard_001" } -> DialogueCue(
                 speaker = if (isAr) "الحارس" else "Guard",
-                text = if (isAr) "البوابة الشرقية محروسة... سجّان السلاسل ينتظرك." else "The eastern gate is guarded... the Warden of Chains awaits.",
+                text = if (isAr) "البوابة الشرقية محروسة... قائد السجن ينتظرك." else "The eastern gate is guarded... The Prison Commander awaits.",
                 remainingSeconds = 3.8f
             )
             else -> current.dialogue
         }
 
-        val checkpointToSave = if (bossJustDefeated) {
-            snapshot(current.copy(bossDefeated = true, guards = newGuards))
-        } else null
-
+        val drawFlash = if (p.swordDrawProgress < 0.2f) 0.45f else p.swordDrawFlashTimer
         val next = current.copy(
             player = p.copy(
                 attackTimer = 0.24f,
                 attackCooldown = if (nextCombo == 2) 0.50f else 0.34f,
                 comboStep = nextCombo,
                 comboWindowTimer = 0.95f,
+                swordDrawnTimer = 5.5f,
+                swordDrawFlashTimer = drawFlash,
+                dashUnlocked = unlockedDashNow,
+                shadowCloneUnlocked = unlockedCloneNow,
+                phantomSpeedUnlocked = unlockedPhantomNow,
+                gold = if (bossJustDefeated) p.gold + 150 else p.gold,
+                xp = if (bossJustDefeated) p.xp + 120 else p.xp,
                 animState = if (nextCombo == 2) {
                     com.lordofshadow.core.animation.CharacterAnimState.ATTACK_HEAVY
                 } else {
@@ -780,18 +875,29 @@ object GameSimulation {
                 }
             ),
             guards = newGuards,
+            gateOpened = thronePortalOpen,
             bossDefeated = nextBossDefeated,
             bossEncounterActive = if (bossJustDefeated) false else current.bossEncounterActive,
             slashArcs = current.slashArcs + SlashArc(p.x, p.y, p.facingAngle, 1f, isHeavy = nextCombo == 2),
+            ripples = if (p.swordDrawProgress < 0.2f) current.ripples + NoiseRipple(p.x, p.y, 16f, 0.72f, isShadow = true) else current.ripples,
             floatingTexts = current.floatingTexts + newFloats,
             nextFloatingId = nextFloatId,
             cameraShake = if (hitAny) (if (nextCombo == 2) 0.65f else 0.40f) else current.cameraShake,
             checkpointFlashTimer = if (bossJustDefeated) 2.4f else current.checkpointFlashTimer,
-            objectiveText = if (current.region == GameRegion.PRISON) {
-                WorldBlueprint.prisonObjective(p.hasKey, current.gateOpened, nextBossDefeated, language)
-            } else current.objectiveText,
+            objectiveText = WorldBlueprint.regionObjective(
+                region = current.region,
+                hasKey = p.hasKey,
+                gateOpened = thronePortalOpen,
+                bossDefeated = nextBossDefeated,
+                sealsDone = current.seals.count { it.activated },
+                sealsTotal = current.seals.size,
+                hasCloak = p.hasCloak,
+                metalFragmentCollected = p.metalFragmentCollected,
+                language = language
+            ),
             dialogue = nextDialogue
         )
+        val checkpointToSave = if (bossJustDefeated) snapshot(next) else null
         return SimulationResult(next, events, checkpointToSave)
     }
 
@@ -800,17 +906,25 @@ object GameSimulation {
         val p = current.player
         if (p.dashCooldown > 0f) return SimulationResult(current)
 
+        val drawFlash = if (p.swordDrawProgress < 0.2f) 0.45f else p.swordDrawFlashTimer
         return if (p.dashUnlocked && p.energy >= 26f) {
-            // Upgraded Shadow Dash!
+            // Upgraded Shadow Dash (boosted further by Seraphina's Phantom Speed!)
+            val phantomBoost = p.phantomSpeedUnlocked
             SimulationResult(
                 state = current.copy(
                     player = p.copy(
-                        energy = p.energy - 26f,
-                        dashTimer = 0.26f,
-                        dashCooldown = 1.05f,
-                        invulnTimer = 0.36f
+                        energy = p.energy - (if (phantomBoost) 20f else 26f),
+                        dashTimer = if (phantomBoost) 0.34f else 0.26f,
+                        dashCooldown = if (phantomBoost) 0.75f else 1.05f,
+                        invulnTimer = if (phantomBoost) 0.50f else 0.36f,
+                        shadowCloakActiveTimer = if (phantomBoost) maxOf(p.shadowCloakActiveTimer, 0.55f) else p.shadowCloakActiveTimer,
+                        swordDrawnTimer = 5.5f,
+                        swordDrawFlashTimer = drawFlash
                     ),
-                    ripples = current.ripples + NoiseRipple(p.x, p.y, 18f, 0.9f, isShadow = true),
+                    afterimages = if (phantomBoost) {
+                        current.afterimages + DashAfterimage(p.x, p.y, 0.85f, isShadow = true)
+                    } else current.afterimages,
+                    ripples = current.ripples + NoiseRipple(p.x, p.y, if (phantomBoost) 26f else 18f, 0.9f, isShadow = true),
                     cameraShake = 0.25f
                 ),
                 events = listOf(AudioCue.SFX_SHADOW_MAGIC)
@@ -823,7 +937,9 @@ object GameSimulation {
                         energy = p.energy - 18f,
                         dodgeTimer = 0.24f,
                         dashCooldown = 0.72f,
-                        invulnTimer = 0.32f
+                        invulnTimer = 0.32f,
+                        swordDrawnTimer = 5.5f,
+                        swordDrawFlashTimer = drawFlash
                     )
                 ),
                 events = listOf(AudioCue.SFX_FOOTSTEP)
@@ -899,10 +1015,14 @@ object GameSimulation {
                 player = np,
                 keyPosition = null,
                 checkpointFlashTimer = 2.2f,
-                objectiveText = WorldBlueprint.prisonObjective(true, current.gateOpened, current.bossDefeated, language),
+                objectiveText = WorldBlueprint.regionObjective(
+                    current.region, true, current.gateOpened, current.bossDefeated,
+                    current.seals.count { it.activated }, current.seals.size,
+                    np.hasCloak, np.metalFragmentCollected, language
+                ),
                 dialogue = DialogueCue(
                     speaker = if (isAr) "آدم" else "Adam",
-                    text = if (isAr) "مفتاح البوابة الحديدية. بقي تجاوز سجّان السلاسل." else "The iron gate key. Now face the Warden of Chains.",
+                    text = if (isAr) "حصلت على مفتاح البوابة! تقدّم لفتح الطريق نحو المرحلة التالية." else "Got the gate key! Unlock the eastern gate to press onward.",
                     remainingSeconds = 3.8f
                 )
             )
@@ -916,12 +1036,13 @@ object GameSimulation {
         // 3. Iron gate unlock
         val gatePos = current.gatePosition
         if (gatePos != null && !current.gateOpened && playerPos.distanceTo(gatePos) < 98f) {
-            val bossAlive = current.guards.any { it.isBoss && it.alive }
+            val liveBoss = current.guards.firstOrNull { it.isBoss && it.alive }
+            val nextRegion = current.region.nextRegion()
             return when {
-                bossAlive -> SimulationResult(
+                liveBoss != null -> SimulationResult(
                     state = current.copy(
                         dialogue = DialogueCue(
-                            speaker = if (isAr) "سجّان السلاسل" else "Warden of Chains",
+                            speaker = liveBoss.name,
                             text = if (isAr) "لن تفتح البوابة ما دمت حياً!" else "That gate stays sealed while I stand!",
                             remainingSeconds = 3.0f
                         )
@@ -933,10 +1054,18 @@ object GameSimulation {
                         gateOpened = true,
                         lockedGateBounds = null,
                         checkpointFlashTimer = 2.2f,
-                        objectiveText = WorldBlueprint.prisonObjective(true, true, true, language),
+                        objectiveText = WorldBlueprint.regionObjective(
+                            current.region, true, true, true,
+                            current.seals.count { it.activated }, current.seals.size,
+                            p.hasCloak, p.metalFragmentCollected, language
+                        ),
                         dialogue = DialogueCue(
                             speaker = if (isAr) "آدم" else "Adam",
-                            text = if (isAr) "انفتحت الأقفال الملكية. خلفها القبو الصامت." else "The royal locks yield. Beyond lies the Quiet Crypt.",
+                            text = if (nextRegion != null) {
+                                if (isAr) "انفتحت الأقفال الملكية. خلفها ${nextRegion.title(language)}." else "The royal locks yield. Beyond lies ${nextRegion.title(language)}."
+                            } else {
+                                if (isAr) "انفتحت البوابة!" else "The gate yields!"
+                            },
                             remainingSeconds = 3.8f
                         )
                     )
@@ -950,7 +1079,11 @@ object GameSimulation {
                     state = current.copy(
                         dialogue = DialogueCue(
                             speaker = if (isAr) "آدم" else "Adam",
-                            text = if (isAr) "موصدة بحديد القصر. أحتاج مفتاح السجّان في الرواق الشمالي." else "Locked by royal iron. I need the Warden's Key in the north alcove.",
+                            text = if (current.seals.isNotEmpty() && current.seals.any { !it.activated }) {
+                                if (isAr) "البوابة مختومة! أيقظ جميع الأضرحة أولاً." else "The gate is sealed! Awaken all shrines first."
+                            } else {
+                                if (isAr) "موصدة بحديد القصر. أحتاج مفتاح البوابة." else "Locked by royal iron. I need the gate key."
+                            },
                             remainingSeconds = 3.2f
                         )
                     ),
@@ -959,20 +1092,36 @@ object GameSimulation {
             }
         }
 
-        // 4. Crypt seals
+        // 4. Crypt & Forest seals
         for (seal in current.seals) {
             if (!seal.activated && playerPos.distanceTo(Vec2(seal.x, seal.y)) < 84f) {
                 val updatedSeals = current.seals.map { if (it.id == seal.id) it.copy(activated = true) else it }
                 val count = updatedSeals.count { it.activated }
+                val allDone = count == updatedSeals.size
                 val next = current.copy(
                     seals = updatedSeals,
+                    player = if (current.region == GameRegion.SHROUDED_FOREST && allDone) p.copy(hasKey = true) else p,
                     ripples = current.ripples + NoiseRipple(seal.x, seal.y, 24f, 1f, isShadow = true),
                     checkpointFlashTimer = 2.0f,
-                    objectiveText = WorldBlueprint.cryptObjective(count, updatedSeals.size, p.hasCloak, language),
+                    objectiveText = WorldBlueprint.regionObjective(
+                        current.region,
+                        p.hasKey || (current.region == GameRegion.SHROUDED_FOREST && allDone),
+                        current.gateOpened,
+                        current.bossDefeated,
+                        count,
+                        updatedSeals.size,
+                        p.hasCloak,
+                        p.metalFragmentCollected,
+                        language
+                    ),
                     dialogue = DialogueCue(
                         speaker = seal.name,
-                        text = if (count == updatedSeals.size) {
-                            if (isAr) "استجابت الأختام الثلاثة. المذبح المركزي يناديك!" else "All three seals yield. The central altar awakens!"
+                        text = if (allDone) {
+                            if (current.region == GameRegion.CRYPT) {
+                                if (isAr) "استجابت الأختام الثلاثة. المذبح المركزي يناديك!" else "All three seals yield. The central altar awakens!"
+                            } else {
+                                if (isAr) "استيقظت أضرحة الغابة! اهزم الوحش الحارس وافتح البوابة الشرقية." else "All forest shrines awaken! Defeat the Alpha and open the east gate."
+                            }
                         } else {
                             if (isAr) "يتوهج الختم القديم بالبنفسجي ($count / ${updatedSeals.size})." else "The ancient sigil burns violet ($count / ${updatedSeals.size})."
                         },
@@ -987,15 +1136,57 @@ object GameSimulation {
             }
         }
 
-        // 5. Shadow Cloak altar reward
+        // 5. Altar interactions: Shadow Core Sanctuary finale (Ch 9) & Ancient Shadow Temple Cloak (Ch 6)
         val altar = current.cloakPedestalPosition
+        if (altar != null && current.region == GameRegion.OATH_OF_FLAME && !p.shadowCoreAbsorbed && playerPos.distanceTo(altar) < 106f) {
+            val np = p.copy(
+                hasCloak = true,
+                dashUnlocked = true,
+                shadowCloneUnlocked = true,
+                phantomSpeedUnlocked = true,
+                shadowCoreAbsorbed = true,
+                energy = p.maxEnergy,
+                health = p.maxHealth,
+                level = p.level + 2,
+                shadowShards = p.shadowShards + 100
+            )
+            val next = current.copy(
+                screenMode = GameScreenMode.VICTORY,
+                player = np,
+                gateOpened = true,
+                bossDefeated = true,
+                cloakRevealTimer = 3.2f,
+                checkpointFlashTimer = 3.0f,
+                objectiveText = if (isAr) {
+                    "استيقظ الوريث — الآن تبدأ الحرب الحقيقية!"
+                } else {
+                    "The heir has awakened. The true war begins now."
+                },
+                ripples = current.ripples + NoiseRipple(altar.x, altar.y, 48f, 1f, isShadow = true),
+                dialogue = DialogueCue(
+                    speaker = if (isAr) "سيد الظلال" else "Lord of Shadow",
+                    text = if (isAr) {
+                        "استيقظ الوريث... الآن تبدأ الحرب الحقيقية."
+                    } else {
+                        "The heir has awakened. The true war begins now."
+                    },
+                    remainingSeconds = 7.0f
+                ),
+                unlockedStages = current.unlockedStages + GameRegion.OATH_OF_FLAME.name
+            )
+            return SimulationResult(
+                state = next,
+                events = listOf(AudioCue.SFX_SHADOW_MAGIC, AudioCue.CLOAK_REVEAL_MUSIC),
+                checkpointToSave = snapshot(next)
+            )
+        }
         if (altar != null && !p.hasCloak && playerPos.distanceTo(altar) < 96f) {
             val allActivated = current.seals.all { it.activated }
             return if (allActivated) {
                 val np = p.copy(hasCloak = true, dashUnlocked = true, energy = p.maxEnergy, health = p.maxHealth)
                 val next = current.copy(
                     player = np,
-                    screenMode = GameScreenMode.VICTORY,
+                    gateOpened = true,
                     cloakRevealTimer = 2.6f,
                     checkpointFlashTimer = 2.6f,
                     objectiveText = WorldBlueprint.cryptObjective(3, 3, true, language),
@@ -1003,12 +1194,13 @@ object GameSimulation {
                     dialogue = DialogueCue(
                         speaker = if (isAr) "عباءة الظل" else "Shadow Cloak",
                         text = if (isAr) {
-                            "يا وريث الكسوف، الظلام يتذكّر اسمك. استيقظ اندفاع الظل."
+                            "استيقظت الحقيقة الملكية! اعبر البوابة الشرقية نحو الفصل 7: جيش الملك."
                         } else {
-                            "Heir of the Eclipse, the darkness remembers your name. Shadow Dash awakened."
+                            "The royal secret awakens! Step through the east portal to Ch 7: The King's Army."
                         },
-                        remainingSeconds = 5.0f
-                    )
+                        remainingSeconds = 5.4f
+                    ),
+                    unlockedStages = current.unlockedStages + GameRegion.BLOOD_GATE.name
                 )
                 SimulationResult(
                     state = next,
@@ -1044,18 +1236,23 @@ object GameSimulation {
         var nextFloatId = current.nextFloatingId
         val newFloats = mutableListOf<FloatingText>()
 
+        val cloneBonus = p.shadowCloneUnlocked
+        val dmg = if (cloneBonus) 88f else 62f
         val newGuards = current.guards.map { g ->
             if (!g.alive) return@map g
             val dist = Vec2(p.x, p.y).distanceTo(Vec2(g.x, g.y))
             if (dist <= reach) {
                 hitAny = true
-                val dmg = 62f
                 val nh = (g.health - dmg).coerceAtLeast(0f)
                 val dead = nh <= 0f
                 if (dead && g.isBoss) bossJustDefeated = true
                 newFloats += FloatingText(
                     id = nextFloatId++,
-                    text = if (isAr) "ضربة ظل ${dmg.toInt()}!" else "SHADOW ${dmg.toInt()}!",
+                    text = if (cloneBonus) {
+                        if (isAr) "نسخة الظل ${dmg.toInt()}!" else "CLONE ${dmg.toInt()}!"
+                    } else {
+                        if (isAr) "ضربة ظل ${dmg.toInt()}!" else "SHADOW ${dmg.toInt()}!"
+                    },
                     x = g.x,
                     y = g.y - 36f,
                     remainingSeconds = 1.0f,
@@ -1069,31 +1266,52 @@ object GameSimulation {
                 )
             } else g
         }
+        val defeatedBossId = newGuards.firstOrNull { !it.alive && it.isBoss }?.id
+        val drawFlash = if (p.swordDrawProgress < 0.2f) 0.45f else p.swordDrawFlashTimer
         val np = p.copy(
             energy = (p.energy - 30f).coerceAtLeast(0f),
             shadowStrikeTimer = 0.24f,
-            shadowStrikeCooldown = 4.2f,
+            shadowStrikeCooldown = if (cloneBonus) 3.4f else 4.2f,
             invulnTimer = 0.30f,
+            swordDrawnTimer = 5.5f,
+            swordDrawFlashTimer = drawFlash,
+            dashUnlocked = p.dashUnlocked || (bossJustDefeated && defeatedBossId == "boss_kael"),
+            shadowCloneUnlocked = p.shadowCloneUnlocked || (bossJustDefeated && defeatedBossId == "boss_lilith"),
+            phantomSpeedUnlocked = p.phantomSpeedUnlocked || (bossJustDefeated && defeatedBossId == "boss_seraphina"),
             shadowShards = if (hitAny) p.shadowShards + 2 else p.shadowShards,
             gold = if (bossJustDefeated) p.gold + 300 else p.gold,
             level = if (bossJustDefeated) p.level + 1 else p.level
         )
         val events = mutableListOf(AudioCue.SFX_SHADOW_MAGIC)
         if (hitAny) events += AudioCue.SFX_SWORD_HIT
+        val thronePortalOpen = current.gateOpened || (bossJustDefeated && current.region == GameRegion.ROYAL_THRONE)
         val nextBossDefeated = current.bossDefeated || bossJustDefeated
+        val extraAfterimages = if (cloneBonus) {
+            listOf(
+                DashAfterimage(p.x - cos(p.facingAngle) * 28f, p.y - sin(p.facingAngle) * 28f, 0.85f, isShadow = true),
+                DashAfterimage(p.x + sin(p.facingAngle) * 24f, p.y - cos(p.facingAngle) * 24f, 0.75f, isShadow = true)
+            )
+        } else emptyList()
+        val extraRipples = if (cloneBonus) {
+            listOf(NoiseRipple(p.x, p.y, 44f, 0.9f, isShadow = true))
+        } else emptyList()
         val next = current.copy(
             player = np,
             guards = newGuards,
+            gateOpened = thronePortalOpen,
             bossDefeated = nextBossDefeated,
             bossEncounterActive = if (bossJustDefeated) false else current.bossEncounterActive,
+            afterimages = current.afterimages + extraAfterimages,
             slashArcs = current.slashArcs + SlashArc(p.x, p.y, p.facingAngle, 1.0f, isHeavy = true),
-            ripples = current.ripples + NoiseRipple(p.x, p.y, 26f, 1.0f, isShadow = true),
+            ripples = current.ripples + NoiseRipple(p.x, p.y, 26f, 1.0f, isShadow = true) + extraRipples,
             floatingTexts = current.floatingTexts + newFloats,
             nextFloatingId = nextFloatId,
             cameraShake = if (hitAny) 0.72f else 0.35f,
-            objectiveText = if (current.region == GameRegion.PRISON) {
-                WorldBlueprint.prisonObjective(np.hasKey, current.gateOpened, nextBossDefeated, language, np.metalFragmentCollected)
-            } else current.objectiveText
+            objectiveText = WorldBlueprint.regionObjective(
+                current.region, np.hasKey, thronePortalOpen, nextBossDefeated,
+                current.seals.count { it.activated }, current.seals.size,
+                np.hasCloak, np.metalFragmentCollected, language
+            )
         )
         return SimulationResult(next, events, if (bossJustDefeated) snapshot(next) else null)
     }
@@ -1195,6 +1413,15 @@ object GameSimulation {
         state.seals.firstOrNull { !it.activated && pos.distanceTo(Vec2(it.x, it.y)) < 84f }?.let {
             return InteractPrompt(if (isAr) "كسر ${it.name}" else "Break ${it.name}", it.x, it.y)
         }
+        state.cloakPedestalPosition?.takeIf {
+            state.region == GameRegion.OATH_OF_FLAME && !state.player.shadowCoreAbsorbed && pos.distanceTo(it) < 106f
+        }?.let {
+            return InteractPrompt(
+                if (isAr) "امتصاص نواة الظل" else "Absorb Shadow Core",
+                it.x,
+                it.y
+            )
+        }
         state.cloakPedestalPosition?.takeIf { !state.player.hasCloak && pos.distanceTo(it) < 96f }?.let {
             val ready = state.seals.all { s -> s.activated }
             return InteractPrompt(
@@ -1219,10 +1446,14 @@ object GameSimulation {
         activatedSealIds = state.seals.filter { it.activated }.map { it.id }.toSet(),
         hasCloak = state.player.hasCloak,
         dashUnlocked = state.player.dashUnlocked,
+        shadowCloneUnlocked = state.player.shadowCloneUnlocked,
+        phantomSpeedUnlocked = state.player.phantomSpeedUnlocked,
+        shadowCoreAbsorbed = state.player.shadowCoreAbsorbed,
         level = state.player.level,
         gold = state.player.gold,
         shadowShards = state.player.shadowShards,
         potions = state.player.potions,
-        hasSavedProgress = true
+        hasSavedProgress = true,
+        unlockedStages = state.unlockedStages + state.region.name
     )
 }

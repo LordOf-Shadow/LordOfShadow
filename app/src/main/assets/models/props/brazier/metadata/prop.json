@@ -1,0 +1,7 @@
+{
+  "id": "brazier",
+  "name_en": "Burning Brazier",
+  "name_ar": "مجمر مشتعل",
+  "folder": "models/props/brazier",
+  "model": "models/props/brazier/model/brazier.glb"
+}

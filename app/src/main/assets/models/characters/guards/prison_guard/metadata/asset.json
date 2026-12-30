@@ -1,0 +1,7 @@
+{
+  "id": "prison_guard",
+  "category": "guards",
+  "source": "GLB/guards/prison-guard.glb",
+  "model_path": "models/characters/guards/prison_guard/model/prison_guard_hd.glb",
+  "bytes": 812464
+}

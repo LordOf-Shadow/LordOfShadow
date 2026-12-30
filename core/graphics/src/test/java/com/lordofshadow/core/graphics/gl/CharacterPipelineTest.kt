@@ -9,25 +9,48 @@ import kotlin.math.abs
 class CharacterPipelineTest {
 
     private val expectedCharacters = listOf(
-        "blue_sorceress",
-        "shadow_sorceress",
-        "crimson_warrior",
-        "shadow_king"
+        "allies" to "blue_sorceress",
+        "villains" to "shadow_sorceress",
+        "heroes" to "crimson_warrior",
+        "bosses" to "shadow_king"
     )
 
-    @Test
-    fun allFourCharactersAndThreeLodsParseWithValidSkeletonWeightsMorphsAndClips() {
-        val dir = listOf(
+    private fun resolveCharactersDir(): File =
+        listOf(
             File("app/src/main/assets/models/characters"),
             File("../../app/src/main/assets/models/characters")
         ).firstOrNull { it.exists() && it.isDirectory }
-        assertTrue("characters model directory must exist", dir != null)
+            ?: error("characters model directory not found")
 
+    @Test
+    fun allOrganizedCharacterFoldersAndCatalogExist() {
+        val dir = resolveCharactersDir()
+        assertTrue("catalog.json must exist", File(dir, "catalog.json").exists())
+        val requiredFolders = listOf(
+            "heroes/adam",
+            "heroes/crimson_warrior",
+            "allies/blue_sorceress",
+            "villains/shadow_sorceress",
+            "enemies/prison_guard",
+            "bosses/warden_boss",
+            "bosses/shadow_king"
+        )
+        for (rel in requiredFolders) {
+            val cdir = File(dir, rel)
+            assertTrue("Missing character folder: $rel", cdir.isDirectory)
+            assertTrue("Missing model/ in $rel", File(cdir, "model").isDirectory)
+            assertTrue("Missing metadata/character.json in $rel", File(cdir, "metadata/character.json").exists())
+        }
+    }
+
+    @Test
+    fun allFourCharactersAndThreeLodsParseWithValidSkeletonWeightsMorphsAndClips() {
+        val dir = resolveCharactersDir()
         var checked = 0
-        for (cid in expectedCharacters) {
+        for ((category, cid) in expectedCharacters) {
             for (lod in 0..2) {
-                val file = File(dir!!, "${cid}_lod${lod}.glb")
-                assertTrue("Missing GLB: ${file.name}", file.exists())
+                val file = File(dir, "$category/$cid/model/${cid}_lod${lod}.glb")
+                assertTrue("Missing GLB: ${file.path}", file.exists())
                 val asset = GlbCharacterParser.parse(file.readBytes(), file.name)
 
                 assertEquals("glTF 2.0 required in ${file.name}", 2, asset.version)
@@ -59,15 +82,11 @@ class CharacterPipelineTest {
 
     @Test
     fun lodPolygonCountsStrictlyDecreaseFromLod0ToLod2() {
-        val dir = listOf(
-            File("app/src/main/assets/models/characters"),
-            File("../../app/src/main/assets/models/characters")
-        ).firstOrNull { it.exists() && it.isDirectory }
-            ?: error("characters model directory not found")
-        for (cid in expectedCharacters) {
-            val l0 = GlbCharacterParser.parse(File(dir, "${cid}_lod0.glb").readBytes(), "${cid}_lod0.glb")
-            val l1 = GlbCharacterParser.parse(File(dir, "${cid}_lod1.glb").readBytes(), "${cid}_lod1.glb")
-            val l2 = GlbCharacterParser.parse(File(dir, "${cid}_lod2.glb").readBytes(), "${cid}_lod2.glb")
+        val dir = resolveCharactersDir()
+        for ((category, cid) in expectedCharacters) {
+            val l0 = GlbCharacterParser.parse(File(dir, "$category/$cid/model/${cid}_lod0.glb").readBytes(), "${cid}_lod0.glb")
+            val l1 = GlbCharacterParser.parse(File(dir, "$category/$cid/model/${cid}_lod1.glb").readBytes(), "${cid}_lod1.glb")
+            val l2 = GlbCharacterParser.parse(File(dir, "$category/$cid/model/${cid}_lod2.glb").readBytes(), "${cid}_lod2.glb")
             assertTrue("LOD0 > LOD1 triangles for $cid", l0.triangleCount > l1.triangleCount)
             assertTrue("LOD1 > LOD2 triangles for $cid", l1.triangleCount > l2.triangleCount)
         }

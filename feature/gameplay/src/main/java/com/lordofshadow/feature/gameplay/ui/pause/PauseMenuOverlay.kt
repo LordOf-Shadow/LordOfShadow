@@ -69,6 +69,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.lordofshadow.core.common.GameLanguage
 import com.lordofshadow.feature.gameplay.R
 import com.lordofshadow.feature.gameplay.UiStrings
 import com.lordofshadow.feature.gameplay.ui.theme.GameColors
@@ -87,6 +88,7 @@ private enum class PauseButtonVariant {
 fun PauseMenuOverlay(
     strings: UiStrings,
     region: GameRegion,
+    language: GameLanguage = GameLanguage.AR,
     reducedMotion: Boolean = false,
     onResume: () -> Unit,
     onOpenCodex: () -> Unit,
@@ -130,7 +132,7 @@ fun PauseMenuOverlay(
 
     val activeWisp = if (reducedMotion) 0.4f else wispPhase
     val activePulse = if (reducedMotion) 0.88f else gemPulse
-    val regionLabel = if (region == GameRegion.CRYPT) strings.regionCrypt else strings.regionPrison
+    val regionLabel = region.title(language)
 
     Box(
         modifier = Modifier

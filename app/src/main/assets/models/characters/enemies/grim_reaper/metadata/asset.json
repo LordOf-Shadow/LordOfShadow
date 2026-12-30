@@ -1,0 +1,7 @@
+{
+  "id": "grim_reaper",
+  "category": "enemies",
+  "source": "GLB/enemies/grim-reaper-character.glb",
+  "model_path": "models/characters/enemies/grim_reaper/model/grim_reaper.glb",
+  "bytes": 1266532
+}

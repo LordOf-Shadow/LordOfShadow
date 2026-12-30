@@ -1,0 +1,7 @@
+{
+  "id": "dark_mage",
+  "category": "enemies",
+  "source": "GLB/enemies/female-sorceress.glb",
+  "model_path": "models/characters/enemies/dark_mage/model/female_sorceress.glb",
+  "bytes": 1670876
+}

@@ -1,0 +1,17 @@
+{
+  "id": "prison_guard",
+  "category": "enemies",
+  "name_en": "Prison Guard",
+  "name_ar": "حارس السجن",
+  "role": "PATROL_GUARD",
+  "folder": "models/characters/enemies/prison_guard",
+  "lods": [],
+  "runtime_model": "models/characters/enemies/prison_guard/model/prison_guard.glb",
+  "weapon_model": null,
+  "folders": {
+    "model": "models/characters/enemies/prison_guard/model",
+    "textures": "models/characters/enemies/prison_guard/textures",
+    "animations": "models/characters/enemies/prison_guard/animations",
+    "metadata": "models/characters/enemies/prison_guard/metadata"
+  }
+}

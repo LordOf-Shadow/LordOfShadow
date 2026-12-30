@@ -1,0 +1,274 @@
+{
+  "source_repo": "https://github.com/LordOf-Shadow/LordOfShadow/tree/main/GLB",
+  "imported_count": 19,
+  "total_assets_glb_count": 38,
+  "invalid_count": 0,
+  "total_mb": 53.62,
+  "oversized_github_only_not_bundled": [
+    {
+      "source": "GLB/Hero/Hero_08.glb",
+      "mb": 10.09,
+      "reason": "Exceeds mobile APK budget; keep in GitHub source archive"
+    },
+    {
+      "source": "GLB/Hero/Hero_20.glb",
+      "mb": 10.06,
+      "reason": "Exceeds mobile APK budget; keep in GitHub source archive"
+    },
+    {
+      "source": "GLB/Swords/kosue4554-sword-4474.glb",
+      "mb": 12.61,
+      "reason": "Exceeds mobile APK budget; decimate before bundling"
+    },
+    {
+      "source": "GLB/Swords/veransi7-ice-4635.glb",
+      "mb": 17.12,
+      "reason": "Exceeds mobile APK budget; decimate before bundling"
+    },
+    {
+      "source": "GLB/enemies/lava-giant.glb",
+      "mb": 10.18,
+      "reason": "Exceeds mobile APK budget; decimate before bundling"
+    },
+    {
+      "source": "GLB/enemies/three-headed-hound.glb",
+      "mb": 8.59,
+      "reason": "Exceeds mobile APK budget; decimate before bundling"
+    },
+    {
+      "source": "GLB/guards/nickpanek-scarecrow-monster-1663.glb",
+      "mb": 19.43,
+      "reason": "Exceeds mobile APK budget; decimate before bundling"
+    }
+  ],
+  "files": [
+    {
+      "path": "models/characters/allies/blue_sorceress/model/blue_sorceress_lod0.glb",
+      "bytes": 1852592,
+      "mb": 1.77,
+      "valid_gltf2": true
+    },
+    {
+      "path": "models/characters/allies/blue_sorceress/model/blue_sorceress_lod1.glb",
+      "bytes": 1685500,
+      "mb": 1.61,
+      "valid_gltf2": true
+    },
+    {
+      "path": "models/characters/allies/blue_sorceress/model/blue_sorceress_lod2.glb",
+      "bytes": 722352,
+      "mb": 0.69,
+      "valid_gltf2": true
+    },
+    {
+      "path": "models/characters/bosses/ancient_shadow_guardian/model/lich_sorcerer.glb",
+      "bytes": 1847516,
+      "mb": 1.76,
+      "valid_gltf2": true
+    },
+    {
+      "path": "models/characters/bosses/darius/model/darius_shadow_king.glb",
+      "bytes": 1029980,
+      "mb": 0.98,
+      "valid_gltf2": true
+    },
+    {
+      "path": "models/characters/bosses/forest_guardian/model/antler_wraith.glb",
+      "bytes": 4140712,
+      "mb": 3.95,
+      "valid_gltf2": true
+    },
+    {
+      "path": "models/characters/bosses/kael/model/kael_royal_heir.glb",
+      "bytes": 1894020,
+      "mb": 1.81,
+      "valid_gltf2": true
+    },
+    {
+      "path": "models/characters/bosses/lilith/model/lilith_dark_sorceress.glb",
+      "bytes": 1691944,
+      "mb": 1.61,
+      "valid_gltf2": true
+    },
+    {
+      "path": "models/characters/bosses/prison_commander/model/armored_demon_lord.glb",
+      "bytes": 1498556,
+      "mb": 1.43,
+      "valid_gltf2": true
+    },
+    {
+      "path": "models/characters/bosses/seraphina/model/seraphina_phantom.glb",
+      "bytes": 2830008,
+      "mb": 2.7,
+      "valid_gltf2": true
+    },
+    {
+      "path": "models/characters/bosses/shadow_dragon/model/dragon_model.glb",
+      "bytes": 364472,
+      "mb": 0.35,
+      "valid_gltf2": true
+    },
+    {
+      "path": "models/characters/bosses/shadow_king/model/shadow_king_lod0.glb",
+      "bytes": 2105420,
+      "mb": 2.01,
+      "valid_gltf2": true
+    },
+    {
+      "path": "models/characters/bosses/shadow_king/model/shadow_king_lod1.glb",
+      "bytes": 1964012,
+      "mb": 1.87,
+      "valid_gltf2": true
+    },
+    {
+      "path": "models/characters/bosses/shadow_king/model/shadow_king_lod2.glb",
+      "bytes": 770752,
+      "mb": 0.74,
+      "valid_gltf2": true
+    },
+    {
+      "path": "models/characters/bosses/warden_boss/model/warden_boss.glb",
+      "bytes": 15156,
+      "mb": 0.01,
+      "valid_gltf2": true
+    },
+    {
+      "path": "models/characters/enemies/blind_stalker/model/blind_stalker.glb",
+      "bytes": 2350428,
+      "mb": 2.24,
+      "valid_gltf2": true
+    },
+    {
+      "path": "models/characters/enemies/dark_elf_warrior/model/dark_elf_warrior.glb",
+      "bytes": 2123996,
+      "mb": 2.03,
+      "valid_gltf2": true
+    },
+    {
+      "path": "models/characters/enemies/dark_mage/model/female_sorceress.glb",
+      "bytes": 1670876,
+      "mb": 1.59,
+      "valid_gltf2": true
+    },
+    {
+      "path": "models/characters/enemies/grim_reaper/model/grim_reaper.glb",
+      "bytes": 1266532,
+      "mb": 1.21,
+      "valid_gltf2": true
+    },
+    {
+      "path": "models/characters/enemies/prison_guard/model/prison_guard.glb",
+      "bytes": 14656,
+      "mb": 0.01,
+      "valid_gltf2": true
+    },
+    {
+      "path": "models/characters/enemies/shadow_knight/model/dark_fantasy_knight.glb",
+      "bytes": 1431852,
+      "mb": 1.37,
+      "valid_gltf2": true
+    },
+    {
+      "path": "models/characters/guards/ancient_warrior/model/ancient_warrior.glb",
+      "bytes": 2249308,
+      "mb": 2.15,
+      "valid_gltf2": true
+    },
+    {
+      "path": "models/characters/guards/medieval_knight/model/medieval_knight.glb",
+      "bytes": 2234024,
+      "mb": 2.13,
+      "valid_gltf2": true
+    },
+    {
+      "path": "models/characters/guards/prison_guard/model/prison_guard_hd.glb",
+      "bytes": 812464,
+      "mb": 0.77,
+      "valid_gltf2": true
+    },
+    {
+      "path": "models/characters/guards/roman_legionary/model/roman_legionary.glb",
+      "bytes": 2010732,
+      "mb": 1.92,
+      "valid_gltf2": true
+    },
+    {
+      "path": "models/characters/heroes/adam/model/adam_hero.glb",
+      "bytes": 17836,
+      "mb": 0.02,
+      "valid_gltf2": true
+    },
+    {
+      "path": "models/characters/heroes/adam/model/adam_lod0.glb",
+      "bytes": 1792176,
+      "mb": 1.71,
+      "valid_gltf2": true
+    },
+    {
+      "path": "models/characters/heroes/adam/model/adam_lod1.glb",
+      "bytes": 1665444,
+      "mb": 1.59,
+      "valid_gltf2": true
+    },
+    {
+      "path": "models/characters/heroes/adam/model/adam_lod2.glb",
+      "bytes": 638188,
+      "mb": 0.61,
+      "valid_gltf2": true
+    },
+    {
+      "path": "models/characters/heroes/adam/model/adam_master.glb",
+      "bytes": 1151136,
+      "mb": 1.1,
+      "valid_gltf2": true
+    },
+    {
+      "path": "models/characters/heroes/adam/weapons/adam_shadow_sword.glb",
+      "bytes": 17164,
+      "mb": 0.02,
+      "valid_gltf2": true
+    },
+    {
+      "path": "models/characters/heroes/crimson_warrior/model/crimson_warrior_lod0.glb",
+      "bytes": 1780412,
+      "mb": 1.7,
+      "valid_gltf2": true
+    },
+    {
+      "path": "models/characters/heroes/crimson_warrior/model/crimson_warrior_lod1.glb",
+      "bytes": 1653684,
+      "mb": 1.58,
+      "valid_gltf2": true
+    },
+    {
+      "path": "models/characters/heroes/crimson_warrior/model/crimson_warrior_lod2.glb",
+      "bytes": 620752,
+      "mb": 0.59,
+      "valid_gltf2": true
+    },
+    {
+      "path": "models/characters/villains/shadow_sorceress/model/shadow_sorceress_lod0.glb",
+      "bytes": 1896020,
+      "mb": 1.81,
+      "valid_gltf2": true
+    },
+    {
+      "path": "models/characters/villains/shadow_sorceress/model/shadow_sorceress_lod1.glb",
+      "bytes": 1728924,
+      "mb": 1.65,
+      "valid_gltf2": true
+    },
+    {
+      "path": "models/characters/villains/shadow_sorceress/model/shadow_sorceress_lod2.glb",
+      "bytes": 698016,
+      "mb": 0.67,
+      "valid_gltf2": true
+    },
+    {
+      "path": "models/characters/weapons/warhammer/model/warhammer.glb",
+      "bytes": 1988912,
+      "mb": 1.9,
+      "valid_gltf2": true
+    }
+  ]
+}

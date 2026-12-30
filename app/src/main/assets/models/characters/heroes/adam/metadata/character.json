@@ -1,0 +1,22 @@
+{
+  "id": "adam",
+  "category": "heroes",
+  "name_en": "Adam — Heir of the Eclipse",
+  "name_ar": "آدم — وريث الكسوف",
+  "role": "PLAYABLE_HERO",
+  "folder": "models/characters/heroes/adam",
+  "lods": [
+    "models/characters/heroes/adam/model/adam_lod0.glb",
+    "models/characters/heroes/adam/model/adam_lod1.glb",
+    "models/characters/heroes/adam/model/adam_lod2.glb"
+  ],
+  "runtime_model": "models/characters/heroes/adam/model/adam_hero.glb",
+  "weapon_model": "models/characters/heroes/adam/weapons/adam_shadow_sword.glb",
+  "folders": {
+    "model": "models/characters/heroes/adam/model",
+    "textures": "models/characters/heroes/adam/textures",
+    "animations": "models/characters/heroes/adam/animations",
+    "metadata": "models/characters/heroes/adam/metadata",
+    "weapons": "models/characters/heroes/adam/weapons"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "id": "iron_cage",
+  "name_en": "Iron Prison Cage",
+  "name_ar": "قفص السجن الحديدي",
+  "folder": "models/props/iron_cage",
+  "model": "models/props/iron_cage/model/iron_cage.glb"
+}

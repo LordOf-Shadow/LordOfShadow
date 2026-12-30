@@ -43,7 +43,7 @@ class CharacterViewer3DRenderer(
     private val onTelemetry: (CharacterViewerTelemetry) -> Unit
 ) : GLSurfaceView.Renderer {
 
-    @Volatile var assetPath: String = "models/characters/blue_sorceress_lod1.glb"
+    @Volatile var assetPath: String = "models/characters/allies/blue_sorceress/model/blue_sorceress_lod1.glb"
     @Volatile var activeAnimation: String = "Idle"
     @Volatile var orbitYawRadians: Float = 0.25f
     @Volatile var zoomDistance: Float = 3.15f

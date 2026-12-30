@@ -16,9 +16,10 @@ object WorldBlueprint {
             RectBounds(0f, 0f, 48f, 860f),
             RectBounds(1372f, 0f, 1420f, 860f),
 
-            // Adam's cell partition (bottom-left with arched doorway)
-            RectBounds(48f, 530f, 220f, 570f),
-            RectBounds(320f, 530f, 360f, 812f),
+            // Adam's cell partition (bottom-left with sealed corners and real doorway at x=210..310)
+            RectBounds(48f, 530f, 210f, 570f),
+            RectBounds(310f, 530f, 360f, 570f),
+            RectBounds(320f, 570f, 360f, 812f),
 
             // Central stone colonnade pillars for stealth cover
             RectBounds(470f, 210f, 550f, 350f),
@@ -72,11 +73,61 @@ object WorldBlueprint {
                     )
                 )
             )
+            add(
+                EnemyState(
+                    id = "prison_archer_003",
+                    name = if (isAr) "رامي الساحة" else "Yard Archer",
+                    x = 580f,
+                    y = 695f,
+                    facingAngle = -Math.PI.toFloat() * 0.65f,
+                    health = 62f,
+                    maxHealth = 62f,
+                    archetype = EnemyArchetype.ARCHER,
+                    waypoints = listOf(
+                        Vec2(575f, 690f),
+                        Vec2(760f, 705f)
+                    )
+                )
+            )
+            add(
+                EnemyState(
+                    id = "prison_elite_004",
+                    name = if (isAr) "حارس البوابة النخبة" else "Gate Elite Guard",
+                    x = 895f,
+                    y = 620f,
+                    facingAngle = Math.PI.toFloat(),
+                    health = 108f,
+                    maxHealth = 108f,
+                    archetype = EnemyArchetype.ELITE_GUARD,
+                    waypoints = listOf(
+                        Vec2(880f, 520f),
+                        Vec2(880f, 700f),
+                        Vec2(980f, 680f)
+                    )
+                )
+            )
+            add(
+                EnemyState(
+                    id = "prison_beast_005",
+                    name = if (isAr) "كلب الزنازين الظلي" else "Cell Shadow Hound",
+                    x = 420f,
+                    y = 145f,
+                    facingAngle = 0f,
+                    health = 68f,
+                    maxHealth = 68f,
+                    archetype = EnemyArchetype.SHADOW_BEAST,
+                    waypoints = listOf(
+                        Vec2(360f, 130f),
+                        Vec2(570f, 130f),
+                        Vec2(560f, 185f)
+                    )
+                )
+            )
             if (!bossDefeated) {
                 add(
                     EnemyState(
                         id = "boss_chain_warden",
-                        name = if (isAr) "سجّان السلاسل" else "Warden of Chains",
+                        name = if (isAr) "قائد السجن" else "The Prison Commander",
                         x = 995f,
                         y = 435f,
                         facingAngle = Math.PI.toFloat(),
@@ -118,12 +169,24 @@ object WorldBlueprint {
                 metalFragmentCollected = metalCollected,
                 hasKey = hasKey,
                 hasCloak = checkpoint?.hasCloak == true,
-                dashUnlocked = checkpoint?.dashUnlocked ?: true
+                dashUnlocked = checkpoint?.dashUnlocked ?: true,
+                shadowCloneUnlocked = checkpoint?.shadowCloneUnlocked == true,
+                phantomSpeedUnlocked = checkpoint?.phantomSpeedUnlocked == true,
+                shadowCoreAbsorbed = checkpoint?.shadowCoreAbsorbed == true
             ),
             guards = guards,
             walls = walls,
             lockedGateBounds = if (gateOpened) null else gateRect,
             torches = torches,
+            biomeProps = listOf(
+                BiomeProp(BiomePropKind.RUIN_PILLAR, 390f, 240f, 0.95f),
+                BiomeProp(BiomePropKind.RUIN_PILLAR, 390f, 620f, 0.95f),
+                BiomeProp(BiomePropKind.BANNER, 660f, 215f, 0.9f),
+                BiomeProp(BiomePropKind.BANNER, 1085f, 240f, 1.05f),
+                BiomeProp(BiomePropKind.BANNER, 1085f, 630f, 1.05f),
+                BiomeProp(BiomePropKind.BRAZIER_STATUE, 955f, 305f, 1.05f),
+                BiomeProp(BiomePropKind.BRAZIER_STATUE, 955f, 565f, 1.05f)
+            ),
             metalFragmentPosition = if (metalCollected) null else Vec2(215f, 675f),
             keyPosition = if (hasKey || gateOpened) null else Vec2(855f, 125f),
             gatePosition = Vec2(1132f, 435f),
@@ -199,23 +262,43 @@ object WorldBlueprint {
         val hasCloak = checkpoint?.hasCloak == true
         val dashUnlocked = checkpoint?.dashUnlocked == true
 
-        val guards = listOf(
-            EnemyState(
-                id = "crypt_sentinel_001",
-                name = if (isAr) "حارس القبو الصامت" else "Crypt Sentinel",
-                x = 450f,
-                y = 180f,
-                facingAngle = 0f,
-                health = 90f,
-                maxHealth = 90f,
-                waypoints = listOf(
-                    Vec2(430f, 155f),
-                    Vec2(890f, 155f),
-                    Vec2(890f, 635f),
-                    Vec2(430f, 635f)
+        val bossDefeated = checkpoint?.takeIf { it.region == GameRegion.CRYPT }?.bossDefeated == true
+        val guards = buildList {
+            add(
+                EnemyState(
+                    id = "crypt_sentinel_001",
+                    name = if (isAr) "حارس المعبد القديم" else "Ancient Temple Warden",
+                    x = 450f,
+                    y = 180f,
+                    facingAngle = 0f,
+                    health = 104f,
+                    maxHealth = 104f,
+                    archetype = EnemyArchetype.UNDEAD_SENTINEL,
+                    waypoints = listOf(
+                        Vec2(430f, 155f),
+                        Vec2(890f, 155f),
+                        Vec2(890f, 635f),
+                        Vec2(430f, 635f)
+                    )
                 )
             )
-        )
+            if (!bossDefeated) {
+                add(
+                    EnemyState(
+                        id = "boss_ancient_shadow_guardian",
+                        name = if (isAr) "حارس الظل القديم" else "The Ancient Shadow Guardian",
+                        x = 980f,
+                        y = 430f,
+                        facingAngle = Math.PI.toFloat(),
+                        health = 340f,
+                        maxHealth = 340f,
+                        archetype = EnemyArchetype.BOSS_AZRAN,
+                        isBoss = true,
+                        waypoints = listOf(Vec2(980f, 300f), Vec2(980f, 560f))
+                    )
+                )
+            }
+        }
 
         val torches = listOf(
             TorchProp(200f, 120f, radius = 215f, phase = 0.5f, isViolet = true),
@@ -229,6 +312,7 @@ object WorldBlueprint {
         val startX = checkpoint?.takeIf { it.region == GameRegion.CRYPT }?.playerX ?: 160f
         val startY = checkpoint?.takeIf { it.region == GameRegion.CRYPT }?.playerY ?: 430f
 
+        val unlocked = (checkpoint?.unlockedStages ?: setOf(GameRegion.PRISON.name)) + GameRegion.CRYPT.name
         return WorldState(
             screenMode = GameScreenMode.PLAYING,
             region = GameRegion.CRYPT,
@@ -237,30 +321,70 @@ object WorldBlueprint {
                 y = startY,
                 hasKey = true,
                 hasCloak = hasCloak,
-                dashUnlocked = dashUnlocked
+                dashUnlocked = dashUnlocked,
+                shadowCloneUnlocked = checkpoint?.shadowCloneUnlocked == true,
+                phantomSpeedUnlocked = checkpoint?.phantomSpeedUnlocked == true,
+                shadowCoreAbsorbed = checkpoint?.shadowCoreAbsorbed == true
             ),
             guards = guards,
             walls = walls,
             torches = torches,
             seals = seals,
-            gateOpened = true,
-            bossDefeated = true,
+            gateOpened = hasCloak,
+            bossDefeated = bossDefeated,
+            bossTriggerX = 760f,
             cloakPedestalPosition = Vec2(660f, 430f),
+            exitPosition = Vec2(1190f, 430f),
             objectiveText = cryptObjective(seals.count { it.activated }, seals.size, hasCloak, language),
             dialogue = if (!hasCloak) {
                 DialogueCue(
-                    speaker = if (isAr) "ملاحظة ميرا" else "Mira's Note",
+                    speaker = if (isAr) "سجل السلالة الملكية" else "Royal Bloodline Record",
                     text = if (isAr) {
-                        "أسفل السجن يرقد القبو الصامت. أيقظ أختام السيطرة وكبح النفس والتضحية لتستحق العباءة."
+                        "هذا هو معبد الظل القديم... نواة الظل اختارت آدم منذ ولادته، ولذلك سجنه داريوس."
                     } else {
-                        "Beneath the prison lies the Quiet Crypt. Awaken Control, Restraint, and Sacrifice to claim the Cloak."
+                        "The Ancient Shadow Temple... the Shadow Core chose Adam at birth — that is why Darius imprisoned him."
                     },
                     remainingSeconds = 5.5f
                 )
             } else null,
             activeMusicCue = AudioCue.CRYPT_MUSIC,
-            activeAmbientCue = if (seals.count { it.activated } >= 2) AudioCue.AMBIENT_DROWNED_MINES else AudioCue.AMBIENT_DARK_CRYPT
+            activeAmbientCue = if (seals.count { it.activated } >= 2) AudioCue.AMBIENT_DROWNED_MINES else AudioCue.AMBIENT_DARK_CRYPT,
+            unlockedStages = unlocked
         )
+    }
+
+    fun buildRegion(
+        region: GameRegion,
+        checkpoint: CheckpointData? = null,
+        language: GameLanguage = GameLanguage.AR
+    ): WorldState = when (region) {
+        GameRegion.PRISON -> buildPrison(checkpoint, language)
+        GameRegion.CRYPT -> buildCrypt(checkpoint, language)
+        GameRegion.CITY_OF_ASH -> ExtendedStagesBlueprint.buildCityOfAsh(checkpoint, language)
+        GameRegion.BLOOD_GATE -> ExtendedStagesBlueprint.buildBloodGate(checkpoint, language)
+        GameRegion.SHROUDED_FOREST -> ExtendedStagesBlueprint.buildShroudedForest(checkpoint, language)
+        GameRegion.DROWNED_MINES -> ExtendedStagesBlueprint.buildDrownedMines(checkpoint, language)
+        GameRegion.FROST_BRIDGE -> ExtendedStagesBlueprint.buildFrostBridge(checkpoint, language)
+        GameRegion.OATH_OF_FLAME -> ExtendedStagesBlueprint.buildOathOfFlame(checkpoint, language)
+        GameRegion.ROAD_OF_BANNERS -> ExtendedStagesBlueprint.buildRoadOfBanners(checkpoint, language)
+        GameRegion.ROYAL_SIEGE -> ExtendedStagesBlueprint.buildRoyalSiege(checkpoint, language)
+        GameRegion.ROYAL_THRONE -> ExtendedStagesBlueprint.buildRoyalThrone(checkpoint, language)
+    }
+
+    fun regionObjective(
+        region: GameRegion,
+        hasKey: Boolean,
+        gateOpened: Boolean,
+        bossDefeated: Boolean,
+        sealsDone: Int,
+        sealsTotal: Int,
+        hasCloak: Boolean,
+        metalFragmentCollected: Boolean,
+        language: GameLanguage = GameLanguage.AR
+    ): String = when (region) {
+        GameRegion.PRISON -> prisonObjective(hasKey, gateOpened, bossDefeated, language, metalFragmentCollected)
+        GameRegion.CRYPT -> cryptObjective(sealsDone, sealsTotal, hasCloak, language)
+        else -> ExtendedStagesBlueprint.stageObjective(region, hasKey, gateOpened, bossDefeated, sealsDone, sealsTotal, language)
     }
 
     fun prisonObjective(
@@ -272,11 +396,11 @@ object WorldBlueprint {
     ): String {
         val isAr = language == GameLanguage.AR
         return when {
-            gateOpened -> if (isAr) "اعبر البوابة البنفسجية إلى القبو الصامت" else "Enter the violet portal to the Quiet Crypt"
-            hasKey && !bossDefeated -> if (isAr) "اهزم سجّان السلاسل لفتح البوابة الشرقية" else "Defeat the Warden of Chains at the eastern gate"
-            hasKey -> if (isAr) "افتح البوابة الشرقية بمفتاح السجّان" else "Unlock the eastern gate with the Warden's Key"
-            !metalFragmentCollected -> if (isAr) "اهرب من السجن الأسود — ابحث عن قطعة معدن أو مفتاح السجّان" else "Escape the Black Prison — find a metal fragment or the Warden's Key"
-            else -> if (isAr) "اسرق مفتاح السجّان من الرواق الشمالي وتجنّب الدورية" else "Steal the Warden's Key from the north alcove"
+            gateOpened -> if (isAr) "اعبر البوابة نحو غابة الظل (الفصل 2: العالم المنسي)" else "Enter the portal to Shadow Forest (Ch 2: The Forgotten World)"
+            hasKey && !bossDefeated -> if (isAr) "اهزم قائد السجن عند البوابة الشرقية" else "Defeat The Prison Commander at the eastern gate"
+            hasKey -> if (isAr) "افتح البوابة الشرقية بمفتاح السجن" else "Unlock the eastern gate with the Prison Key"
+            !metalFragmentCollected -> if (isAr) "اكسر قيودك وابحث عن سلاح أو مفتاح السجن" else "Escape the cell — find a weapon or the Prison Key"
+            else -> if (isAr) "اسرق مفتاح السجن من الرواق الشمالي وتجنّب الدورية" else "Steal the Prison Key from the north alcove"
         }
     }
 
@@ -288,9 +412,9 @@ object WorldBlueprint {
     ): String {
         val isAr = language == GameLanguage.AR
         return when {
-            hasCloak -> if (isAr) "استيقظت عباءة الظل — جرّب مهارات الظل في المحراب" else "Shadow Cloak awakened — test Shadow powers in the sanctum"
-            done < total -> if (isAr) "أيقظ أختام القبو الصامت ($done / $total)" else "Awaken the Crypt Seals ($done / $total)"
-            else -> if (isAr) "اقترب من المذبح المركزي لاستلام عباءة الظل" else "Approach the central altar to claim the Shadow Cloak"
+            hasCloak -> if (isAr) "انكشف سر الدم — تقدّم إلى الفصل 7: جيش الملك" else "Blood Secret revealed — enter the portal to Ch 7: The King's Army"
+            done < total -> if (isAr) "أيقظ أختام معبد الظل القديم ($done / $total)" else "Awaken the Shadow Temple Seals ($done / $total)"
+            else -> if (isAr) "اهزم حارس الظل القديم واقترب من المذبح لكشف سر السلالة" else "Defeat the Ancient Shadow Guardian and claim the altar"
         }
     }
 }

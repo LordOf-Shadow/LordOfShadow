@@ -1,0 +1,7 @@
+{
+  "id": "blind_stalker",
+  "category": "enemies",
+  "source": "GLB/enemies/blind-stalker.glb",
+  "model_path": "models/characters/enemies/blind_stalker/model/blind_stalker.glb",
+  "bytes": 2350428
+}
