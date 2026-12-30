@@ -92,6 +92,7 @@ fun PauseMenuOverlay(
     reducedMotion: Boolean = false,
     onResume: () -> Unit,
     onOpenCodex: () -> Unit,
+    onOpenShop: (() -> Unit)? = null,
     onOpenSettings: () -> Unit,
     onRestart: () -> Unit,
     onMainMenu: () -> Unit
@@ -259,6 +260,16 @@ fun PauseMenuOverlay(
                             testTag = "pause_codex_button",
                             onClick = onOpenCodex
                         )
+                        if (onOpenShop != null) {
+                            PauseRibbonButton(
+                                label = if (language == GameLanguage.AR) "متجر الأسلحة" else "Weapon Shop",
+                                iconRes = R.drawable.ic_ws_shop,
+                                variant = PauseButtonVariant.SECONDARY_VIOLET,
+                                pulse = activePulse,
+                                testTag = "pause_shop_button",
+                                onClick = onOpenShop
+                            )
+                        }
                         PauseRibbonButton(
                             label = strings.settings,
                             iconRes = R.drawable.ic_set_gamepad,

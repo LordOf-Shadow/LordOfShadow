@@ -109,7 +109,8 @@ enum class EnemyArchetype(
     BOSS_AZRAN(1.16f, 33f, 112f, 1.50f, isHeavy = true),
     BOSS_LILITH(1.32f, 29f, 106f, 1.38f, isHeavy = true),
     BOSS_SERAPHINA(1.22f, 31f, 110f, 1.42f, isHeavy = true),
-    BOSS_DARIUS(1.24f, 34f, 114f, 1.56f, isHeavy = true)
+    BOSS_DARIUS(1.24f, 34f, 114f, 1.56f, isHeavy = true),
+    BOSS_SHADOW_DRAGON(1.10f, 36f, 145f, 1.85f, isHeavy = true, isRanged = true)
 }
 
 enum class BiomePropKind {
@@ -121,7 +122,8 @@ enum class BiomePropKind {
     RUIN_PILLAR,
     BRAZIER_STATUE,
     LAVA_POOL,
-    ASH_TREE
+    ASH_TREE,
+    FOUNTAIN
 }
 
 data class BiomeProp(
@@ -149,18 +151,30 @@ enum class AudioCue {
     AMBIENT_DROWNED_MINES,
     AMBIENT_FOREST_NIGHT,
     AMBIENT_FROZEN_WIND,
+    AMBIENT_FOUNTAIN_WATER,
 
-    // 6 Combat, movement, and UI SFX
+    // Combat, movement, environment, and UI SFX
     SFX_UI_SELECT,
     SFX_FOOTSTEP,
     SFX_FOOTSTEP_STONE,
+    SFX_FOOTSTEP_GRASS,
     SFX_SWORD_SWING,
     SFX_SWORD_HIT,
-    SFX_SHADOW_MAGIC
+    SFX_HEAVY_SWORD_HIT,
+    SFX_ARMOR_HIT,
+    SFX_PARRY_CLANG,
+    SFX_SHADOW_MAGIC,
+    SFX_SHADOW_EXPLOSION,
+    SFX_KEY_PICKUP,
+    SFX_LOCK_UNLOCK,
+    SFX_DOOR_IRON_OPEN,
+    SFX_DRAGON_ROAR
 }
 
 enum class GameScreenMode {
     MENU,
+    OPENING_CINEMATIC,
+    AUTO_ESCAPE,
     PLAYING,
     PAUSED,
     CAUGHT,
@@ -206,6 +220,8 @@ data class PlayerState(
     val shadowShards: Int = 25,
     val potions: Int = 5,
     val maxPotions: Int = 5,
+    val energyPotions: Int = 2,
+    val maxEnergyPotions: Int = 5,
     val potionCooldown: Float = 0f,
     val health: Float = 100f,
     val maxHealth: Float = 100f,
@@ -220,6 +236,9 @@ data class PlayerState(
     val shadowCloneUnlocked: Boolean = false,
     val phantomSpeedUnlocked: Boolean = false,
     val shadowCoreAbsorbed: Boolean = false,
+    val equippedWeaponId: String = WeaponCatalog.STARTER_WEAPON_ID,
+    val purchasedWeaponIds: Set<String> = setOf(WeaponCatalog.STARTER_WEAPON_ID),
+    val weaponUpgrades: Map<String, Int> = emptyMap(),
     val attackTimer: Float = 0f,
     val attackCooldown: Float = 0f,
     val comboStep: Int = 0,
@@ -330,9 +349,17 @@ data class CheckpointData(
     val phantomSpeedUnlocked: Boolean = false,
     val shadowCoreAbsorbed: Boolean = false,
     val level: Int = 1,
-    val gold: Int = 120,
+    val gold: Int = 160,
     val shadowShards: Int = 25,
     val potions: Int = 5,
+    val energyPotions: Int = 2,
+    val equippedWeaponId: String = WeaponCatalog.STARTER_WEAPON_ID,
+    val purchasedWeaponIds: Set<String> = setOf(WeaponCatalog.STARTER_WEAPON_ID),
+    val weaponUpgrades: Map<String, Int> = emptyMap(),
+    val defeatedBossIds: Set<String> = emptySet(),
+    val completedMissionIds: Set<String> = emptySet(),
+    val collectedItemIds: Set<String> = emptySet(),
+    val openingCinematicWatched: Boolean = false,
     val hasSavedProgress: Boolean = false,
     val unlockedStages: Set<String> = setOf(GameRegion.PRISON.name)
 )
@@ -453,7 +480,14 @@ data class WorldState(
     val distractCharges: Int = 4,
     val activeMusicCue: AudioCue = AudioCue.MENU_MUSIC,
     val activeAmbientCue: AudioCue = AudioCue.AMBIENT_PRISON_DRONE,
-    val unlockedStages: Set<String> = setOf(GameRegion.PRISON.name)
+    val unlockedStages: Set<String> = setOf(GameRegion.PRISON.name),
+    val defeatedBossIds: Set<String> = emptySet(),
+    val completedMissionIds: Set<String> = emptySet(),
+    val collectedItemIds: Set<String> = emptySet(),
+    val openingCinematicWatched: Boolean = false,
+    val autoEscapeBeatIndex: Int = 0,
+    val autoEscapeBeatTimer: Float = 0f,
+    val pendingKeyCloseUp: Boolean = false
 )
 
 data class SimulationResult(

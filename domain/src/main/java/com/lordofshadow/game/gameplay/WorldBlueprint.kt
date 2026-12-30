@@ -166,13 +166,17 @@ object WorldBlueprint {
                 gold = checkpoint?.gold ?: 120,
                 shadowShards = checkpoint?.shadowShards ?: 25,
                 potions = checkpoint?.potions ?: 5,
+                energyPotions = checkpoint?.energyPotions ?: 2,
                 metalFragmentCollected = metalCollected,
                 hasKey = hasKey,
                 hasCloak = checkpoint?.hasCloak == true,
                 dashUnlocked = checkpoint?.dashUnlocked ?: true,
                 shadowCloneUnlocked = checkpoint?.shadowCloneUnlocked == true,
                 phantomSpeedUnlocked = checkpoint?.phantomSpeedUnlocked == true,
-                shadowCoreAbsorbed = checkpoint?.shadowCoreAbsorbed == true
+                shadowCoreAbsorbed = checkpoint?.shadowCoreAbsorbed == true,
+                equippedWeaponId = checkpoint?.equippedWeaponId ?: WeaponCatalog.STARTER_WEAPON_ID,
+                purchasedWeaponIds = checkpoint?.purchasedWeaponIds ?: setOf(WeaponCatalog.STARTER_WEAPON_ID),
+                weaponUpgrades = checkpoint?.weaponUpgrades ?: emptyMap()
             ),
             guards = guards,
             walls = walls,
@@ -208,7 +212,12 @@ object WorldBlueprint {
                 )
             } else null,
             activeMusicCue = AudioCue.PRISON_MUSIC,
-            activeAmbientCue = if (bossDefeated) AudioCue.AMBIENT_RAIN_STORM else AudioCue.AMBIENT_PRISON_DRONE
+            activeAmbientCue = if (bossDefeated) AudioCue.AMBIENT_RAIN_STORM else AudioCue.AMBIENT_PRISON_DRONE,
+            unlockedStages = checkpoint?.unlockedStages ?: setOf(GameRegion.PRISON.name),
+            defeatedBossIds = checkpoint?.defeatedBossIds ?: emptySet(),
+            completedMissionIds = checkpoint?.completedMissionIds ?: emptySet(),
+            collectedItemIds = checkpoint?.collectedItemIds ?: emptySet(),
+            openingCinematicWatched = checkpoint?.openingCinematicWatched == true
         )
     }
 
@@ -319,12 +328,21 @@ object WorldBlueprint {
             player = PlayerState(
                 x = startX,
                 y = startY,
+                health = checkpoint?.playerHealth?.coerceAtLeast(65f) ?: 100f,
+                level = checkpoint?.level ?: 1,
+                gold = checkpoint?.gold ?: 120,
+                shadowShards = checkpoint?.shadowShards ?: 25,
+                potions = checkpoint?.potions ?: 5,
+                energyPotions = checkpoint?.energyPotions ?: 2,
                 hasKey = true,
                 hasCloak = hasCloak,
                 dashUnlocked = dashUnlocked,
                 shadowCloneUnlocked = checkpoint?.shadowCloneUnlocked == true,
                 phantomSpeedUnlocked = checkpoint?.phantomSpeedUnlocked == true,
-                shadowCoreAbsorbed = checkpoint?.shadowCoreAbsorbed == true
+                shadowCoreAbsorbed = checkpoint?.shadowCoreAbsorbed == true,
+                equippedWeaponId = checkpoint?.equippedWeaponId ?: WeaponCatalog.STARTER_WEAPON_ID,
+                purchasedWeaponIds = checkpoint?.purchasedWeaponIds ?: setOf(WeaponCatalog.STARTER_WEAPON_ID),
+                weaponUpgrades = checkpoint?.weaponUpgrades ?: emptyMap()
             ),
             guards = guards,
             walls = walls,
@@ -349,7 +367,11 @@ object WorldBlueprint {
             } else null,
             activeMusicCue = AudioCue.CRYPT_MUSIC,
             activeAmbientCue = if (seals.count { it.activated } >= 2) AudioCue.AMBIENT_DROWNED_MINES else AudioCue.AMBIENT_DARK_CRYPT,
-            unlockedStages = unlocked
+            unlockedStages = unlocked,
+            defeatedBossIds = checkpoint?.defeatedBossIds ?: emptySet(),
+            completedMissionIds = checkpoint?.completedMissionIds ?: emptySet(),
+            collectedItemIds = checkpoint?.collectedItemIds ?: emptySet(),
+            openingCinematicWatched = checkpoint?.openingCinematicWatched == true
         )
     }
 

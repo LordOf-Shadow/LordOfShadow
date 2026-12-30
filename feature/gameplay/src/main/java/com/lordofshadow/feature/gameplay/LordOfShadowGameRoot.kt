@@ -61,6 +61,8 @@ import com.lordofshadow.core.input.MoveInput
 import com.lordofshadow.feature.gameplay.config.DeveloperConfig
 import com.lordofshadow.feature.gameplay.config.SocialPlatform
 import com.lordofshadow.feature.gameplay.ui.about.AboutScreen
+import com.lordofshadow.feature.gameplay.ui.cinematic.AutoEscapeOverlay
+import com.lordofshadow.feature.gameplay.ui.cinematic.CinematicDialogueOverlay
 import com.lordofshadow.feature.gameplay.ui.dialogs.CharacterGalleryDialog
 import com.lordofshadow.feature.gameplay.ui.hud.GameplayHud
 import com.lordofshadow.feature.gameplay.ui.mainmenu.AchievementsDialog
@@ -74,11 +76,13 @@ import com.lordofshadow.feature.gameplay.ui.mainmenu.NotificationsDialog
 import com.lordofshadow.feature.gameplay.ui.mainmenu.RewardsDialog
 import com.lordofshadow.feature.gameplay.ui.mainmenu.SettingsTab
 import com.lordofshadow.feature.gameplay.ui.mainmenu.SocialUnconfiguredDialog
-import com.lordofshadow.feature.gameplay.ui.mainmenu.StoreDialog
 import com.lordofshadow.feature.gameplay.ui.pause.PauseMenuOverlay
+import com.lordofshadow.feature.gameplay.ui.shop.WeaponShopDialog
 import com.lordofshadow.feature.gameplay.ui.theme.GameTheme
 import com.lordofshadow.game.gameplay.AudioCue
 import com.lordofshadow.game.gameplay.CheckpointData
+import com.lordofshadow.game.gameplay.CinematicLine
+import com.lordofshadow.game.gameplay.CinematicScripts
 import com.lordofshadow.game.gameplay.GameRegion
 import com.lordofshadow.game.gameplay.GameScreenMode
 import com.lordofshadow.game.gameplay.GameSettings
@@ -97,10 +101,12 @@ fun LordOfShadowGameRoot(
     onSaveCheckpoint: (CheckpointData) -> Unit,
     onResetCheckpoint: () -> Unit,
     onAudioCue: (AudioCue) -> Unit,
+    onDialogueDuckingChanged: (Boolean) -> Unit = {},
     backgroundContent: @Composable (Modifier) -> Unit = { Box(it.background(ShadowColors.Obsidian)) },
     emblemContent: @Composable () -> Unit,
     portraitContent: @Composable () -> Unit = emblemContent,
     characterPortraitContent: @Composable (String) -> Unit = { portraitContent() },
+    cutoutPortraitContent: @Composable (speakerId: String, modifier: Modifier) -> Unit = { _, _ -> },
     onExitApp: () -> Unit = {}
 ) {
     val context = LocalContext.current
@@ -122,6 +128,68 @@ fun LordOfShadowGameRoot(
     var settingsInitialTab by remember { mutableIntStateOf(SettingsTab.GENERAL) }
     var showAboutScreen by remember { mutableStateOf(false) }
     var unconfiguredSocial by remember { mutableStateOf(SocialPlatform.INSTAGRAM) }
+    var activeChapterIntroLines by remember { mutableStateOf<List<CinematicLine>>(emptyList()) }
+    var shownIntroRegions by remember { mutableStateOf<Set<GameRegion>>(emptySet()) }
+    var openingWatchedSession by remember { mutableStateOf(savedCheckpoint.openingCinematicWatched) }
+
+    LaunchedEffect(savedCheckpoint.openingCinematicWatched) {
+        if (savedCheckpoint.openingCinematicWatched) openingWatchedSession = true
+    }
+
+    LaunchedEffect(world.screenMode, activeChapterIntroLines.isNotEmpty()) {
+        val duck = world.screenMode == GameScreenMode.OPENING_CINEMATIC ||
+            world.screenMode == GameScreenMode.AUTO_ESCAPE ||
+            activeChapterIntroLines.isNotEmpty()
+        onDialogueDuckingChanged(duck)
+    }
+
+    val startNewGameWithIntro: () -> Unit = {
+        onResetCheckpoint()
+        shownIntroRegions = emptySet()
+        activeChapterIntroLines = emptyList()
+        world = WorldBlueprint.buildPrison(
+            savedCheckpoint.copy(
+                region = GameRegion.PRISON,
+                playerX = 165f,
+                playerY = 675f,
+                hasKey = false,
+                gateOpened = false,
+                bossDefeated = false,
+                evidenceRead = false,
+                metalFragmentCollected = false,
+                openingCinematicWatched = openingWatchedSession,
+                hasSavedProgress = false
+            ),
+            settings.language
+        ).copy(
+            screenMode = GameScreenMode.OPENING_CINEMATIC,
+            openingCinematicWatched = openingWatchedSession
+        )
+    }
+
+    val completeAutoEscapeAndPlay: () -> Unit = {
+        openingWatchedSession = true
+        val handedOff = WorldBlueprint.buildPrison(null, settings.language).copy(
+            screenMode = GameScreenMode.PLAYING,
+            player = world.player.copy(
+                x = 280f,
+                y = 435f,
+                facingAngle = 0f,
+                hasKey = true,
+                metalFragmentCollected = true,
+                swordDrawnTimer = 5.5f,
+                swordDrawProgress = 1f
+            ),
+            collectedItemIds = world.collectedItemIds + "prison_key",
+            completedMissionIds = world.completedMissionIds + "ch1_m1_escape",
+            openingCinematicWatched = true,
+            objectiveText = WorldBlueprint.prisonObjective(true, false, false, settings.language, true)
+        )
+        world = handedOff
+        onSaveCheckpoint(GameSimulation.snapshot(handedOff))
+        onAudioCue(AudioCue.SFX_DOOR_IRON_OPEN)
+        onAudioCue(AudioCue.ESCAPE_MUSIC)
+    }
 
     val openSocial: (SocialPlatform) -> Unit = { platform ->
         onAudioCue(AudioCue.SFX_UI_SELECT)
@@ -159,28 +227,66 @@ fun LordOfShadowGameRoot(
     }
 
     LaunchedEffect(world.screenMode) {
-        if (world.screenMode == GameScreenMode.MENU) {
-            onAudioCue(AudioCue.MENU_MUSIC)
-            onAudioCue(AudioCue.AMBIENT_PRISON_DRONE)
-        } else if (world.screenMode == GameScreenMode.PLAYING) {
-            frameClock.reset()
-            onAudioCue(world.activeMusicCue)
-            onAudioCue(world.activeAmbientCue)
-            while (true) {
-                withFrameNanos { now ->
-                    val dt = frameClock.tick(now)
-                    // True third-person camera-relative movement (pushing UP moves forward into the camera view)
-                    val forward = -moveInput.y
-                    val right = moveInput.x
-                    val cosYaw = kotlin.math.cos(cameraYawOffset)
-                    val sinYaw = kotlin.math.sin(cameraYawOffset)
-                    val worldMoveX = forward * cosYaw - right * sinYaw
-                    val worldMoveY = forward * sinYaw + right * cosYaw
-                    val result = GameSimulation.step(world, worldMoveX, worldMoveY, dt, settings.language)
-                    world = result.state
-                    result.events.forEach(onAudioCue)
-                    result.checkpointToSave?.let { if (settings.autoSaveEnabled) onSaveCheckpoint(it) }
+        when (world.screenMode) {
+            GameScreenMode.MENU -> {
+                onAudioCue(AudioCue.MENU_MUSIC)
+                onAudioCue(AudioCue.AMBIENT_PRISON_DRONE)
+            }
+            GameScreenMode.OPENING_CINEMATIC -> {
+                onAudioCue(AudioCue.PRISON_MUSIC)
+                onAudioCue(AudioCue.AMBIENT_PRISON_DRONE)
+            }
+            GameScreenMode.AUTO_ESCAPE -> {
+                frameClock.reset()
+                onAudioCue(AudioCue.STEALTH_MUSIC)
+                onAudioCue(AudioCue.AMBIENT_PRISON_DRONE)
+                while (true) {
+                    withFrameNanos { now ->
+                        val dt = frameClock.tick(now)
+                        val res = GameSimulation.stepAutoEscape(world, dt, settings.language)
+                        world = res.state
+                        res.events.forEach(onAudioCue)
+                        res.checkpointToSave?.let {
+                            openingWatchedSession = true
+                            onSaveCheckpoint(it)
+                        }
+                    }
                 }
+            }
+            GameScreenMode.PLAYING -> {
+                frameClock.reset()
+                onAudioCue(world.activeMusicCue)
+                onAudioCue(world.activeAmbientCue)
+                while (true) {
+                    withFrameNanos { now ->
+                        if (activeChapterIntroLines.isEmpty()) {
+                            val dt = frameClock.tick(now)
+                            val forward = -moveInput.y
+                            val right = moveInput.x
+                            val cosYaw = kotlin.math.cos(cameraYawOffset)
+                            val sinYaw = kotlin.math.sin(cameraYawOffset)
+                            val worldMoveX = forward * cosYaw - right * sinYaw
+                            val worldMoveY = forward * sinYaw + right * cosYaw
+                            val result = GameSimulation.step(world, worldMoveX, worldMoveY, dt, settings.language)
+                            world = result.state
+                            result.events.forEach(onAudioCue)
+                            result.checkpointToSave?.let { if (settings.autoSaveEnabled) onSaveCheckpoint(it) }
+                        } else {
+                            frameClock.reset()
+                        }
+                    }
+                }
+            }
+            else -> Unit
+        }
+    }
+
+    LaunchedEffect(world.region, world.screenMode) {
+        if (world.screenMode == GameScreenMode.PLAYING && world.region !in shownIntroRegions) {
+            val lines = CinematicScripts.chapterIntro(world.region)
+            if (lines.isNotEmpty()) {
+                shownIntroRegions = shownIntroRegions + world.region
+                activeChapterIntroLines = lines
             }
         }
     }
@@ -238,8 +344,7 @@ fun LordOfShadowGameRoot(
                             if (hasSavedCheckpoint) {
                                 activeDialog = MenuDialog.NEW_GAME_CONFIRM
                             } else {
-                                onResetCheckpoint()
-                                world = WorldBlueprint.buildPrison(null, settings.language)
+                                startNewGameWithIntro()
                             }
                         },
                         onContinue = {
@@ -296,6 +401,39 @@ fun LordOfShadowGameRoot(
                             settingsInitialTab = SettingsTab.LANGUAGE
                             activeDialog = MenuDialog.SETTINGS
                         }
+                    )
+
+                    GameScreenMode.OPENING_CINEMATIC -> CinematicDialogueOverlay(
+                        lines = CinematicScripts.openingDariusConfrontation,
+                        language = settings.language,
+                        canSkip = openingWatchedSession,
+                        cutoutPortraitContent = cutoutPortraitContent,
+                        onFinished = {
+                            onAudioCue(AudioCue.SFX_LOCK_UNLOCK)
+                            world = world.copy(
+                                screenMode = GameScreenMode.AUTO_ESCAPE,
+                                autoEscapeBeatIndex = 0,
+                                autoEscapeBeatTimer = 0f,
+                                pendingKeyCloseUp = false
+                            )
+                        },
+                        onSkip = {
+                            onAudioCue(AudioCue.SFX_UI_SELECT)
+                            world = world.copy(
+                                screenMode = GameScreenMode.AUTO_ESCAPE,
+                                autoEscapeBeatIndex = 0,
+                                autoEscapeBeatTimer = 0f,
+                                pendingKeyCloseUp = false
+                            )
+                        }
+                    )
+
+                    GameScreenMode.AUTO_ESCAPE -> AutoEscapeOverlay(
+                        beatIndex = world.autoEscapeBeatIndex,
+                        showKeyCloseUp = world.pendingKeyCloseUp,
+                        language = settings.language,
+                        canSkip = openingWatchedSession,
+                        onSkip = completeAutoEscapeAndPlay
                     )
 
                     GameScreenMode.PLAYING -> GameplayHud(
@@ -385,6 +523,10 @@ fun LordOfShadowGameRoot(
                             onAudioCue(AudioCue.SFX_UI_SELECT)
                             activeDialog = MenuDialog.CAMPAIGN_CODEX
                         },
+                        onOpenShop = {
+                            onAudioCue(AudioCue.SFX_UI_SELECT)
+                            activeDialog = MenuDialog.STORE
+                        },
                         onOpenSettings = {
                             onAudioCue(AudioCue.SFX_UI_SELECT)
                             settingsInitialTab = SettingsTab.GENERAL
@@ -454,6 +596,18 @@ fun LordOfShadowGameRoot(
                     }
                 }
 
+                // Chapter-intro cinematic dialogue overlay (Kael, Lilith, Seraphina, Darius, Sanctuary)
+                if (activeChapterIntroLines.isNotEmpty()) {
+                    CinematicDialogueOverlay(
+                        lines = activeChapterIntroLines,
+                        language = settings.language,
+                        canSkip = true,
+                        cutoutPortraitContent = cutoutPortraitContent,
+                        onFinished = { activeChapterIntroLines = emptyList() },
+                        onSkip = { activeChapterIntroLines = emptyList() }
+                    )
+                }
+
                 AnimatedVisibility(
                     visible = showAboutScreen,
                     enter = fadeIn(),
@@ -508,8 +662,7 @@ fun LordOfShadowGameRoot(
                         onConfirm = {
                             onAudioCue(AudioCue.SFX_UI_SELECT)
                             activeDialog = MenuDialog.NONE
-                            onResetCheckpoint()
-                            world = WorldBlueprint.buildPrison(null, settings.language)
+                            startNewGameWithIntro()
                         },
                         onDismiss = { activeDialog = MenuDialog.NONE }
                     )
@@ -630,25 +783,71 @@ fun LordOfShadowGameRoot(
                         onDismiss = { activeDialog = MenuDialog.NONE }
                     )
 
-                    MenuDialog.STORE -> StoreDialog(
-                        strings = strings,
-                        isArabic = isArabic,
-                        checkpoint = savedCheckpoint,
-                        reducedMotion = settings.reducedMotion,
-                        onBuyPotion = {
-                            if (savedCheckpoint.gold >= 50 && savedCheckpoint.potions < 5) {
-                                onAudioCue(AudioCue.SFX_UI_SELECT)
-                                onSaveCheckpoint(savedCheckpoint.copy(gold = savedCheckpoint.gold - 50, potions = savedCheckpoint.potions + 1))
+                    MenuDialog.STORE -> {
+                        val liveCp = if (world.screenMode == GameScreenMode.PLAYING || world.screenMode == GameScreenMode.PAUSED) {
+                            GameSimulation.snapshot(world)
+                        } else {
+                            savedCheckpoint
+                        }
+                        val applyShopCheckpoint: (CheckpointData) -> Unit = { updated ->
+                            onSaveCheckpoint(updated)
+                            if (world.screenMode == GameScreenMode.PLAYING || world.screenMode == GameScreenMode.PAUSED) {
+                                world = world.copy(
+                                    player = world.player.copy(
+                                        gold = updated.gold,
+                                        shadowShards = updated.shadowShards,
+                                        potions = updated.potions,
+                                        energyPotions = updated.energyPotions,
+                                        equippedWeaponId = updated.equippedWeaponId,
+                                        purchasedWeaponIds = updated.purchasedWeaponIds,
+                                        weaponUpgrades = updated.weaponUpgrades
+                                    )
+                                )
                             }
-                        },
-                        onBuyShards = {
-                            if (savedCheckpoint.gold >= 80) {
-                                onAudioCue(AudioCue.SFX_SHADOW_MAGIC)
-                                onSaveCheckpoint(savedCheckpoint.copy(gold = savedCheckpoint.gold - 80, shadowShards = savedCheckpoint.shadowShards + 10))
-                            }
-                        },
-                        onDismiss = { activeDialog = MenuDialog.NONE }
-                    )
+                        }
+                        WeaponShopDialog(
+                            isArabic = isArabic,
+                            checkpoint = liveCp,
+                            closeContentDescription = strings.cancel,
+                            onPurchaseWeapon = { weaponId ->
+                                GameSimulation.purchaseWeapon(liveCp, weaponId)?.let { updated ->
+                                    onAudioCue(AudioCue.SFX_SHADOW_MAGIC)
+                                    applyShopCheckpoint(updated)
+                                }
+                            },
+                            onEquipWeapon = { weaponId ->
+                                GameSimulation.equipWeapon(liveCp, weaponId)?.let { updated ->
+                                    onAudioCue(AudioCue.SFX_UI_SELECT)
+                                    applyShopCheckpoint(updated)
+                                }
+                            },
+                            onUpgradeWeapon = { weaponId ->
+                                GameSimulation.upgradeWeapon(liveCp, weaponId)?.let { updated ->
+                                    onAudioCue(AudioCue.SFX_PARRY_CLANG)
+                                    applyShopCheckpoint(updated)
+                                }
+                            },
+                            onBuyHealthPotion = {
+                                if (liveCp.gold >= 50 && liveCp.potions < 5) {
+                                    onAudioCue(AudioCue.SFX_UI_SELECT)
+                                    applyShopCheckpoint(liveCp.copy(gold = liveCp.gold - 50, potions = liveCp.potions + 1))
+                                }
+                            },
+                            onBuyEnergyPotion = {
+                                if (liveCp.gold >= 45 && liveCp.energyPotions < 5) {
+                                    onAudioCue(AudioCue.SFX_SHADOW_MAGIC)
+                                    applyShopCheckpoint(liveCp.copy(gold = liveCp.gold - 45, energyPotions = liveCp.energyPotions + 1))
+                                }
+                            },
+                            onBuyShards = {
+                                if (liveCp.gold >= 80) {
+                                    onAudioCue(AudioCue.SFX_SHADOW_MAGIC)
+                                    applyShopCheckpoint(liveCp.copy(gold = liveCp.gold - 80, shadowShards = liveCp.shadowShards + 10))
+                                }
+                            },
+                            onDismiss = { activeDialog = MenuDialog.NONE }
+                        )
+                    }
 
                     MenuDialog.PRIVACY_POLICY -> LegalDocumentDialog(
                         title = strings.privacyPolicyLabel,

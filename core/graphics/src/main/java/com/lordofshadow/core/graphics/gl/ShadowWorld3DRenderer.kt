@@ -14,7 +14,10 @@ import com.lordofshadow.game.gameplay.BossAttackPhase
 import com.lordofshadow.game.gameplay.EnemyArchetype
 import com.lordofshadow.game.gameplay.EnemyState
 import com.lordofshadow.game.gameplay.GameRegion
+import com.lordofshadow.game.gameplay.GameScreenMode
 import com.lordofshadow.game.gameplay.PlayerState
+import com.lordofshadow.game.gameplay.WeaponCatalog
+import com.lordofshadow.game.gameplay.WeaponVisualStyle
 import com.lordofshadow.game.gameplay.WorldState
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
@@ -216,12 +219,18 @@ class ShadowWorld3DRenderer(
             animBlendTimer += dt
         }
 
+        val effectiveYaw = if (world.screenMode == GameScreenMode.AUTO_ESCAPE) {
+            -0.45f + sin(world.elapsedTime * 0.42f) * 0.42f
+        } else {
+            cameraYawRadians
+        }
+        val effectivePitch = if (world.screenMode == GameScreenMode.AUTO_ESCAPE) 0.22f else cameraPitchRadians
         val cam = camera.update(
             playerWorldX = world.player.x,
             playerWorldY = world.player.y,
             playerElevation = world.player.yHeight,
-            cameraYawRadians = cameraYawRadians,
-            cameraPitchRadians = cameraPitchRadians,
+            cameraYawRadians = effectiveYaw,
+            cameraPitchRadians = effectivePitch,
             shakeAmount = world.cameraShake,
             elapsedTime = world.elapsedTime,
             walls = world.walls,
@@ -840,6 +849,21 @@ class ShadowWorld3DRenderer(
                     drawMesh(mesh = coneMesh, tx = px, ty = 3.5f * sc, tz = pz, sx = 2.2f * sc, sy = 1.9f * sc, sz = 2.2f * sc, rotZ = 8f, r = 0.22f, g = 0.14f, b = 0.12f, emR = 0.32f, emG = 0.09f, emB = 0.02f)
                     drawMesh(mesh = sphereMesh, tx = px + 0.3f * sc, ty = 3.8f * sc, tz = pz, sx = 0.35f * sc, sy = 0.35f * sc, sz = 0.35f * sc, r = 1.0f, g = 0.45f, b = 0.08f, emR = 1.2f, emG = 0.48f, emB = 0.08f)
                 }
+                BiomePropKind.FOUNTAIN -> {
+                    // Gothic tiered stone basin + animated shimmering water + rising spout
+                    val ripplePulse = 0.96f + sin(t * 3.6f + px) * 0.05f
+                    val jetBob = 0.85f + sin(t * 7.2f + pz) * 0.18f
+                    // Outer carved stone rim
+                    drawMesh(mesh = cylMesh, tx = px, ty = 0.26f * sc, tz = pz, sx = 3.5f * sc, sy = 0.52f * sc, sz = 3.5f * sc, texId = textures.stoneWall, r = 0.48f, g = 0.46f, b = 0.54f, rimStrength = 0.32f, rimColor = MOON_RIM)
+                    // Lower animated water surface
+                    drawMesh(mesh = cylMesh, tx = px, ty = 0.46f * sc, tz = pz, sx = 3.0f * sc * ripplePulse, sy = 0.06f, sz = 3.0f * sc * ripplePulse, r = 0.16f, g = 0.52f, b = 0.72f, a = 0.84f, emR = 0.08f, emG = 0.28f, emB = 0.45f, metallic = 0.92f, roughness = 0.06f)
+                    // Center pedestal & upper tier bowl
+                    drawMesh(mesh = cylMesh, tx = px, ty = 0.95f * sc, tz = pz, sx = 0.58f * sc, sy = 1.15f * sc, sz = 0.58f * sc, texId = textures.stoneWall, r = 0.52f, g = 0.50f, b = 0.58f)
+                    drawMesh(mesh = cylMesh, tx = px, ty = 1.50f * sc, tz = pz, sx = 1.48f * sc, sy = 0.22f * sc, sz = 1.48f * sc, texId = textures.stoneWall, r = 0.54f, g = 0.52f, b = 0.60f, rimStrength = 0.36f, rimColor = ICE_RIM)
+                    drawMesh(mesh = cylMesh, tx = px, ty = 1.62f * sc, tz = pz, sx = 1.24f * sc * ripplePulse, sy = 0.05f, sz = 1.24f * sc * ripplePulse, r = 0.28f, g = 0.68f, b = 0.88f, a = 0.86f, emR = 0.14f, emG = 0.38f, emB = 0.60f, metallic = 0.90f, roughness = 0.06f)
+                    // Animated translucent water jet column
+                    drawMesh(mesh = coneMesh, tx = px, ty = 2.02f * sc, tz = pz, sx = 0.28f * sc, sy = 0.92f * sc * jetBob, sz = 0.28f * sc, r = 0.68f, g = 0.90f, b = 1.0f, a = 0.72f, emR = 0.26f, emG = 0.52f, emB = 0.82f)
+                }
             }
         }
     }
@@ -880,7 +904,15 @@ class ShadowWorld3DRenderer(
             drawMesh(mesh = boxMesh, tx = e.x * S, ty = 0.80f + bob, tz = e.y * S, sx = 0.36f, sy = 0.08f, sz = 0.48f, rotY = spin * 0.5f, r = 0.92f, g = 0.80f, b = 0.52f, emR = 0.52f, emG = 0.36f, emB = 0.10f)
         }
         world.keyPosition?.let { k ->
-            drawMesh(mesh = boxMesh, tx = k.x * S, ty = 0.95f + bob, tz = k.y * S, sx = 0.48f, sy = 0.12f, sz = 0.18f, rotY = spin, r = 1.0f, g = 0.82f, b = 0.28f, emR = 0.95f, emG = 0.68f, emB = 0.14f, metallic = 0.95f, roughness = 0.2f)
+            // Detailed medieval forged iron Prison Key silhouette with gold/eclipse shimmer
+            val kx = k.x * S; val kz = k.y * S; val ky = 0.98f + bob
+            val rk = spin
+            // Key bow (ornate head ring)
+            drawMesh(mesh = cylMesh, tx = kx - cos(rk * PI / 180.0).toFloat() * 0.22f, ty = ky, tz = kz + sin(rk * PI / 180.0).toFloat() * 0.22f, sx = 0.30f, sy = 0.09f, sz = 0.30f, rotY = rk, rotZ = 90f, r = 0.96f, g = 0.78f, b = 0.28f, emR = 0.85f, emG = 0.58f, emB = 0.16f, metallic = 0.94f, roughness = 0.20f)
+            // Key shaft
+            drawMesh(mesh = boxMesh, tx = kx, ty = ky, tz = kz, sx = 0.56f, sy = 0.07f, sz = 0.07f, rotY = rk, r = 0.86f, g = 0.72f, b = 0.34f, emR = 0.72f, emG = 0.48f, emB = 0.12f, metallic = 0.95f, roughness = 0.20f)
+            // Key teeth bit
+            drawMesh(mesh = boxMesh, tx = kx + cos(rk * PI / 180.0).toFloat() * 0.22f, ty = ky - 0.10f, tz = kz - sin(rk * PI / 180.0).toFloat() * 0.22f, sx = 0.16f, sy = 0.14f, sz = 0.06f, rotY = rk, r = 1.0f, g = 0.84f, b = 0.30f, emR = 0.95f, emG = 0.68f, emB = 0.14f, metallic = 0.95f, roughness = 0.18f)
         }
     }
 
@@ -953,21 +985,56 @@ class ShadowWorld3DRenderer(
             rimStrength = 0.65f, rimColor = VIOLET_RIM
         )
 
-        // Signature Violet Rune Greatsword with smooth animated unsheathe/draw motion!
+        // Equipped weapon rendered dynamically in Adam's hand/back matching WeaponCatalog!
+        val weapon = WeaponCatalog.byId(p.equippedWeaponId)
+        val br = ((weapon.bladeHex shr 16) and 0xFF) / 255f
+        val bg = ((weapon.bladeHex shr 8) and 0xFF) / 255f
+        val bb = (weapon.bladeHex and 0xFF) / 255f
+        val gr = ((weapon.glowHex shr 16) and 0xFF) / 255f
+        val gg = ((weapon.glowHex shr 8) and 0xFF) / 255f
+        val gb = (weapon.glowHex and 0xFF) / 255f
+        val (bladeWidth, bladeLen, isHammer, isTwin) = when (weapon.visualStyle) {
+            WeaponVisualStyle.SHORT_BLADE -> listOf(0.075f, 1.24f, 0f, 0f)
+            WeaponVisualStyle.LONG_SWORD -> listOf(0.085f, 1.56f, 0f, 0f)
+            WeaponVisualStyle.GREATSWORD -> listOf(0.14f, 1.92f, 0f, 0f)
+            WeaponVisualStyle.TWIN_DAGGER -> listOf(0.065f, 0.86f, 0f, 1f)
+            WeaponVisualStyle.SHADOW_BLADE -> listOf(0.10f, 1.66f, 0f, 0f)
+            WeaponVisualStyle.WARHAMMER -> listOf(0.09f, 1.58f, 1f, 0f)
+            WeaponVisualStyle.ECLIPSE_RELIC -> listOf(0.125f, 1.88f, 0f, 0f)
+        }
         val flashBoost = (p.swordDrawFlashTimer / 0.45f).coerceIn(0f, 1f)
-        val bladeGlow = 1.0f + flashBoost * 1.15f
+        val bladeGlow = 0.85f + flashBoost * 1.15f
         if (attackActive) {
             val swingAngle = (p.attackTimer / 0.24f) * 140f - 70f
             drawMesh(
                 mesh = boxMesh,
-                tx = px + fwdX * 0.95f, ty = baseY + 1.20f, tz = pz + fwdZ * 0.95f,
-                sx = 0.09f, sy = 0.06f, sz = 1.65f,
+                tx = px + fwdX * (bladeLen * 0.58f), ty = baseY + 1.20f, tz = pz + fwdZ * (bladeLen * 0.58f),
+                sx = bladeWidth, sy = 0.06f, sz = bladeLen,
                 rotY = yawDeg + swingAngle,
-                r = 0.78f, g = 0.42f, b = 1.0f,
-                emR = 1.15f * bladeGlow, emG = 0.35f * bladeGlow, emB = 1.65f * bladeGlow,
-                metallic = 0.9f, roughness = 0.15f
+                r = br, g = bg, b = bb,
+                emR = gr * bladeGlow, emG = gg * bladeGlow, emB = gb * bladeGlow,
+                metallic = 0.92f, roughness = 0.16f
             )
-            // Crossguard during swing
+            if (isHammer > 0.5f) {
+                drawMesh(
+                    mesh = boxMesh,
+                    tx = px + fwdX * (bladeLen * 0.92f), ty = baseY + 1.20f, tz = pz + fwdZ * (bladeLen * 0.92f),
+                    sx = 0.54f, sy = 0.34f, sz = 0.30f,
+                    rotY = yawDeg + swingAngle,
+                    r = br, g = bg, b = bb, emR = gr * 0.65f, emG = gg * 0.65f, emB = gb * 0.65f,
+                    metallic = 0.88f, roughness = 0.28f
+                )
+            }
+            if (isTwin > 0.5f) {
+                drawMesh(
+                    mesh = boxMesh,
+                    tx = px + fwdX * 0.62f + rightX * -0.45f, ty = baseY + 1.15f, tz = pz + fwdZ * 0.62f + rightZ * -0.45f,
+                    sx = bladeWidth, sy = 0.055f, sz = bladeLen * 0.95f,
+                    rotY = yawDeg - swingAngle * 0.7f,
+                    r = br, g = bg, b = bb, emR = gr * bladeGlow, emG = gg * bladeGlow, emB = gb * bladeGlow,
+                    metallic = 0.92f, roughness = 0.16f
+                )
+            }
             drawMesh(
                 mesh = boxMesh,
                 tx = px + fwdX * 0.42f, ty = baseY + 1.20f, tz = pz + fwdZ * 0.42f,
@@ -988,13 +1055,32 @@ class ShadowWorld3DRenderer(
             drawMesh(
                 mesh = boxMesh,
                 tx = px + fwdX * fwdOff + rightX * rightOff, ty = baseY + yOff, tz = pz + fwdZ * fwdOff + rightZ * rightOff,
-                sx = 0.085f, sy = 1.52f, sz = 0.04f,
+                sx = bladeWidth, sy = bladeLen, sz = 0.045f,
                 rotX = bladeRotX, rotY = yawDeg, rotZ = bladeRotZ,
-                r = 0.42f + eased * 0.32f, g = 0.28f + eased * 0.16f, b = 0.68f + eased * 0.30f,
-                emR = (0.68f + eased * 0.42f) * bladeGlow, emG = (0.22f + eased * 0.14f) * bladeGlow, emB = (1.15f + eased * 0.45f) * bladeGlow,
+                r = br, g = bg, b = bb,
+                emR = gr * (0.55f + eased * 0.50f) * bladeGlow, emG = gg * (0.55f + eased * 0.50f) * bladeGlow, emB = gb * (0.55f + eased * 0.50f) * bladeGlow,
                 metallic = 0.92f, roughness = 0.16f
             )
-            // Hilt crossguard tracking the blade during draw/sheathe
+            if (isHammer > 0.5f) {
+                drawMesh(
+                    mesh = boxMesh,
+                    tx = px + fwdX * (fwdOff + 0.16f * eased) + rightX * rightOff, ty = baseY + yOff + (0.62f * (1f - eased)), tz = pz + fwdZ * (fwdOff + 0.16f * eased) + rightZ * rightOff,
+                    sx = 0.52f, sy = 0.30f, sz = 0.28f,
+                    rotX = bladeRotX, rotY = yawDeg, rotZ = bladeRotZ,
+                    r = br, g = bg, b = bb, emR = gr * 0.5f, emG = gg * 0.5f, emB = gb * 0.5f,
+                    metallic = 0.88f, roughness = 0.28f
+                )
+            }
+            if (isTwin > 0.5f) {
+                drawMesh(
+                    mesh = boxMesh,
+                    tx = px + fwdX * fwdOff - rightX * (0.34f + eased * 0.10f), ty = baseY + yOff - 0.04f, tz = pz + fwdZ * fwdOff - rightZ * (0.34f + eased * 0.10f),
+                    sx = bladeWidth, sy = bladeLen * 0.92f, sz = 0.04f,
+                    rotX = bladeRotX, rotY = yawDeg, rotZ = -bladeRotZ,
+                    r = br, g = bg, b = bb, emR = gr * 0.72f * bladeGlow, emG = gg * 0.72f * bladeGlow, emB = gb * 0.72f * bladeGlow,
+                    metallic = 0.92f, roughness = 0.16f
+                )
+            }
             val guardFwd = -0.32f + eased * 0.66f
             val guardRight = -0.22f + eased * 0.64f
             val guardY = 1.62f + breathe + arcLift * 0.72f - eased * 0.56f
@@ -1044,6 +1130,35 @@ class ShadowWorld3DRenderer(
         val sc = g.archetype.visualScale
 
         if (g.isBoss) {
+            // Rare hovering Shadow Dragon boss with flapping obsidian wings & eclipse fire telegraph
+            if (g.archetype == EnemyArchetype.BOSS_SHADOW_DRAGON) {
+                val hover = 1.65f + sin(time * 2.2f) * 0.35f
+                val wingFlap = sin(time * 5.2f) * 28f
+                if (g.bossPhase == BossAttackPhase.TELEGRAPH_SLAM || g.bossPhase == BossAttackPhase.TELEGRAPH_CLEAVE) {
+                    drawMesh(mesh = cylMesh, tx = gx, ty = 0.06f, tz = gz, sx = 7.2f, sy = 0.04f, sz = 7.2f, r = 1.0f, g = 0.28f, b = 0.08f, a = 0.55f, emR = 1.35f, emG = 0.42f, emB = 0.12f)
+                }
+                val dragonGlb = loadedGlbMeshes["dragon_model.glb"]
+                if (dragonGlb != null) {
+                    drawMesh(mesh = dragonGlb, tx = gx, ty = hover, tz = gz, sx = 1.9f, sy = 1.9f, sz = 1.9f, rotY = yawDeg, r = 0.22f, g = 0.16f, b = 0.28f, emR = 0.42f, emG = 0.10f, emB = 0.55f, metallic = 0.72f, roughness = 0.32f, rimStrength = 0.85f, rimColor = CRIMSON_RIM)
+                } else {
+                    // Ground contact shadow
+                    drawMesh(mesh = cylMesh, tx = gx, ty = 0.04f, tz = gz, sx = 3.2f, sy = 0.02f, sz = 3.2f, r = 0.02f, g = 0.02f, b = 0.04f, a = 0.48f)
+                    // Muscular dragon torso + glowing eclipse chest
+                    drawMesh(mesh = boxMesh, tx = gx, ty = hover, tz = gz, sx = 1.45f, sy = 1.08f, sz = 2.65f, rotY = yawDeg, texId = textures.iron, r = 0.14f, g = 0.10f, b = 0.18f, metallic = 0.68f, rimStrength = 0.82f, rimColor = CRIMSON_RIM)
+                    drawMesh(mesh = sphereMesh, tx = gx + fwdX * 0.45f, ty = hover + 0.05f, tz = gz + fwdZ * 0.45f, sx = 0.55f, sy = 0.42f, sz = 0.55f, r = 1.0f, g = 0.38f, b = 0.12f, emR = 1.25f, emG = 0.44f, emB = 0.14f)
+                    // Neck, horned head & glowing eyes
+                    drawMesh(mesh = boxMesh, tx = gx + fwdX * 1.45f, ty = hover + 0.65f, tz = gz + fwdZ * 1.45f, sx = 0.64f, sy = 0.68f, sz = 1.32f, rotX = -26f, rotY = yawDeg, r = 0.16f, g = 0.11f, b = 0.22f, rimStrength = 0.7f, rimColor = VIOLET_RIM)
+                    drawMesh(mesh = sphereMesh, tx = gx + fwdX * 2.15f, ty = hover + 0.96f, tz = gz + fwdZ * 2.15f, sx = 0.58f, sy = 0.48f, sz = 0.78f, r = 0.20f, g = 0.12f, b = 0.24f)
+                    drawMesh(mesh = sphereMesh, tx = gx + fwdX * 2.48f, ty = hover + 1.02f, tz = gz + fwdZ * 2.48f, sx = 0.22f, sy = 0.10f, sz = 0.12f, r = 1.0f, g = 0.45f, b = 0.12f, emR = 1.5f, emG = 0.55f, emB = 0.12f)
+                    // Flapping obsidian wings
+                    drawMesh(mesh = boxMesh, tx = gx + rightX * -2.25f, ty = hover + 0.45f, tz = gz + rightZ * -2.25f, sx = 3.2f, sy = 0.14f, sz = 1.55f, rotY = yawDeg, rotZ = wingFlap, r = 0.18f, g = 0.08f, b = 0.26f, emR = 0.48f, emG = 0.12f, emB = 0.62f, rimStrength = 0.78f, rimColor = CRIMSON_RIM)
+                    drawMesh(mesh = boxMesh, tx = gx + rightX * 2.25f, ty = hover + 0.45f, tz = gz + rightZ * 2.25f, sx = 3.2f, sy = 0.14f, sz = 1.55f, rotY = yawDeg, rotZ = -wingFlap, r = 0.18f, g = 0.08f, b = 0.26f, emR = 0.48f, emG = 0.12f, emB = 0.62f, rimStrength = 0.78f, rimColor = CRIMSON_RIM)
+                    // Trailing dragon tail
+                    drawMesh(mesh = coneMesh, tx = gx - fwdX * 2.35f, ty = hover - 0.15f, tz = gz - fwdZ * 2.35f, sx = 0.68f, sy = 2.4f, sz = 0.68f, rotX = 95f, rotY = yawDeg, r = 0.14f, g = 0.09f, b = 0.20f)
+                }
+                return
+            }
+
             val bob = sin(time * 2.8f) * 0.04f
             if (g.bossPhase == BossAttackPhase.TELEGRAPH_SLAM || g.bossPhase == BossAttackPhase.TELEGRAPH_CLEAVE) {
                 val rScale = if (g.bossPhase == BossAttackPhase.TELEGRAPH_SLAM) 6.6f else 4.8f
@@ -1164,6 +1279,27 @@ class ShadowWorld3DRenderer(
             count++
         }
 
+        // Animated fountain water splash droplets
+        for (prop in world.biomeProps) {
+            if (prop.kind != BiomePropKind.FOUNTAIN) continue
+            val fx = prop.x * S
+            val fz = prop.y * S
+            val fsc = prop.scale
+            for (i in 0 until 10) {
+                if (count >= maxParticles) break
+                val life = ((world.elapsedTime * 1.45f + i * 0.17f) % 1f)
+                val angle = i * 0.628f + world.elapsedTime * 0.6f
+                val radius = life * 1.15f * fsc
+                particlePosArr[count * 3] = fx + cos(angle) * radius
+                particlePosArr[count * 3 + 1] = 2.45f * fsc - (life * life * 1.95f * fsc) + sin(life * PI.toFloat()) * 0.55f * fsc
+                particlePosArr[count * 3 + 2] = fz + sin(angle) * radius
+                particleColArr[count * 4] = 0.62f; particleColArr[count * 4 + 1] = 0.88f; particleColArr[count * 4 + 2] = 1.0f
+                particleColArr[count * 4 + 3] = (1f - life) * 0.88f
+                particleSizeArr[count] = 9f * (1f - life * 0.35f)
+                count++
+            }
+        }
+
         // Shadow ripple / dash burst particles
         for (r in world.ripples) {
             val ringPts = 12
@@ -1278,6 +1414,23 @@ class ShadowWorld3DRenderer(
                 Log.i(TAG, "Loaded GLB: $name (${info.vertexCount} verts, ${info.triangleCount} tris)")
             } catch (e: Exception) {
                 Log.w(TAG, "Failed to load GLB $name: ${e.message}")
+            }
+        }
+        // Also safely load newly organized character boss/weapon GLBs used in runtime scenes
+        val extraGlbPaths = listOf(
+            "dragon_model.glb" to "models/characters/bosses/shadow_dragon/model/dragon_model.glb",
+            "warhammer.glb" to "models/characters/weapons/warhammer/model/warhammer.glb"
+        )
+        for ((key, path) in extraGlbPaths) {
+            try {
+                val bytes = context.assets.open(path).use { it.readBytes() }
+                val info = GlbAssetLoader.parse(bytes, path)
+                loadedGlbMeshes[key] = GpuMesh.fromGlb(info)
+                loadedGlbCount++
+                totalGlbTriangles += info.triangleCount
+                Log.i(TAG, "Loaded organized GLB: $key (${info.triangleCount} tris)")
+            } catch (e: Exception) {
+                Log.w(TAG, "Optional GLB $path unavailable or fallback active: ${e.message}")
             }
         }
     }

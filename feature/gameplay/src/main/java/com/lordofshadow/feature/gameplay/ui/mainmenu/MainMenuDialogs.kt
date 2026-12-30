@@ -62,6 +62,7 @@ import com.lordofshadow.game.gameplay.AudioCue
 import com.lordofshadow.game.gameplay.CheckpointData
 import com.lordofshadow.game.gameplay.GameRegion
 import com.lordofshadow.game.gameplay.GameSettings
+import com.lordofshadow.game.gameplay.MissionCatalog
 
 /**
  * Animated gothic modal container: dims background, fades in, and gently scales 0.96 -> 1.0.
@@ -264,19 +265,33 @@ fun GothicCampaignDialog(
                 0 -> {
                     items(ContentRepository.chapters) { ch ->
                         val targetRegion = ch.region
-                        val isUnlocked = targetRegion != null && (targetRegion.name in savedCheckpoint.unlockedStages || targetRegion == GameRegion.PRISON)
+                        val isUnlocked = targetRegion != null && MissionCatalog.isChapterUnlocked(targetRegion, savedCheckpoint.unlockedStages)
+                        val chapterMissions = targetRegion?.let { MissionCatalog.missionsFor(it) }.orEmpty()
+                        val doneMissions = chapterMissions.count { it.id in savedCheckpoint.completedMissionIds }
                         Surface(
                             color = GameColors.SurfaceDark,
                             shape = RoundedCornerShape(12.dp),
-                            border = BorderStroke(1.dp, if (ch.playable) GameColors.RoyalGold.copy(alpha = if (isUnlocked) 0.72f else 0.40f) else GameColors.Muted.copy(alpha = 0.16f))
+                            border = BorderStroke(1.dp, if (ch.playable) GameColors.RoyalGold.copy(alpha = if (isUnlocked) 0.72f else 0.28f) else GameColors.Muted.copy(alpha = 0.16f))
                         ) {
                             Column(modifier = Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                                     Row(modifier = Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                                        Icon(painter = painterResource(id = R.drawable.ic_quest), contentDescription = null, tint = if (ch.playable) GameColors.BrightGold else GameColors.Muted, modifier = Modifier.size(20.dp))
+                                        Icon(
+                                            painter = painterResource(id = if (isUnlocked || !ch.playable) R.drawable.ic_quest else R.drawable.ic_ws_locked),
+                                            contentDescription = null,
+                                            tint = if (isUnlocked) GameColors.BrightGold else GameColors.Muted,
+                                            modifier = Modifier.size(20.dp)
+                                        )
                                         Column {
-                                            Text("${ch.number}. ${if (isArabic) ch.titleAr else ch.titleEn}", style = MaterialTheme.typography.titleMedium, color = GameColors.TextWhite)
+                                            Text("${ch.number}. ${if (isArabic) ch.titleAr else ch.titleEn}", style = MaterialTheme.typography.titleMedium, color = if (isUnlocked) GameColors.TextWhite else GameColors.Muted)
                                             Text("${if (isArabic) ch.locationAr else ch.locationEn} • ${if (isArabic) ch.conflictAr else ch.conflictEn}", style = MaterialTheme.typography.bodyMedium, color = GameColors.Muted)
+                                            if (chapterMissions.isNotEmpty()) {
+                                                Text(
+                                                    text = if (isArabic) "المهام: $doneMissions / ${chapterMissions.size}" else "Missions: $doneMissions / ${chapterMissions.size}",
+                                                    style = MaterialTheme.typography.labelSmall,
+                                                    color = if (doneMissions == chapterMissions.size) GameColors.EmeraldSuccess else GameColors.VioletBright
+                                                )
+                                            }
                                         }
                                     }
                                     Spacer(Modifier.width(8.dp))
@@ -284,7 +299,10 @@ fun GothicCampaignDialog(
                                         if (targetRegion != null && ch.playable) {
                                             Button(
                                                 onClick = { onPlayRegion(targetRegion) },
-                                                colors = ButtonDefaults.buttonColors(containerColor = GameColors.RoyalGold, contentColor = GameColors.DeepBlack),
+                                                colors = ButtonDefaults.buttonColors(
+                                                    containerColor = if (isUnlocked) GameColors.RoyalGold else GameColors.SurfaceRaised,
+                                                    contentColor = if (isUnlocked) GameColors.DeepBlack else GameColors.Silver
+                                                ),
                                                 modifier = Modifier.height(48.dp).testTag("play_stage_${targetRegion.id}")
                                             ) {
                                                 Text(

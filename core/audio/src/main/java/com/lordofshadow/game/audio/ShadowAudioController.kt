@@ -23,16 +23,26 @@ enum class AmbientTrack {
     DARK_CRYPT,
     DROWNED_MINES,
     FOREST_NIGHT,
-    FROZEN_WIND
+    FROZEN_WIND,
+    FOUNTAIN_WATER
 }
 
 enum class SfxEffect {
     UI_SELECT,
     FOOTSTEP,
     FOOTSTEP_STONE,
+    FOOTSTEP_GRASS,
     SWORD_SWING,
     SWORD_HIT,
-    SHADOW_MAGIC
+    HEAVY_SWORD_HIT,
+    ARMOR_HIT,
+    PARRY_CLANG,
+    SHADOW_MAGIC,
+    SHADOW_EXPLOSION,
+    KEY_PICKUP,
+    LOCK_UNLOCK,
+    DOOR_IRON_OPEN,
+    DRAGON_ROAR
 }
 
 data class SoundCatalog(
@@ -53,6 +63,13 @@ class ShadowAudioController(
     private val loadedSfx = mutableMapOf<SfxEffect, Int>()
 
     var muteAll: Boolean = false
+        set(value) {
+            field = value
+            applyMusicGain()
+            applyAmbientGain()
+        }
+
+    var dialogueDucking: Boolean = false
         set(value) {
             field = value
             applyMusicGain()
@@ -154,12 +171,14 @@ class ShadowAudioController(
 
     private fun applyMusicGain() {
         val chVol = if (isAdaptiveTrack(currentMusic)) adaptiveMusicVolume else musicVolume
-        val gain = if (muteAll || !activeMusicChannelEnabled(currentMusic)) 0f else chVol * masterVolume * 0.70f
+        val duck = if (dialogueDucking) 0.42f else 1.0f
+        val gain = if (muteAll || !activeMusicChannelEnabled(currentMusic)) 0f else chVol * masterVolume * 0.70f * duck
         runCatching { musicPlayer?.setVolume(gain, gain) }.onFailure { Log.w("ShadowAudio", "${it.message}") }
     }
 
     private fun applyAmbientGain() {
-        val gain = if (muteAll || !ambienceEnabled) 0f else ambienceVolume * masterVolume * 0.55f
+        val duck = if (dialogueDucking) 0.55f else 1.0f
+        val gain = if (muteAll || !ambienceEnabled) 0f else ambienceVolume * masterVolume * 0.55f * duck
         runCatching { ambientPlayer?.setVolume(gain, gain) }.onFailure { Log.w("ShadowAudio", "${it.message}") }
     }
 
@@ -229,10 +248,12 @@ class ShadowAudioController(
     fun playSfx(effect: SfxEffect) {
         if (muteAll || !sfxEnabled) return
         val channelPair = when (effect) {
-            SfxEffect.UI_SELECT -> uiSfxEnabled to uiSfxVolume * 0.68f
-            SfxEffect.SWORD_SWING, SfxEffect.SWORD_HIT -> swordSfxEnabled to swordSfxVolume * 0.92f
-            SfxEffect.SHADOW_MAGIC -> combatSfxEnabled to combatSfxVolume * 0.92f
-            SfxEffect.FOOTSTEP, SfxEffect.FOOTSTEP_STONE -> enemySfxEnabled to enemySfxVolume * 0.55f
+            SfxEffect.UI_SELECT, SfxEffect.KEY_PICKUP -> uiSfxEnabled to uiSfxVolume * 0.74f
+            SfxEffect.SWORD_SWING, SfxEffect.SWORD_HIT, SfxEffect.HEAVY_SWORD_HIT, SfxEffect.PARRY_CLANG -> swordSfxEnabled to swordSfxVolume * 0.94f
+            SfxEffect.SHADOW_MAGIC, SfxEffect.SHADOW_EXPLOSION -> combatSfxEnabled to combatSfxVolume * 0.94f
+            SfxEffect.ARMOR_HIT, SfxEffect.DRAGON_ROAR -> enemySfxEnabled to enemySfxVolume * 0.92f
+            SfxEffect.LOCK_UNLOCK, SfxEffect.DOOR_IRON_OPEN -> sfxEnabled to sfxVolume * 0.85f
+            SfxEffect.FOOTSTEP, SfxEffect.FOOTSTEP_STONE, SfxEffect.FOOTSTEP_GRASS -> enemySfxEnabled to enemySfxVolume * 0.55f
         }
         if (!channelPair.first) return
         val soundId = loadedSfx[effect] ?: return

@@ -129,10 +129,10 @@ object GameSimulation {
         var stepTimer = p.stepTimer - dt
         if (actualSpeed > 35f && !p.isCrouching && dashTimer <= 0f && dodgeTimer <= 0f && stepTimer <= 0f) {
             stepTimer = if (sprinting) 0.25f else 0.34f
-            events += if (current.region == GameRegion.CRYPT || current.region == GameRegion.DROWNED_MINES || current.region == GameRegion.ROYAL_THRONE) {
-                AudioCue.SFX_FOOTSTEP_STONE
-            } else {
-                AudioCue.SFX_FOOTSTEP
+            events += when (current.region) {
+                GameRegion.CRYPT, GameRegion.DROWNED_MINES, GameRegion.ROYAL_THRONE, GameRegion.PRISON -> AudioCue.SFX_FOOTSTEP_STONE
+                GameRegion.SHROUDED_FOREST, GameRegion.ROAD_OF_BANNERS -> AudioCue.SFX_FOOTSTEP_GRASS
+                else -> AudioCue.SFX_FOOTSTEP
             }
         }
 
@@ -218,6 +218,9 @@ object GameSimulation {
         if (bossPresent && !bossActive && p.x >= current.bossTriggerX) {
             bossActive = true
             events += AudioCue.BOSS_MUSIC
+            if (current.guards.any { it.alive && it.archetype == EnemyArchetype.BOSS_SHADOW_DRAGON }) {
+                events += AudioCue.SFX_DRAGON_ROAR
+            }
         }
 
         // Guards & Boss AI
@@ -310,7 +313,7 @@ object GameSimulation {
                                     parriedThisFrame = true
                                     stunned = 2.1f
                                     bPhase = BossAttackPhase.RECOVER
-                                    events += AudioCue.SFX_SWORD_HIT
+                                    events += AudioCue.SFX_PARRY_CLANG
                                     spawnedFloats += FloatingText(
                                         nextFloatId++,
                                         if (isAr) "صدّ مثالي!" else "PARRY!",
@@ -342,6 +345,7 @@ object GameSimulation {
                                 if (p.parryTimer > 0f) {
                                     parriedThisFrame = true
                                     stunned = 1.6f
+                                    events += AudioCue.SFX_PARRY_CLANG
                                     spawnedFloats += FloatingText(
                                         nextFloatId++,
                                         if (isAr) "صدّ!" else "PARRY!",
@@ -491,7 +495,7 @@ object GameSimulation {
                 if (p.parryTimer > 0f) {
                     parriedThisFrame = true
                     stunned = 1.9f
-                    events += AudioCue.SFX_SWORD_HIT
+                    events += AudioCue.SFX_PARRY_CLANG
                     spawnedFloats += FloatingText(
                         nextFloatId++,
                         if (isAr) "صدّ مثالي!" else "PARRY!",
@@ -502,7 +506,7 @@ object GameSimulation {
                     )
                 } else if (p.invulnTimer <= 0f) {
                     hitDamage += g.archetype.baseDamage
-                    events += AudioCue.SFX_SWORD_HIT
+                    events += AudioCue.SFX_ARMOR_HIT
                 }
             }
 
@@ -613,6 +617,14 @@ object GameSimulation {
                     gold = p.gold,
                     shadowShards = p.shadowShards,
                     potions = p.potions,
+                    energyPotions = p.energyPotions,
+                    equippedWeaponId = p.equippedWeaponId,
+                    purchasedWeaponIds = p.purchasedWeaponIds,
+                    weaponUpgrades = p.weaponUpgrades,
+                    defeatedBossIds = current.defeatedBossIds,
+                    completedMissionIds = current.completedMissionIds,
+                    collectedItemIds = current.collectedItemIds,
+                    openingCinematicWatched = current.openingCinematicWatched,
                     hasSavedProgress = true,
                     unlockedStages = current.unlockedStages + current.region.name + nextRegion.name
                 )
@@ -635,9 +647,13 @@ object GameSimulation {
             current.region == GameRegion.PRISON && (p.hasKey || current.gateOpened) -> AudioCue.ESCAPE_MUSIC
             else -> current.region.defaultMusic
         }
-        val desiredAmbient = when (current.region) {
-            GameRegion.PRISON -> if (p.x > 760f || current.gateOpened) AudioCue.AMBIENT_RAIN_STORM else AudioCue.AMBIENT_PRISON_DRONE
-            GameRegion.CRYPT -> if (current.seals.count { it.activated } >= 2) AudioCue.AMBIENT_DROWNED_MINES else AudioCue.AMBIENT_DARK_CRYPT
+        val nearFountain = current.biomeProps.any {
+            it.kind == BiomePropKind.FOUNTAIN && Vec2(p.x, p.y).distanceTo(Vec2(it.x, it.y)) < 260f
+        }
+        val desiredAmbient = when {
+            nearFountain -> AudioCue.AMBIENT_FOUNTAIN_WATER
+            current.region == GameRegion.PRISON -> if (p.x > 760f || current.gateOpened) AudioCue.AMBIENT_RAIN_STORM else AudioCue.AMBIENT_PRISON_DRONE
+            current.region == GameRegion.CRYPT -> if (current.seals.count { it.activated } >= 2) AudioCue.AMBIENT_DROWNED_MINES else AudioCue.AMBIENT_DARK_CRYPT
             else -> current.region.defaultAmbient
         }
 
@@ -746,16 +762,22 @@ object GameSimulation {
         val p = current.player
         if (p.attackCooldown > 0f) return SimulationResult(current)
 
+        val weapon = WeaponCatalog.byId(p.equippedWeaponId)
+        val wStats = WeaponCatalog.statsFor(weapon, p.weaponUpgrades[weapon.id] ?: 0)
         val nextCombo = if (p.comboWindowTimer > 0f) (p.comboStep + 1) % 3 else 0
-        val baseDamage = when (nextCombo) {
-            2 -> 48f
-            1 -> 34f
-            else -> 28f
+        val comboMult = when (nextCombo) {
+            2 -> if (weapon.id == "obsidian_bastard") 1.72f else 1.50f
+            1 -> 1.18f
+            else -> 1.00f
         }
-        val reach = if (nextCombo == 2) 90f else 78f
+        val baseReach = if (nextCombo == 2) 92f else 80f
+        val reach = if (weapon.id == "ancient_temple_halberd") baseReach * 1.20f else baseReach
 
         var hitAny = false
+        var hitArmored = false
+        var hitDragon = false
         var bossJustDefeated = false
+        val newlyDefeatedBosses = mutableSetOf<String>()
         var nextFloatId = current.nextFloatingId
         val newFloats = mutableListOf<FloatingText>()
 
@@ -768,22 +790,31 @@ object GameSimulation {
             val isPunish = g.stunnedTimer > 0f || g.bossPhase == BossAttackPhase.RECOVER
             if (dist <= reach) {
                 hitAny = true
+                if (g.archetype.isHeavy) hitArmored = true
+                if (g.archetype == EnemyArchetype.BOSS_SHADOW_DRAGON) hitDragon = true
+                // Deterministic crit check scaled by weapon critChance
+                val roll = ((nextFloatId * 37 + nextCombo * 17) % 100) / 100f
+                val isCrit = isBehind || roll < wStats.critChance
                 val mult = when {
-                    isBehind -> 2.4f
-                    isPunish -> 1.55f
+                    isBehind -> wStats.critMultiplier * (if (weapon.id == "royal_assassin_fangs") 1.30f else 1.25f)
+                    isPunish -> 1.55f * (if (weapon.id == "blacksteel_longsword") 1.15f else 1.0f)
+                    isCrit -> wStats.critMultiplier
                     else -> 1.0f
                 }
-                val damage = baseDamage * mult
+                val damage = wStats.damage * comboMult * mult
                 val nh = (g.health - damage).coerceAtLeast(0f)
                 val dead = nh <= 0f
-                if (dead && g.isBoss) bossJustDefeated = true
+                if (dead && g.isBoss) {
+                    bossJustDefeated = true
+                    newlyDefeatedBosses += g.id
+                }
                 newFloats += FloatingText(
                     id = nextFloatId++,
-                    text = if (isBehind || isPunish) "${damage.toInt()}!" else "${damage.toInt()}",
+                    text = if (isBehind || isPunish || isCrit) "${damage.toInt()}!" else "${damage.toInt()}",
                     x = g.x,
                     y = g.y - 32f,
                     remainingSeconds = 0.85f,
-                    isCritical = isBehind || isPunish || nextCombo == 2
+                    isCritical = isBehind || isPunish || isCrit || nextCombo == 2
                 )
                 g.copy(
                     health = nh,
@@ -797,37 +828,81 @@ object GameSimulation {
         }
 
         val events = mutableListOf(AudioCue.SFX_SWORD_SWING)
-        if (hitAny) events += AudioCue.SFX_SWORD_HIT
+        val isHeavyWeapon = weapon.visualStyle == WeaponVisualStyle.GREATSWORD || weapon.visualStyle == WeaponVisualStyle.WARHAMMER
+        if (hitAny) {
+            events += when {
+                weapon.id == "lord_of_shadow_sovereign" -> AudioCue.SFX_SHADOW_EXPLOSION
+                nextCombo == 2 || isHeavyWeapon -> AudioCue.SFX_HEAVY_SWORD_HIT
+                hitArmored -> AudioCue.SFX_ARMOR_HIT
+                else -> AudioCue.SFX_SWORD_HIT
+            }
+            if (hitDragon) events += AudioCue.SFX_DRAGON_ROAR
+        }
         if (bossJustDefeated) {
             events += AudioCue.SFX_SHADOW_MAGIC
             events += AudioCue.ESCAPE_MUSIC
         }
 
-        val nextBossDefeated = current.bossDefeated || bossJustDefeated
-        val defeatedBoss = newGuards.firstOrNull { !it.alive && it.isBoss }
+        val mainGateBossStillAlive = when (current.region) {
+            GameRegion.BLOOD_GATE -> newGuards.any { it.alive && it.id == "boss_royal_general" }
+            else -> newGuards.any { it.alive && it.isBoss }
+        }
+        val nextBossDefeated = current.bossDefeated || (bossJustDefeated && !mainGateBossStillAlive)
+        val defeatedBoss = newGuards.firstOrNull { it.id in newlyDefeatedBosses }
         val defeatedBossId = defeatedBoss?.id
         val defeatedBossName = defeatedBoss?.name
-        val unlockedDashNow = p.dashUnlocked || (bossJustDefeated && defeatedBossId == "boss_kael")
-        val unlockedCloneNow = p.shadowCloneUnlocked || (bossJustDefeated && defeatedBossId == "boss_lilith")
-        val unlockedPhantomNow = p.phantomSpeedUnlocked || (bossJustDefeated && defeatedBossId == "boss_seraphina")
-        val thronePortalOpen = current.gateOpened || (bossJustDefeated && current.region == GameRegion.ROYAL_THRONE)
+        val unlockedDashNow = p.dashUnlocked || ("boss_kael" in newlyDefeatedBosses)
+        val unlockedCloneNow = p.shadowCloneUnlocked || ("boss_lilith" in newlyDefeatedBosses)
+        val unlockedPhantomNow = p.phantomSpeedUnlocked || ("boss_seraphina" in newlyDefeatedBosses)
+        val thronePortalOpen = current.gateOpened || ("boss_darius" in newlyDefeatedBosses && current.region == GameRegion.ROYAL_THRONE)
+        val updatedDefeatedBossIds = current.defeatedBossIds + newlyDefeatedBosses
+        val updatedItems = if ("boss_shadow_dragon" in newlyDefeatedBosses) {
+            current.collectedItemIds + "dragon_scale"
+        } else current.collectedItemIds
+        val updatedMissions = buildSet {
+            addAll(current.completedMissionIds)
+            if ("boss_chain_warden" in newlyDefeatedBosses) add("ch1_m4_commander")
+            if ("boss_forest_guardian" in newlyDefeatedBosses) add("ch2_m3_guardian")
+            if ("boss_kael" in newlyDefeatedBosses) add("ch3_m3_kael")
+            if ("boss_lilith" in newlyDefeatedBosses) add("ch4_m3_lilith")
+            if ("boss_seraphina" in newlyDefeatedBosses) add("ch5_m3_seraphina")
+            if ("boss_ancient_shadow_guardian" in newlyDefeatedBosses) add("ch6_m2_guardian")
+            if ("boss_shadow_dragon" in newlyDefeatedBosses) add("ch7_m2_dragon")
+            if ("boss_royal_general" in newlyDefeatedBosses) add("ch7_m3_general")
+            if ("boss_darius" in newlyDefeatedBosses) add("ch8_m3_darius")
+        }
+
+        val xpGain = if (bossJustDefeated) 140 else if (hitAny) 12 else 0
+        val newXp = p.xp + xpGain
+        val levelUpThreshold = p.level * 150
+        val leveledUp = newXp >= levelUpThreshold
+        val nextLevel = if (leveledUp) p.level + 1 else p.level
+        val remainderXp = if (leveledUp) newXp - levelUpThreshold else newXp
+        val energyBonus = if (hitAny && weapon.id == "umbral_reaver") 3f else 0f
+        val lifesteal = if (hitAny && weapon.id == "darius_eclipse_crownblade") 6f else 0f
+
         val nextDialogue = when {
+            "boss_shadow_dragon" in newlyDefeatedBosses -> DialogueCue(
+                speaker = if (isAr) "تنين الظلال" else "The Shadow Dragon",
+                text = if (isAr) "سقط حارس السماء النادر! حصلت على حرشفة تنين الظلال و300 قطعة ذهبية!" else "The rare Shadow Dragon falls! Claimed Shadow Dragon Scale & 300 Gold!",
+                remainingSeconds = 6.0f
+            )
             bossJustDefeated && current.region == GameRegion.ROYAL_THRONE -> DialogueCue(
                 speaker = if (isAr) "الملك داريوس" else "King Darius",
                 text = if (isAr) "سقط عرشي... لكن نواة الظل ما زالت تنتظرك خلف البوابة الشرقية يا آدم." else "My throne falls... the Shadow Core Sanctuary awaits beyond the eastern portal, Adam.",
                 remainingSeconds = 6.2f
             )
-            bossJustDefeated && defeatedBossId == "boss_kael" -> DialogueCue(
+            "boss_kael" in newlyDefeatedBosses -> DialogueCue(
                 speaker = if (isAr) "كايل" else "Kael",
                 text = if (isAr) "قوتك تفوق التوقع... انتزعت قدرة اندفاع الظل! البوابة الشرقية مفتوحة." else "Your strength surpasses winter... Shadow Dash is yours! The east gate yields.",
                 remainingSeconds = 5.6f
             )
-            bossJustDefeated && defeatedBossId == "boss_lilith" -> DialogueCue(
+            "boss_lilith" in newlyDefeatedBosses -> DialogueCue(
                 speaker = if (isAr) "ليليث" else "Lilith",
                 text = if (isAr) "حطمت أوهامي يا أخي... خذ قدرة نسخة الظل وواصل طريقك نحو سيرافينا." else "You shattered my illusions, brother... claim Shadow Clone and face Seraphina.",
                 remainingSeconds = 5.6f
             )
-            bossJustDefeated && defeatedBossId == "boss_seraphina" -> DialogueCue(
+            "boss_seraphina" in newlyDefeatedBosses -> DialogueCue(
                 speaker = if (isAr) "سيرافينا" else "Seraphina",
                 text = if (isAr) "نصل الطيف يعترف بك الآن... فتحت سرعة الطيف! الطريق إلى معبد الظل أمامك." else "The phantom blade acknowledges you... Phantom Speed unlocked! Onward to the Ancient Temple.",
                 remainingSeconds = 5.6f
@@ -854,11 +929,17 @@ object GameSimulation {
             else -> current.dialogue
         }
 
+        val speedCooldownFactor = (1f / wStats.attackSpeed.coerceAtLeast(0.5f))
+        val baseCd = if (nextCombo == 2) 0.50f else 0.34f
         val drawFlash = if (p.swordDrawProgress < 0.2f) 0.45f else p.swordDrawFlashTimer
+        val extraRipples = buildList {
+            if (p.swordDrawProgress < 0.2f) add(NoiseRipple(p.x, p.y, 16f, 0.72f, isShadow = true))
+            if (hitAny && weapon.id == "lord_of_shadow_sovereign") add(NoiseRipple(p.x, p.y, 48f, 1.0f, isShadow = true))
+        }
         val next = current.copy(
             player = p.copy(
                 attackTimer = 0.24f,
-                attackCooldown = if (nextCombo == 2) 0.50f else 0.34f,
+                attackCooldown = (baseCd * speedCooldownFactor).coerceIn(0.18f, 0.68f),
                 comboStep = nextCombo,
                 comboWindowTimer = 0.95f,
                 swordDrawnTimer = 5.5f,
@@ -866,8 +947,12 @@ object GameSimulation {
                 dashUnlocked = unlockedDashNow,
                 shadowCloneUnlocked = unlockedCloneNow,
                 phantomSpeedUnlocked = unlockedPhantomNow,
-                gold = if (bossJustDefeated) p.gold + 150 else p.gold,
-                xp = if (bossJustDefeated) p.xp + 120 else p.xp,
+                energy = (p.energy + energyBonus).coerceAtMost(p.maxEnergy),
+                health = (p.health + lifesteal).coerceAtMost(p.maxHealth),
+                gold = p.gold + (if ("boss_shadow_dragon" in newlyDefeatedBosses) 300 else if (bossJustDefeated) 150 else 0),
+                shadowShards = p.shadowShards + (if ("boss_shadow_dragon" in newlyDefeatedBosses) 60 else if (bossJustDefeated) 20 else 0),
+                xp = remainderXp,
+                level = nextLevel,
                 animState = if (nextCombo == 2) {
                     com.lordofshadow.core.animation.CharacterAnimState.ATTACK_HEAVY
                 } else {
@@ -877,13 +962,16 @@ object GameSimulation {
             guards = newGuards,
             gateOpened = thronePortalOpen,
             bossDefeated = nextBossDefeated,
-            bossEncounterActive = if (bossJustDefeated) false else current.bossEncounterActive,
-            slashArcs = current.slashArcs + SlashArc(p.x, p.y, p.facingAngle, 1f, isHeavy = nextCombo == 2),
-            ripples = if (p.swordDrawProgress < 0.2f) current.ripples + NoiseRipple(p.x, p.y, 16f, 0.72f, isShadow = true) else current.ripples,
+            bossEncounterActive = if (bossJustDefeated && !newGuards.any { it.alive && it.isBoss }) false else current.bossEncounterActive,
+            slashArcs = current.slashArcs + SlashArc(p.x, p.y, p.facingAngle, 1f, isHeavy = nextCombo == 2 || isHeavyWeapon),
+            ripples = current.ripples + extraRipples,
             floatingTexts = current.floatingTexts + newFloats,
             nextFloatingId = nextFloatId,
-            cameraShake = if (hitAny) (if (nextCombo == 2) 0.65f else 0.40f) else current.cameraShake,
+            cameraShake = if (hitAny) (if (nextCombo == 2 || isHeavyWeapon) 0.68f else 0.42f) else current.cameraShake,
             checkpointFlashTimer = if (bossJustDefeated) 2.4f else current.checkpointFlashTimer,
+            defeatedBossIds = updatedDefeatedBossIds,
+            completedMissionIds = updatedMissions,
+            collectedItemIds = updatedItems,
             objectiveText = WorldBlueprint.regionObjective(
                 region = current.region,
                 hasKey = p.hasKey,
@@ -897,7 +985,7 @@ object GameSimulation {
             ),
             dialogue = nextDialogue
         )
-        val checkpointToSave = if (bossJustDefeated) snapshot(next) else null
+        val checkpointToSave = if (bossJustDefeated || leveledUp) snapshot(next) else null
         return SimulationResult(next, events, checkpointToSave)
     }
 
@@ -986,24 +1074,26 @@ object GameSimulation {
         val ev = current.evidencePosition
         if (ev != null && !current.evidenceRead && playerPos.distanceTo(ev) < 78f) {
             val np = p.copy(gold = p.gold + 50, shadowShards = p.shadowShards + 5, interactTimer = 0.35f)
-            val cp = snapshot(current.copy(player = np, evidenceRead = true))
+            val next = current.copy(
+                player = np,
+                evidenceRead = true,
+                collectedItemIds = current.collectedItemIds + "royal_decree",
+                completedMissionIds = current.completedMissionIds + if (current.region == GameRegion.PRISON) setOf("ch1_m2_decree") else setOf("side_ash_patrol"),
+                checkpointFlashTimer = 2.0f,
+                dialogue = DialogueCue(
+                    speaker = if (isAr) "المرسوم الملكي" else "Royal Decree",
+                    text = if (isAr) {
+                        "وقّعه الملك داريوس قبل سقوط بوابة الدم بيوم كامل. لم تكن محاكمة… بل كانت خطة."
+                    } else {
+                        "Signed by King Darius one full day BEFORE the Blood Gate fell. This was never a trial."
+                    },
+                    remainingSeconds = 5.8f
+                )
+            )
             return SimulationResult(
-                state = current.copy(
-                    player = np,
-                    evidenceRead = true,
-                    checkpointFlashTimer = 2.0f,
-                    dialogue = DialogueCue(
-                        speaker = if (isAr) "المرسوم الملكي" else "Royal Decree",
-                        text = if (isAr) {
-                            "وقّعه الملك داريوس قبل سقوط بوابة الدم بيوم كامل. لم تكن محاكمة… بل كانت خطة."
-                        } else {
-                            "Signed by King Darius one full day BEFORE the Blood Gate fell. This was never a trial."
-                        },
-                        remainingSeconds = 5.8f
-                    )
-                ),
-                events = listOf(AudioCue.SFX_UI_SELECT),
-                checkpointToSave = cp
+                state = next,
+                events = listOf(AudioCue.SFX_KEY_PICKUP),
+                checkpointToSave = snapshot(next)
             )
         }
 
@@ -1014,6 +1104,8 @@ object GameSimulation {
             val next = current.copy(
                 player = np,
                 keyPosition = null,
+                collectedItemIds = current.collectedItemIds + "prison_key",
+                completedMissionIds = current.completedMissionIds + if (current.region == GameRegion.PRISON) setOf("ch1_m3_key") else emptySet(),
                 checkpointFlashTimer = 2.2f,
                 objectiveText = WorldBlueprint.regionObjective(
                     current.region, true, current.gateOpened, current.bossDefeated,
@@ -1028,7 +1120,7 @@ object GameSimulation {
             )
             return SimulationResult(
                 state = next,
-                events = listOf(AudioCue.SFX_UI_SELECT, AudioCue.ESCAPE_MUSIC),
+                events = listOf(AudioCue.SFX_KEY_PICKUP, AudioCue.ESCAPE_MUSIC),
                 checkpointToSave = snapshot(next)
             )
         }
@@ -1036,7 +1128,10 @@ object GameSimulation {
         // 3. Iron gate unlock
         val gatePos = current.gatePosition
         if (gatePos != null && !current.gateOpened && playerPos.distanceTo(gatePos) < 98f) {
-            val liveBoss = current.guards.firstOrNull { it.isBoss && it.alive }
+            val liveBoss = when (current.region) {
+                GameRegion.BLOOD_GATE -> current.guards.firstOrNull { it.alive && it.id == "boss_royal_general" }
+                else -> current.guards.firstOrNull { it.isBoss && it.alive }
+            }
             val nextRegion = current.region.nextRegion()
             return when {
                 liveBoss != null -> SimulationResult(
@@ -1071,7 +1166,7 @@ object GameSimulation {
                     )
                     SimulationResult(
                         state = next,
-                        events = listOf(AudioCue.SFX_SHADOW_MAGIC),
+                        events = listOf(AudioCue.SFX_LOCK_UNLOCK, AudioCue.SFX_DOOR_IRON_OPEN),
                         checkpointToSave = snapshot(next)
                     )
                 }
@@ -1172,11 +1267,13 @@ object GameSimulation {
                     },
                     remainingSeconds = 7.0f
                 ),
-                unlockedStages = current.unlockedStages + GameRegion.OATH_OF_FLAME.name
+                unlockedStages = current.unlockedStages + GameRegion.OATH_OF_FLAME.name,
+                collectedItemIds = current.collectedItemIds + "shadow_core_relic",
+                completedMissionIds = current.completedMissionIds + setOf("ch9_m2_core", "ch9_m3_ascension")
             )
             return SimulationResult(
                 state = next,
-                events = listOf(AudioCue.SFX_SHADOW_MAGIC, AudioCue.CLOAK_REVEAL_MUSIC),
+                events = listOf(AudioCue.SFX_SHADOW_EXPLOSION, AudioCue.CLOAK_REVEAL_MUSIC),
                 checkpointToSave = snapshot(next)
             )
         }
@@ -1200,7 +1297,9 @@ object GameSimulation {
                         },
                         remainingSeconds = 5.4f
                     ),
-                    unlockedStages = current.unlockedStages + GameRegion.BLOOD_GATE.name
+                    unlockedStages = current.unlockedStages + GameRegion.BLOOD_GATE.name,
+                    collectedItemIds = current.collectedItemIds + "shadow_cloak",
+                    completedMissionIds = current.completedMissionIds + setOf("ch6_m1_seals", "ch6_m3_altar")
                 )
                 SimulationResult(
                     state = next,
@@ -1236,8 +1335,15 @@ object GameSimulation {
         var nextFloatId = current.nextFloatingId
         val newFloats = mutableListOf<FloatingText>()
 
+        val weapon = WeaponCatalog.byId(p.equippedWeaponId)
         val cloneBonus = p.shadowCloneUnlocked
-        val dmg = if (cloneBonus) 88f else 62f
+        val weaponMult = when (weapon.id) {
+            "void_whisper_blade" -> 1.20f
+            "lilith_eclipse_edge" -> 1.25f
+            else -> 1.0f
+        }
+        val dmg = (if (cloneBonus) 88f else 62f) * weaponMult
+        val newlyDefeatedBosses = mutableSetOf<String>()
         val newGuards = current.guards.map { g ->
             if (!g.alive) return@map g
             val dist = Vec2(p.x, p.y).distanceTo(Vec2(g.x, g.y))
@@ -1245,7 +1351,10 @@ object GameSimulation {
                 hitAny = true
                 val nh = (g.health - dmg).coerceAtLeast(0f)
                 val dead = nh <= 0f
-                if (dead && g.isBoss) bossJustDefeated = true
+                if (dead && g.isBoss) {
+                    bossJustDefeated = true
+                    newlyDefeatedBosses += g.id
+                }
                 newFloats += FloatingText(
                     id = nextFloatId++,
                     text = if (cloneBonus) {
@@ -1266,7 +1375,6 @@ object GameSimulation {
                 )
             } else g
         }
-        val defeatedBossId = newGuards.firstOrNull { !it.alive && it.isBoss }?.id
         val drawFlash = if (p.swordDrawProgress < 0.2f) 0.45f else p.swordDrawFlashTimer
         val np = p.copy(
             energy = (p.energy - 30f).coerceAtLeast(0f),
@@ -1275,17 +1383,24 @@ object GameSimulation {
             invulnTimer = 0.30f,
             swordDrawnTimer = 5.5f,
             swordDrawFlashTimer = drawFlash,
-            dashUnlocked = p.dashUnlocked || (bossJustDefeated && defeatedBossId == "boss_kael"),
-            shadowCloneUnlocked = p.shadowCloneUnlocked || (bossJustDefeated && defeatedBossId == "boss_lilith"),
-            phantomSpeedUnlocked = p.phantomSpeedUnlocked || (bossJustDefeated && defeatedBossId == "boss_seraphina"),
+            dashUnlocked = p.dashUnlocked || ("boss_kael" in newlyDefeatedBosses),
+            shadowCloneUnlocked = p.shadowCloneUnlocked || ("boss_lilith" in newlyDefeatedBosses),
+            phantomSpeedUnlocked = p.phantomSpeedUnlocked || ("boss_seraphina" in newlyDefeatedBosses),
             shadowShards = if (hitAny) p.shadowShards + 2 else p.shadowShards,
             gold = if (bossJustDefeated) p.gold + 300 else p.gold,
             level = if (bossJustDefeated) p.level + 1 else p.level
         )
-        val events = mutableListOf(AudioCue.SFX_SHADOW_MAGIC)
-        if (hitAny) events += AudioCue.SFX_SWORD_HIT
-        val thronePortalOpen = current.gateOpened || (bossJustDefeated && current.region == GameRegion.ROYAL_THRONE)
-        val nextBossDefeated = current.bossDefeated || bossJustDefeated
+        val events = mutableListOf(if (cloneBonus) AudioCue.SFX_SHADOW_EXPLOSION else AudioCue.SFX_SHADOW_MAGIC)
+        if (hitAny) events += AudioCue.SFX_HEAVY_SWORD_HIT
+        val thronePortalOpen = current.gateOpened || ("boss_darius" in newlyDefeatedBosses && current.region == GameRegion.ROYAL_THRONE)
+        val mainGateBossStillAlive = when (current.region) {
+            GameRegion.BLOOD_GATE -> newGuards.any { it.alive && it.id == "boss_royal_general" }
+            else -> newGuards.any { it.alive && it.isBoss }
+        }
+        val nextBossDefeated = current.bossDefeated || (bossJustDefeated && !mainGateBossStillAlive)
+        val updatedItems = if ("boss_shadow_dragon" in newlyDefeatedBosses) {
+            current.collectedItemIds + "dragon_scale"
+        } else current.collectedItemIds
         val extraAfterimages = if (cloneBonus) {
             listOf(
                 DashAfterimage(p.x - cos(p.facingAngle) * 28f, p.y - sin(p.facingAngle) * 28f, 0.85f, isShadow = true),
@@ -1300,13 +1415,15 @@ object GameSimulation {
             guards = newGuards,
             gateOpened = thronePortalOpen,
             bossDefeated = nextBossDefeated,
-            bossEncounterActive = if (bossJustDefeated) false else current.bossEncounterActive,
+            bossEncounterActive = if (bossJustDefeated && !newGuards.any { it.alive && it.isBoss }) false else current.bossEncounterActive,
             afterimages = current.afterimages + extraAfterimages,
             slashArcs = current.slashArcs + SlashArc(p.x, p.y, p.facingAngle, 1.0f, isHeavy = true),
             ripples = current.ripples + NoiseRipple(p.x, p.y, 26f, 1.0f, isShadow = true) + extraRipples,
             floatingTexts = current.floatingTexts + newFloats,
             nextFloatingId = nextFloatId,
             cameraShake = if (hitAny) 0.72f else 0.35f,
+            defeatedBossIds = current.defeatedBossIds + newlyDefeatedBosses,
+            collectedItemIds = updatedItems,
             objectiveText = WorldBlueprint.regionObjective(
                 current.region, np.hasKey, thronePortalOpen, nextBossDefeated,
                 current.seals.count { it.activated }, current.seals.size,
@@ -1389,6 +1506,133 @@ object GameSimulation {
         )
     }
 
+    fun useEnergyPotion(current: WorldState, language: GameLanguage = GameLanguage.AR): SimulationResult {
+        if (current.screenMode != GameScreenMode.PLAYING) return SimulationResult(current)
+        val p = current.player
+        if (p.energyPotions <= 0 || p.potionCooldown > 0f || p.energy >= p.maxEnergy) {
+            return SimulationResult(current)
+        }
+        val isAr = language == GameLanguage.AR
+        val newMp = (p.energy + 60f).coerceAtMost(p.maxEnergy)
+        return SimulationResult(
+            state = current.copy(
+                player = p.copy(
+                    energy = newMp,
+                    energyPotions = p.energyPotions - 1,
+                    potionCooldown = 1.0f
+                ),
+                floatingTexts = current.floatingTexts + FloatingText(
+                    id = current.nextFloatingId,
+                    text = if (isAr) "+${(newMp - p.energy).toInt()} طاقة" else "+${(newMp - p.energy).toInt()} MP",
+                    x = p.x,
+                    y = p.y - 32f,
+                    remainingSeconds = 1.0f,
+                    isParry = true
+                ),
+                nextFloatingId = current.nextFloatingId + 1
+            ),
+            events = listOf(AudioCue.SFX_SHADOW_MAGIC)
+        )
+    }
+
+    /**
+     * Advances the 15-beat scripted prison escape sequence inside the dungeon cell & corridor.
+     * Hands control cleanly to the player inside Chapter 1 (never teleports outside the prison).
+     */
+    fun stepAutoEscape(
+        current: WorldState,
+        dt: Float,
+        language: GameLanguage = GameLanguage.AR
+    ): SimulationResult {
+        if (current.screenMode != GameScreenMode.AUTO_ESCAPE) return SimulationResult(current)
+        val beats = EscapeBeat.entries
+        val idx = current.autoEscapeBeatIndex.coerceIn(0, beats.lastIndex)
+        val beat = beats[idx]
+        var nextTimer = current.autoEscapeBeatTimer + dt
+        var nextIdx = idx
+        val events = mutableListOf<AudioCue>()
+
+        if (nextTimer >= beat.durationSec) {
+            nextTimer = 0f
+            nextIdx = idx + 1
+            if (nextIdx <= beats.lastIndex) {
+                when (beats[nextIdx]) {
+                    EscapeBeat.GUARD_UNLOCKS -> events += AudioCue.SFX_LOCK_UNLOCK
+                    EscapeBeat.ADAM_AMBUSH -> events += AudioCue.SFX_SWORD_SWING
+                    EscapeBeat.GUARD_FALLS -> events += AudioCue.SFX_SWORD_HIT
+                    EscapeBeat.KEY_PICKUP, EscapeBeat.KEY_CLOSE_UP -> events += AudioCue.SFX_KEY_PICKUP
+                    EscapeBeat.UNLOCK_DOOR -> events += AudioCue.SFX_LOCK_UNLOCK
+                    EscapeBeat.EXIT_CELL -> events += AudioCue.SFX_DOOR_IRON_OPEN
+                    EscapeBeat.GUARDS_ALERTED -> events += AudioCue.ESCAPE_MUSIC
+                    else -> Unit
+                }
+            }
+        }
+
+        // Complete sequence and hand off seamlessly inside Chapter 1 prison corridor
+        if (nextIdx > beats.lastIndex) {
+            val handedOff = current.copy(
+                screenMode = GameScreenMode.PLAYING,
+                player = current.player.copy(
+                    x = 280f,
+                    y = 435f,
+                    facingAngle = 0f,
+                    hasKey = true,
+                    metalFragmentCollected = true,
+                    swordDrawnTimer = 5.5f,
+                    swordDrawProgress = 1f
+                ),
+                collectedItemIds = current.collectedItemIds + "prison_key",
+                completedMissionIds = current.completedMissionIds + "ch1_m1_escape",
+                openingCinematicWatched = true,
+                autoEscapeBeatIndex = 0,
+                autoEscapeBeatTimer = 0f,
+                pendingKeyCloseUp = false,
+                objectiveText = WorldBlueprint.prisonObjective(true, false, false, language, true),
+                dialogue = DialogueCue(
+                    speaker = if (language == GameLanguage.AR) "آدم" else "Adam",
+                    text = if (language == GameLanguage.AR) {
+                        "خرجت من الزنزانة! ابقَ في الظل وتقدّم إلى البوابة الشرقية لمواجهة قائد السجن."
+                    } else {
+                        "Out of the cell! Stay low and advance to the eastern gate to face the Prison Commander."
+                    },
+                    remainingSeconds = 5.0f
+                )
+            )
+            return SimulationResult(
+                state = handedOff,
+                events = events + AudioCue.SFX_DOOR_IRON_OPEN + AudioCue.ESCAPE_MUSIC,
+                checkpointToSave = snapshot(handedOff)
+            )
+        }
+
+        // Interpolate Adam's scripted movement strictly inside the prison cell -> doorway -> corridor
+        val activeBeat = beats[nextIdx]
+        val (ax, ay, angle) = when (activeBeat) {
+            EscapeBeat.CELL_ALONE, EscapeBeat.GUARD_APPROACH, EscapeBeat.GUARD_UNLOCKS -> Triple(165f, 675f, -0.55f)
+            EscapeBeat.ADAM_WAITS -> Triple(205f, 650f, -0.8f)
+            EscapeBeat.ADAM_AMBUSH -> Triple(248f, 608f, -1.0f)
+            EscapeBeat.GUARD_FALLS, EscapeBeat.SEARCH_BODY, EscapeBeat.KEY_PICKUP, EscapeBeat.KEY_CLOSE_UP -> Triple(252f, 598f, -1.1f)
+            EscapeBeat.WALK_TO_DOOR -> Triple(258f, 565f, -1.57f)
+            EscapeBeat.UNLOCK_DOOR -> Triple(260f, 545f, -1.57f)
+            EscapeBeat.EXIT_CELL -> Triple(268f, 492f, -1.1f)
+            EscapeBeat.CORRIDOR_PAN, EscapeBeat.GUARDS_ALERTED, EscapeBeat.HANDOFF_READY -> Triple(280f, 435f, 0f)
+        }
+        val next = current.copy(
+            player = current.player.copy(
+                x = current.player.x + (ax - current.player.x) * (dt * 4.5f).coerceAtMost(1f),
+                y = current.player.y + (ay - current.player.y) * (dt * 4.5f).coerceAtMost(1f),
+                facingAngle = angle,
+                swordDrawProgress = if (activeBeat.ordinal >= EscapeBeat.ADAM_AMBUSH.ordinal) 1f else 0f
+            ),
+            autoEscapeBeatIndex = nextIdx,
+            autoEscapeBeatTimer = nextTimer,
+            pendingKeyCloseUp = activeBeat.showKeyCloseUp,
+            elapsedTime = current.elapsedTime + dt
+        )
+        return SimulationResult(next, events)
+    }
+
     fun resolveInteractPrompt(state: WorldState, language: GameLanguage = GameLanguage.AR): InteractPrompt? {
         val isAr = language == GameLanguage.AR
         val pos = Vec2(state.player.x, state.player.y)
@@ -1402,7 +1646,10 @@ object GameSimulation {
             return InteractPrompt(if (isAr) "أخذ المفتاح" else "Take Key", it.x, it.y)
         }
         state.gatePosition?.takeIf { !state.gateOpened && pos.distanceTo(it) < 98f }?.let {
-            val bossAlive = state.guards.any { g -> g.isBoss && g.alive }
+            val bossAlive = when (state.region) {
+                GameRegion.BLOOD_GATE -> state.guards.any { g -> g.alive && g.id == "boss_royal_general" }
+                else -> state.guards.any { g -> g.isBoss && g.alive }
+            }
             val lbl = when {
                 bossAlive -> if (isAr) "اهزم الزعيم أولاً" else "Defeat Boss"
                 state.player.hasKey -> if (isAr) "فتح البوابة" else "Unlock Gate"
@@ -1433,6 +1680,37 @@ object GameSimulation {
         return null
     }
 
+    fun purchaseWeapon(cp: CheckpointData, weaponId: String): CheckpointData? {
+        val weapon = WeaponCatalog.byId(weaponId)
+        if (weapon.id in cp.purchasedWeaponIds) return null
+        if (!WeaponCatalog.isUnlocked(weapon, cp.level, cp.defeatedBossIds, cp.shadowCoreAbsorbed)) return null
+        if (cp.gold < weapon.goldCost || cp.shadowShards < weapon.shardCost) return null
+        return cp.copy(
+            gold = cp.gold - weapon.goldCost,
+            shadowShards = cp.shadowShards - weapon.shardCost,
+            purchasedWeaponIds = cp.purchasedWeaponIds + weapon.id,
+            equippedWeaponId = weapon.id
+        )
+    }
+
+    fun equipWeapon(cp: CheckpointData, weaponId: String): CheckpointData? {
+        if (weaponId !in cp.purchasedWeaponIds) return null
+        return cp.copy(equippedWeaponId = weaponId)
+    }
+
+    fun upgradeWeapon(cp: CheckpointData, weaponId: String): CheckpointData? {
+        if (weaponId !in cp.purchasedWeaponIds) return null
+        val weapon = WeaponCatalog.byId(weaponId)
+        val currentLvl = cp.weaponUpgrades[weaponId] ?: 0
+        val cost = WeaponCatalog.upgradeCost(weapon, currentLvl) ?: return null
+        if (cp.gold < cost.gold || cp.shadowShards < cost.shards) return null
+        return cp.copy(
+            gold = cp.gold - cost.gold,
+            shadowShards = cp.shadowShards - cost.shards,
+            weaponUpgrades = cp.weaponUpgrades + (weaponId to (currentLvl + 1))
+        )
+    }
+
     fun snapshot(state: WorldState): CheckpointData = CheckpointData(
         region = state.region,
         playerX = state.player.x,
@@ -1453,6 +1731,14 @@ object GameSimulation {
         gold = state.player.gold,
         shadowShards = state.player.shadowShards,
         potions = state.player.potions,
+        energyPotions = state.player.energyPotions,
+        equippedWeaponId = state.player.equippedWeaponId,
+        purchasedWeaponIds = state.player.purchasedWeaponIds,
+        weaponUpgrades = state.player.weaponUpgrades,
+        defeatedBossIds = state.defeatedBossIds,
+        completedMissionIds = state.completedMissionIds,
+        collectedItemIds = state.collectedItemIds,
+        openingCinematicWatched = state.openingCinematicWatched,
         hasSavedProgress = true,
         unlockedStages = state.unlockedStages + state.region.name
     )

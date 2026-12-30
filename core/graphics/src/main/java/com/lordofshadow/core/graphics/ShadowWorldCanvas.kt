@@ -406,6 +406,20 @@ private fun DrawScope.drawBiomePropsCanvas(world: WorldState) {
                 drawCircle(Color(0xFF271F1E), radius = 22f * s, center = Offset(prop.x, prop.y))
                 drawCircle(Color(0xFFF97316).copy(alpha = 0.65f), radius = 7f * s, center = Offset(prop.x - 4f, prop.y - 3f))
             }
+            BiomePropKind.FOUNTAIN -> {
+                val pulse = 0.5f + 0.5f * kotlin.math.sin(world.elapsedTime * 3.8f + prop.x * 0.05f)
+                drawCircle(Color.Black.copy(alpha = 0.35f), radius = 42f * s, center = Offset(prop.x + 4f, prop.y + 6f))
+                drawCircle(Color(0xFF474454), radius = 38f * s, center = Offset(prop.x, prop.y))
+                drawCircle(Color(0xCC0E7490), radius = 30f * s, center = Offset(prop.x, prop.y))
+                drawCircle(
+                    Color(0x997DD3FC),
+                    radius = (14f + 10f * pulse) * s,
+                    center = Offset(prop.x, prop.y),
+                    style = Stroke(width = 2.2f)
+                )
+                drawCircle(Color(0xFF6B6573), radius = 9f * s, center = Offset(prop.x, prop.y))
+                drawCircle(Color(0xFFE0F2FE).copy(alpha = 0.78f + 0.2f * pulse), radius = 4.5f * s, center = Offset(prop.x, prop.y))
+            }
         }
     }
 }
@@ -421,7 +435,10 @@ private fun DrawScope.drawLockedGate(world: WorldState) {
         val by = gate.top + i * step
         drawLine(Color(0xFF6B6573), Offset(gate.left + 4f, by), Offset(gate.right - 4f, by), strokeWidth = 5f)
     }
-    val bossAlive = world.guards.any { it.isBoss && it.alive }
+    val bossAlive = when (world.region) {
+        GameRegion.BLOOD_GATE -> world.guards.any { it.alive && it.id == "boss_royal_general" }
+        else -> world.guards.any { it.isBoss && it.alive }
+    }
     val lockColor = when {
         bossAlive -> AlertRed
         world.player.hasKey -> GoldAccent

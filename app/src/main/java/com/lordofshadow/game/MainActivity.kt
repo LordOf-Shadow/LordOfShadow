@@ -43,7 +43,7 @@ class MainActivity : ComponentActivity() {
 
         checkpointRepository = CheckpointRepository(applicationContext)
 
-        // All 20 bundled WAV assets mapped across music (8), ambient weather (6), and SFX (6)
+        // All 30 bundled WAV assets mapped across music (8), ambient weather (7), and SFX (15)
         audioController = ShadowAudioController(
             context = applicationContext,
             catalog = SoundCatalog(
@@ -63,15 +63,25 @@ class MainActivity : ComponentActivity() {
                     AmbientTrack.DARK_CRYPT to R.raw.dark_ambient,
                     AmbientTrack.DROWNED_MINES to R.raw.drowned_mines,
                     AmbientTrack.FOREST_NIGHT to R.raw.forest_night,
-                    AmbientTrack.FROZEN_WIND to R.raw.frozen_wind
+                    AmbientTrack.FROZEN_WIND to R.raw.frozen_wind,
+                    AmbientTrack.FOUNTAIN_WATER to R.raw.fountain_water
                 ),
                 sfxRes = mapOf(
                     SfxEffect.UI_SELECT to R.raw.ui_select,
                     SfxEffect.FOOTSTEP to R.raw.footstep,
                     SfxEffect.FOOTSTEP_STONE to R.raw.footstep_stone,
+                    SfxEffect.FOOTSTEP_GRASS to R.raw.footstep_grass,
                     SfxEffect.SWORD_SWING to R.raw.sword_swing,
                     SfxEffect.SWORD_HIT to R.raw.sword_hit,
-                    SfxEffect.SHADOW_MAGIC to R.raw.shadow_magic
+                    SfxEffect.HEAVY_SWORD_HIT to R.raw.heavy_sword_hit,
+                    SfxEffect.ARMOR_HIT to R.raw.armor_hit,
+                    SfxEffect.PARRY_CLANG to R.raw.parry_clang,
+                    SfxEffect.SHADOW_MAGIC to R.raw.shadow_magic,
+                    SfxEffect.SHADOW_EXPLOSION to R.raw.shadow_explosion,
+                    SfxEffect.KEY_PICKUP to R.raw.key_pickup,
+                    SfxEffect.LOCK_UNLOCK to R.raw.lock_unlock,
+                    SfxEffect.DOOR_IRON_OPEN to R.raw.door_iron_open,
+                    SfxEffect.DRAGON_ROAR to R.raw.dragon_roar
                 )
             )
         )
@@ -111,6 +121,7 @@ class MainActivity : ComponentActivity() {
                     scope.launch { checkpointRepository.clearCheckpoint() }
                 },
                 onAudioCue = { cue -> dispatchAudio(cue) },
+                onDialogueDuckingChanged = { duck -> audioController.dialogueDucking = duck },
                 backgroundContent = { bgModifier ->
                     Image(
                         painter = painterResource(id = R.drawable.img_main_menu_bg),
@@ -148,6 +159,24 @@ class MainActivity : ComponentActivity() {
                         contentScale = ContentScale.Crop,
                         modifier = Modifier.fillMaxSize()
                     )
+                },
+                cutoutPortraitContent = { speakerId, modifier ->
+                    val resId = when (speakerId) {
+                        "adam" -> R.drawable.img_cutout_adam
+                        "darius" -> R.drawable.img_cutout_darius
+                        "lilith" -> R.drawable.img_cutout_lilith
+                        "seraphina" -> R.drawable.img_cutout_seraphina
+                        "kael" -> R.drawable.img_cutout_kael
+                        else -> null
+                    }
+                    if (resId != null) {
+                        Image(
+                            painter = painterResource(id = resId),
+                            contentDescription = speakerId,
+                            contentScale = ContentScale.Fit,
+                            modifier = modifier
+                        )
+                    }
                 },
                 onExitApp = { finish() }
             )
@@ -194,13 +223,23 @@ class MainActivity : ComponentActivity() {
             AudioCue.AMBIENT_DROWNED_MINES -> audioController.playAmbient(AmbientTrack.DROWNED_MINES)
             AudioCue.AMBIENT_FOREST_NIGHT -> audioController.playAmbient(AmbientTrack.FOREST_NIGHT)
             AudioCue.AMBIENT_FROZEN_WIND -> audioController.playAmbient(AmbientTrack.FROZEN_WIND)
+            AudioCue.AMBIENT_FOUNTAIN_WATER -> audioController.playAmbient(AmbientTrack.FOUNTAIN_WATER)
 
             AudioCue.SFX_UI_SELECT -> audioController.playSfx(SfxEffect.UI_SELECT)
             AudioCue.SFX_FOOTSTEP -> audioController.playSfx(SfxEffect.FOOTSTEP)
             AudioCue.SFX_FOOTSTEP_STONE -> audioController.playSfx(SfxEffect.FOOTSTEP_STONE)
+            AudioCue.SFX_FOOTSTEP_GRASS -> audioController.playSfx(SfxEffect.FOOTSTEP_GRASS)
             AudioCue.SFX_SWORD_SWING -> audioController.playSfx(SfxEffect.SWORD_SWING)
             AudioCue.SFX_SWORD_HIT -> audioController.playSfx(SfxEffect.SWORD_HIT)
+            AudioCue.SFX_HEAVY_SWORD_HIT -> audioController.playSfx(SfxEffect.HEAVY_SWORD_HIT)
+            AudioCue.SFX_ARMOR_HIT -> audioController.playSfx(SfxEffect.ARMOR_HIT)
+            AudioCue.SFX_PARRY_CLANG -> audioController.playSfx(SfxEffect.PARRY_CLANG)
             AudioCue.SFX_SHADOW_MAGIC -> audioController.playSfx(SfxEffect.SHADOW_MAGIC)
+            AudioCue.SFX_SHADOW_EXPLOSION -> audioController.playSfx(SfxEffect.SHADOW_EXPLOSION)
+            AudioCue.SFX_KEY_PICKUP -> audioController.playSfx(SfxEffect.KEY_PICKUP)
+            AudioCue.SFX_LOCK_UNLOCK -> audioController.playSfx(SfxEffect.LOCK_UNLOCK)
+            AudioCue.SFX_DOOR_IRON_OPEN -> audioController.playSfx(SfxEffect.DOOR_IRON_OPEN)
+            AudioCue.SFX_DRAGON_ROAR -> audioController.playSfx(SfxEffect.DRAGON_ROAR)
         }
     }
 

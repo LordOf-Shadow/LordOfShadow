@@ -65,7 +65,7 @@ internal object ExtendedStagesBlueprint {
         )
         val props = listOf(
             BiomeProp(BiomePropKind.RUIN_PILLAR, 370f, 440f, 1.1f),
-            BiomeProp(BiomePropKind.WATER_POOL, 720f, 690f, 1.4f),
+            BiomeProp(BiomePropKind.FOUNTAIN, 720f, 690f, 1.15f),
             BiomeProp(BiomePropKind.BANNER, 1230f, 320f, 1.0f),
             BiomeProp(BiomePropKind.BANNER, 1230f, 600f, 1.0f)
         )
@@ -141,6 +141,19 @@ internal object ExtendedStagesBlueprint {
                     waypoints = listOf(Vec2(850f, 690f), Vec2(960f, 650f))
                 )
             )
+            if ("boss_shadow_dragon" !in (checkpoint?.defeatedBossIds ?: emptySet())) {
+                add(
+                    EnemyState(
+                        id = "boss_shadow_dragon",
+                        name = if (isAr) "تنين الظلال النادر" else "The Shadow Dragon",
+                        x = 760f, y = 440f, facingAngle = Math.PI.toFloat(),
+                        health = 390f, maxHealth = 390f,
+                        archetype = EnemyArchetype.BOSS_SHADOW_DRAGON,
+                        isBoss = true,
+                        waypoints = listOf(Vec2(760f, 290f), Vec2(940f, 440f), Vec2(760f, 590f))
+                    )
+                )
+            }
             if (!bossDefeated) {
                 add(
                     EnemyState(
@@ -272,7 +285,8 @@ internal object ExtendedStagesBlueprint {
             BiomeProp(BiomePropKind.TREE, 1180f, 160f, 1.2f),
             BiomeProp(BiomePropKind.TREE, 1180f, 820f, 1.2f),
             BiomeProp(BiomePropKind.CRYSTAL, 760f, 330f, 1.0f),
-            BiomeProp(BiomePropKind.CRYSTAL, 760f, 540f, 1.0f)
+            BiomeProp(BiomePropKind.CRYSTAL, 760f, 540f, 1.0f),
+            BiomeProp(BiomePropKind.FOUNTAIN, 470f, 490f, 1.1f)
         )
         return baseWorld(
             region = GameRegion.SHROUDED_FOREST,
@@ -699,6 +713,7 @@ internal object ExtendedStagesBlueprint {
             BiomeProp(BiomePropKind.BRAZIER_STATUE, 400f, 810f, 1.25f),
             BiomeProp(BiomePropKind.BRAZIER_STATUE, 760f, 130f, 1.25f),
             BiomeProp(BiomePropKind.BRAZIER_STATUE, 760f, 810f, 1.25f),
+            BiomeProp(BiomePropKind.FOUNTAIN, 580f, 470f, 1.25f),
             BiomeProp(BiomePropKind.BANNER, 1285f, 300f, 1.35f),
             BiomeProp(BiomePropKind.BANNER, 1285f, 640f, 1.35f)
         )
@@ -787,6 +802,8 @@ internal object ExtendedStagesBlueprint {
             BiomeProp(BiomePropKind.BANNER, 400f, 800f, 1.3f),
             BiomeProp(BiomePropKind.BANNER, 720f, 120f, 1.3f),
             BiomeProp(BiomePropKind.BANNER, 720f, 800f, 1.3f),
+            BiomeProp(BiomePropKind.FOUNTAIN, 560f, 460f, 1.22f),
+            BiomeProp(BiomePropKind.FOUNTAIN, 920f, 460f, 1.22f),
             BiomeProp(BiomePropKind.BRAZIER_STATUE, 1340f, 300f, 1.35f),
             BiomeProp(BiomePropKind.BRAZIER_STATUE, 1340f, 620f, 1.35f)
         )
@@ -849,12 +866,16 @@ internal object ExtendedStagesBlueprint {
                 gold = checkpoint?.gold ?: 120,
                 shadowShards = checkpoint?.shadowShards ?: 25,
                 potions = checkpoint?.potions ?: 5,
+                energyPotions = checkpoint?.energyPotions ?: 2,
                 hasKey = hasKey,
                 hasCloak = checkpoint?.hasCloak ?: true,
                 dashUnlocked = checkpoint?.dashUnlocked ?: true,
                 shadowCloneUnlocked = checkpoint?.shadowCloneUnlocked == true,
                 phantomSpeedUnlocked = checkpoint?.phantomSpeedUnlocked == true,
-                shadowCoreAbsorbed = checkpoint?.shadowCoreAbsorbed == true
+                shadowCoreAbsorbed = checkpoint?.shadowCoreAbsorbed == true,
+                equippedWeaponId = checkpoint?.equippedWeaponId ?: WeaponCatalog.STARTER_WEAPON_ID,
+                purchasedWeaponIds = checkpoint?.purchasedWeaponIds ?: setOf(WeaponCatalog.STARTER_WEAPON_ID),
+                weaponUpgrades = checkpoint?.weaponUpgrades ?: emptyMap()
             ),
             guards = guards,
             walls = walls,
@@ -874,7 +895,11 @@ internal object ExtendedStagesBlueprint {
             dialogue = dialogue,
             activeMusicCue = region.defaultMusic,
             activeAmbientCue = region.defaultAmbient,
-            unlockedStages = unlocked
+            unlockedStages = unlocked,
+            defeatedBossIds = checkpoint?.defeatedBossIds ?: emptySet(),
+            completedMissionIds = checkpoint?.completedMissionIds ?: emptySet(),
+            collectedItemIds = checkpoint?.collectedItemIds ?: emptySet(),
+            openingCinematicWatched = checkpoint?.openingCinematicWatched == true
         )
     }
 
