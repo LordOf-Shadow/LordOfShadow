@@ -131,6 +131,7 @@ fun LordOfShadowGameRoot(
     var unconfiguredSocial by remember { mutableStateOf(SocialPlatform.INSTAGRAM) }
     var activeChapterIntroLines by remember { mutableStateOf<List<CinematicLine>>(emptyList()) }
     var shownIntroRegions by remember { mutableStateOf<Set<GameRegion>>(emptySet()) }
+    var shownBossIntros by remember { mutableStateOf<Set<String>>(emptySet()) }
     var openingWatchedSession by remember { mutableStateOf(savedCheckpoint.openingCinematicWatched) }
 
     LaunchedEffect(savedCheckpoint.openingCinematicWatched) {
@@ -145,8 +146,10 @@ fun LordOfShadowGameRoot(
     }
 
     val startNewGameWithIntro: () -> Unit = {
+        onAudioCue(AudioCue.STOP_MUSIC)
         onResetCheckpoint()
         shownIntroRegions = emptySet()
+        shownBossIntros = emptySet()
         activeChapterIntroLines = emptyList()
         world = WorldBlueprint.buildPrison(
             savedCheckpoint.copy(
@@ -292,6 +295,19 @@ fun LordOfShadowGameRoot(
         }
     }
 
+    LaunchedEffect(world.bossEncounterActive, world.region, world.screenMode) {
+        if (world.screenMode == GameScreenMode.PLAYING && world.bossEncounterActive && activeChapterIntroLines.isEmpty()) {
+            val boss = world.guards.firstOrNull { it.isBoss && it.alive }
+            if (boss != null && boss.id !in shownBossIntros) {
+                val lines = CinematicScripts.bossEncounterIntro(boss.archetype)
+                if (lines.isNotEmpty()) {
+                    shownBossIntros = shownBossIntros + boss.id
+                    activeChapterIntroLines = lines
+                }
+            }
+        }
+    }
+
     CompositionLocalProvider(LocalLayoutDirection provides layoutDirection) {
         GameTheme(
             isArabic = isArabic,
@@ -343,6 +359,7 @@ fun LordOfShadowGameRoot(
                         logoContent = logoContent,
                         onStartGame = {
                             onAudioCue(AudioCue.SFX_UI_SELECT)
+                            onAudioCue(AudioCue.STOP_MUSIC)
                             if (hasSavedCheckpoint) {
                                 activeDialog = MenuDialog.NEW_GAME_CONFIRM
                             } else {
@@ -351,6 +368,7 @@ fun LordOfShadowGameRoot(
                         },
                         onContinue = {
                             onAudioCue(AudioCue.SFX_UI_SELECT)
+                            onAudioCue(AudioCue.STOP_MUSIC)
                             world = if (hasSavedCheckpoint) {
                                 WorldBlueprint.buildRegion(savedCheckpoint.region, savedCheckpoint, settings.language)
                             } else {

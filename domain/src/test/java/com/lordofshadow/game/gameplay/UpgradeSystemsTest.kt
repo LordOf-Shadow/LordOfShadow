@@ -59,8 +59,8 @@ class UpgradeSystemsTest {
     }
 
     @Test
-    fun missionCatalogCoversThirtyMissionsAndSequentialUnlocks() {
-        assertEquals(30, MissionCatalog.allMissions.size)
+    fun missionCatalogCoversThirtyNineMissionsAndSequentialUnlocks() {
+        assertEquals(39, MissionCatalog.allMissions.size)
         assertEquals(9, MissionCatalog.storyChapterOrder().size)
         assertTrue(MissionCatalog.isChapterUnlocked(GameRegion.PRISON, emptySet()))
         assertFalse(MissionCatalog.isChapterUnlocked(GameRegion.SHROUDED_FOREST, emptySet()))

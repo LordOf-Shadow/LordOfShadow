@@ -121,6 +121,20 @@ object CinematicScripts {
     )
 
     fun chapterIntro(region: GameRegion): List<CinematicLine> = when (region) {
+        GameRegion.SHROUDED_FOREST -> listOf(
+            CinematicLine(
+                CinematicSpeaker.NARRATOR, DialogueSide.RIGHT, CinematicMood.MYSTERY,
+                "Cold fog curls around ancient black pines. The prison horns fade behind you — ahead lies the forgotten forest where Adam's mother once hid the Eclipse Shrines.",
+                "يلتف الضباب البارد حول أشجار الصنوبر السوداء. تتلاشى أبواق السجن خلفك... وأمامك تقبع الغابة المنسية حيث أخفت والدة آدم أضرحة الكسوف.",
+                "Eerie", "غامض"
+            ),
+            CinematicLine(
+                CinematicSpeaker.ADAM, DialogueSide.LEFT, CinematicMood.SUSPENSE_ESCAPE,
+                "Three shrines sleep in this darkness. If my blood remembers the Shadow Core, these stones will speak.",
+                "ثلاثة أضرحة تغفو في هذا الظلام. إن كان دمي يتذكر نواة الظل، فستنطق هذه الحجارة.",
+                "Determined", "مصمم"
+            )
+        )
         GameRegion.FROST_BRIDGE -> listOf(
             CinematicLine(
                 CinematicSpeaker.KAEL, DialogueSide.RIGHT, CinematicMood.FAMILY_EMOTION,
@@ -133,6 +147,12 @@ object CinematicScripts {
                 "Kael… you knew why he buried me down there, and you said nothing. Stand aside — I am done begging for my bloodright.",
                 "كايل... كنت تعلم لماذا دفنني هناك ولم تنطق بكلمة. تنحَّ جانباً، لقد انتهيت من استجداء حقي.",
                 "Betrayed", "مجروح ومصمم"
+            ),
+            CinematicLine(
+                CinematicSpeaker.KAEL, DialogueSide.RIGHT, CinematicMood.DARK_CONFRONTATION,
+                "Words won't thaw steel. Show me the monster Father feared!",
+                "الكلمات لا تذيب الفولاذ. أرني الوحش الذي خشي منه أبي!",
+                "Challenging", "متحدٍ"
             )
         )
         GameRegion.ROAD_OF_BANNERS -> listOf(
@@ -147,6 +167,12 @@ object CinematicScripts {
                 "You turned our family name into a cage, Lilith. If illusions are all you trust, watch my blade break them.",
                 "حولتِ اسم عائلتنا إلى قفص يا ليليث. إن كانت الأوهام كل ما تثقين به، فشاهدي نصلي يحطمها.",
                 "Focused", "مركز"
+            ),
+            CinematicLine(
+                CinematicSpeaker.LILITH, DialogueSide.RIGHT, CinematicMood.BOSS_OMEN,
+                "Then step into the storm, Adam — let's see which reflection survives!",
+                "إذن ادخل العاصفة يا آدم... لنرَ أي انعكاس سينجو!",
+                "Wicked", "خبيثة"
             )
         )
         GameRegion.ROYAL_SIEGE -> listOf(
@@ -161,6 +187,40 @@ object CinematicScripts {
                 "I didn't ask for this war, Seraphina. I only want the truth Darius stole from all of us.",
                 "لم أطلب هذه الحرب يا سيرافينا. أريد فقط الحقيقة التي سرقها داريوس منا جميعاً.",
                 "Solemn", "هادئ وحازم"
+            ),
+            CinematicLine(
+                CinematicSpeaker.SERAPHINA, DialogueSide.RIGHT, CinematicMood.FAMILY_EMOTION,
+                "Forgive me, brother. My vow demands steel before mercy.",
+                "سامحني يا أخي. عهدي يفرض السيف قبل الرحمة.",
+                "Sorrowful", "حزينة"
+            )
+        )
+        GameRegion.CRYPT -> listOf(
+            CinematicLine(
+                CinematicSpeaker.NARRATOR, DialogueSide.RIGHT, CinematicMood.MYSTERY,
+                "Beneath the palace roots lies the Quiet Crypt. Three blood-forged seals bind the Shadow Cloak left behind by the first Eclipse King.",
+                "تحت جذور القصر يرقد القبو الصامت. ثلاثة أختام دموية تقيد عباءة الظل التي تركها ملك الكسوف الأول.",
+                "Ancient", "قديم"
+            ),
+            CinematicLine(
+                CinematicSpeaker.ADAM, DialogueSide.LEFT, CinematicMood.MYSTERY,
+                "Control. Restraint. Sacrifice. Father forgot what the Shadow Core was meant to protect.",
+                "السيطرة... كبح النفس... التضحية. لقد نسي أبي ما كان يجب على نواة الظل حمايته.",
+                "Awakening", "متيقظ"
+            )
+        )
+        GameRegion.BLOOD_GATE -> listOf(
+            CinematicLine(
+                CinematicSpeaker.NARRATOR, DialogueSide.RIGHT, CinematicMood.BOSS_OMEN,
+                "The crimson fortress gate groans before the royal capital. King Darius's finest legions — and the Shadow Dragon above the battlements — stand ready.",
+                "تئن بوابة الدم أمام أسوار العاصمة الملكية. أشرس كتائب الملك داريوس — وتنين الظلال فوق الأسوار — ينتظرونك.",
+                "War Drums", "طبول حرب"
+            ),
+            CinematicLine(
+                CinematicSpeaker.ADAM, DialogueSide.LEFT, CinematicMood.DARK_CONFRONTATION,
+                "No more running in the dark. Tonight the gates of Darius fall.",
+                "لا مزيد من الهرب في العتمة. الليلة تسقط بوابات داريوس.",
+                "Fierce", "شرس"
             )
         )
         GameRegion.ROYAL_THRONE -> listOf(
@@ -185,7 +245,90 @@ object CinematicScripts {
                 "Ominous", "مهيب"
             )
         )
+        GameRegion.CITY_OF_ASH -> listOf(
+            CinematicLine(
+                CinematicSpeaker.NARRATOR, DialogueSide.RIGHT, CinematicMood.MYSTERY,
+                "Ash falls like silent snow across the abandoned village. Darius erased every witness who knew the night Adam was born.",
+                "يتساقط الرماد كثلج صامت فوق القرية المهجورة. لقد محا داريوس كل شاهد عرف ليلة ولادة آدم.",
+                "Mournful", "حزين"
+            )
+        )
+        GameRegion.DROWNED_MINES -> listOf(
+            CinematicLine(
+                CinematicSpeaker.NARRATOR, DialogueSide.RIGHT, CinematicMood.SUSPENSE_ESCAPE,
+                "Subterranean rivers echo through drowned iron tunnels where ancient shadow ore was mined for the royal crown.",
+                "تتردد أصداء الأنهار الجوفية في الأنفاق الغارقة حيث كان خام الظل يُستخرج لصناعة التاج الملكي.",
+                "Tense", "متوتر"
+            )
+        )
         else -> emptyList()
+    }
+
+    /** Pre-encounter confrontation scenes triggered right as the player enters a boss battle! */
+    fun bossEncounterIntro(archetype: EnemyArchetype): List<CinematicLine> = when (archetype) {
+        EnemyArchetype.BOSS_KAEL -> listOf(
+            CinematicLine(CinematicSpeaker.KAEL, DialogueSide.RIGHT, CinematicMood.BOSS_OMEN,
+                "Draw your steel, brother. Only one heir leaves this bridge standing!",
+                "اسحب سيفك يا أخي. وريث واحد فقط سيغادر هذا الجسر حياً!", "Furious", "غاضب"),
+            CinematicLine(CinematicSpeaker.ADAM, DialogueSide.LEFT, CinematicMood.DARK_CONFRONTATION,
+                "Then remember my blade when the ice cracks beneath you!",
+                "تذكّر نصلي إذن حين يتصدع الجليد تحت قدميك!", "Ready", "مستعد")
+        )
+        EnemyArchetype.BOSS_LILITH -> listOf(
+            CinematicLine(CinematicSpeaker.LILITH, DialogueSide.RIGHT, CinematicMood.MYSTERY,
+                "Can you tell flesh from illusion, Adam? My shadows dance sharper than steel!",
+                "هل تفرّق بين الجسد والوهم يا آدم؟ ظلالي أحدّ من الفولاذ!", "Mocking", "ساخرة"),
+            CinematicLine(CinematicSpeaker.ADAM, DialogueSide.LEFT, CinematicMood.DARK_CONFRONTATION,
+                "Your illusions cast no shadow. Mine cuts right through them!",
+                "أوهامك لا ظل لها. أما ظلي فيمزقها!", "Sharp", "حاد")
+        )
+        EnemyArchetype.BOSS_SERAPHINA -> listOf(
+            CinematicLine(CinematicSpeaker.SERAPHINA, DialogueSide.RIGHT, CinematicMood.FAMILY_EMOTION,
+                "Enough whispers! Cross blades with me and prove your heart hasn't turned black!",
+                "كفى همساً! قارعني بالسيف وأثبت أن قلبك لم يتحول إلى سواد!", "Resolute", "حازمة"),
+            CinematicLine(CinematicSpeaker.ADAM, DialogueSide.LEFT, CinematicMood.FAMILY_EMOTION,
+                "I fight so you can finally be free of his chains, Seraphina!",
+                "أقاتل كي تتحرري أخيراً من قيوده يا سيرافينا!", "Determined", "مصمم")
+        )
+        EnemyArchetype.BOSS_FOREST_ALPHA -> listOf(
+            CinematicLine(CinematicSpeaker.NARRATOR, DialogueSide.RIGHT, CinematicMood.BOSS_OMEN,
+                "Antlers crowned in pale violet flame split the fog. The Forest Guardian rises to test the Eclipse heir!",
+                "تخترق قرون متوجة بنار بنفسجية شاحبة الضباب. ينهض حارس الغابة لاختبار وريث الكسوف!", "Dread", "رهبة")
+        )
+        EnemyArchetype.BOSS_AZRAN -> listOf(
+            CinematicLine(CinematicSpeaker.NARRATOR, DialogueSide.RIGHT, CinematicMood.MYSTERY,
+                "Ancient bones rattle as Azran, Keeper of the Quiet Crypt, unseals a staff of pale storm-gold.",
+                "ترتجف العظام القديمة بينما يرفع عزران — حارس القبو الصامت — عصاه المتوهجة بالذهب الشاحب.", "Solemn", "مهيب")
+        )
+        EnemyArchetype.BOSS_SHADOW_DRAGON -> listOf(
+            CinematicLine(CinematicSpeaker.NARRATOR, DialogueSide.RIGHT, CinematicMood.BOSS_OMEN,
+                "The sky tears open! Wings of obsidian smoke descend above the Blood Gate — the rare Shadow Dragon awakens!",
+                "تنشق السماء! تهبط أجنحة من دخان السبج فوق بوابة الدم — لقد استيقظ تنين الظلال النادر!", "Terror", "رعب"),
+            CinematicLine(CinematicSpeaker.ADAM, DialogueSide.LEFT, CinematicMood.EPIC_FINALE,
+                "A crown forged in fear bows to dragons. I command the dark!",
+                "التاج المصنوع من الخوف ينحني للتنانين. أما أنا... فأحكم الظلام!", "Defiant", "متحدٍ")
+        )
+        EnemyArchetype.BOSS_DARIUS -> listOf(
+            CinematicLine(CinematicSpeaker.DARIUS, DialogueSide.RIGHT, CinematicMood.DARK_CONFRONTATION,
+                "Rise, Shadow Core! Show my foolish son the price of defying a king!",
+                "انهضي يا نواة الظل! أري ابني الأحمق ثمن تحدّي الملك!", "Supreme Wrath", "غضب ملكي"),
+            CinematicLine(CinematicSpeaker.ADAM, DialogueSide.LEFT, CinematicMood.EPIC_FINALE,
+                "This ends for both of us, Father — right here on your throne!",
+                "هنا تنتهي قصتنا يا أبي... فوق عرشك بالذات!", "Fearless", "لا يهاب")
+        )
+        EnemyArchetype.ROYAL_CAPTAIN -> listOf(
+            CinematicLine(CinematicSpeaker.GUARD, DialogueSide.RIGHT, CinematicMood.DARK_CONFRONTATION,
+                "Halt, traitor! No prisoner marches past the Blood Gate alive!",
+                "قف أيها الخائن! لا يمر سجين عبر بوابة الدم حياً!", "Commanding", "آمر")
+        )
+        else -> listOf(
+            CinematicLine(CinematicSpeaker.GUARD, DialogueSide.RIGHT, CinematicMood.DARK_CONFRONTATION,
+                "You stole my key and butchered my patrol! Back to the chains, prince!",
+                "سرقت مفتاحي وفتكت بدوريتي! عد إلى قيودك أيها الأمير!", "Enraged", "غاضب"),
+            CinematicLine(CinematicSpeaker.ADAM, DialogueSide.LEFT, CinematicMood.SUSPENSE_ESCAPE,
+                "Never again.",
+                "ليس بعد الآن أبداً.", "Cold", "بارد")
+        )
     }
 
     val endingSequelDialogue: List<CinematicLine> = listOf(

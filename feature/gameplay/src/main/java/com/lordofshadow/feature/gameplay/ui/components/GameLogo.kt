@@ -94,6 +94,7 @@ fun GameTitleIdentity(
     isArabic: Boolean,
     gemPulse: Float,
     logoContent: (@Composable (Modifier) -> Unit)? = null,
+    showCrest: Boolean = true,
     modifier: Modifier = Modifier
 ) {
     val textDir = if (isArabic) LayoutDirection.Rtl else LayoutDirection.Ltr
@@ -101,7 +102,7 @@ fun GameTitleIdentity(
         modifier = modifier.widthIn(max = 315.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        if (logoContent != null) {
+        if (showCrest && logoContent != null) {
             Box(
                 modifier = Modifier
                     .width(236.dp)
@@ -124,6 +125,7 @@ fun GameTitleIdentity(
                 logoContent(Modifier.width(228.dp).height(176.dp))
             }
         } else {
+            if (showCrest) {
             // Fallback winged royal crown with central purple crystal
             Box(
                 modifier = Modifier
@@ -162,6 +164,7 @@ fun GameTitleIdentity(
                     tint = Color.Unspecified,
                     modifier = Modifier.size(34.dp)
                 )
+            }
             }
             Text(
                 text = subtitleEn,

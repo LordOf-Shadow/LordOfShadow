@@ -48,7 +48,7 @@ class MainActivity : ComponentActivity() {
             context = applicationContext,
             catalog = SoundCatalog(
                 musicRes = mapOf(
-                    MusicTrack.MENU to R.raw.menu_theme,
+                    MusicTrack.MENU to R.raw.crown_of_fallen_kings,
                     MusicTrack.PRISON to R.raw.prison_theme,
                     MusicTrack.STEALTH to R.raw.stealth_theme,
                     MusicTrack.ESCAPE to R.raw.escape_theme,
@@ -224,6 +224,7 @@ class MainActivity : ComponentActivity() {
             AudioCue.BOSS_MUSIC -> audioController.playMusic(MusicTrack.BOSS)
             AudioCue.CRYPT_MUSIC -> audioController.playMusic(MusicTrack.CRYPT)
             AudioCue.CLOAK_REVEAL_MUSIC -> audioController.playMusic(MusicTrack.CLOAK_REVEAL)
+            AudioCue.STOP_MUSIC -> audioController.stopMusic()
 
             AudioCue.AMBIENT_PRISON_DRONE -> audioController.playAmbient(AmbientTrack.PRISON_DRONE)
             AudioCue.AMBIENT_RAIN_STORM -> audioController.playAmbient(AmbientTrack.RAIN_STORM)

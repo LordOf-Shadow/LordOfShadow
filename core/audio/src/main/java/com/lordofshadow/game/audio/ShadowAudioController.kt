@@ -224,6 +224,19 @@ class ShadowAudioController(
         }
     }
 
+    fun stopMusic() {
+        currentMusic = null
+        runCatching {
+            musicPlayer?.let { mp ->
+                if (mp.isPlaying) mp.stop()
+                mp.release()
+            }
+            musicPlayer = null
+        }.onFailure {
+            Log.w("ShadowAudio", "Failed to stop music: ${it.message}")
+        }
+    }
+
     fun playAmbient(track: AmbientTrack) {
         if (currentAmbient == track && ambientPlayer?.isPlaying == true) {
             applyAmbientGain()

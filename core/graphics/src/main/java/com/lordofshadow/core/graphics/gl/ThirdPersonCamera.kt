@@ -24,13 +24,13 @@ data class CameraSnapshot(
  * Simulation (x, y) maps to 3D (x * WORLD_SCALE, yHeight, y * WORLD_SCALE).
  */
 class ThirdPersonCamera(
-    var followDistance: Float = 4.6f,
-    var followHeight: Float = 2.15f,
-    var targetHeight: Float = 1.45f,
-    var fovDegrees: Float = 65f,
-    var minPitch: Float = -0.18f,
-    var maxPitch: Float = 0.62f,
-    var smoothingSpeed: Float = 9.5f
+    var followDistance: Float = 4.5f,
+    var followHeight: Float = 2.48f,
+    var targetHeight: Float = 1.56f,
+    var fovDegrees: Float = 64f,
+    var minPitch: Float = -0.14f,
+    var maxPitch: Float = 0.64f,
+    var smoothingSpeed: Float = 10.5f
 ) {
     private var currentEye = Vec3(0f, 3f, 0f)
     private var currentTarget = Vec3(0f, 1.4f, 0f)

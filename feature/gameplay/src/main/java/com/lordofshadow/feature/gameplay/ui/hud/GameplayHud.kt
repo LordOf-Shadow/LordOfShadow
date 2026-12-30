@@ -204,8 +204,8 @@ fun GameplayHud(
                             fillStart = Color(0xFFB81E2B),
                             fillEnd = Color(0xFFE8424F),
                             iconRes = R.drawable.ic_health,
-                            width = 166.dp,
-                            height = 14.dp
+                            width = 172.dp,
+                            height = 20.dp
                         )
                         // Royal Blue / Violet Mana Bar
                         StatBar(
@@ -214,8 +214,8 @@ fun GameplayHud(
                             fillStart = Color(0xFF2855C9),
                             fillEnd = Color(0xFF7B57FF),
                             iconRes = R.drawable.ic_mana,
-                            width = 152.dp,
-                            height = 12.dp
+                            width = 158.dp,
+                            height = 18.dp
                         )
                     }
                 }
@@ -658,9 +658,14 @@ private fun StatBar(
         )
         Text(
             text = label,
-            fontSize = 9.5.sp,
+            fontSize = 10.sp,
+            lineHeight = 11.sp,
             fontWeight = FontWeight.Bold,
-            color = Color.White
+            color = Color.White,
+            maxLines = 1,
+            style = androidx.compose.ui.text.TextStyle(
+                platformStyle = androidx.compose.ui.text.PlatformTextStyle(includeFontPadding = false)
+            )
         )
     }
 }

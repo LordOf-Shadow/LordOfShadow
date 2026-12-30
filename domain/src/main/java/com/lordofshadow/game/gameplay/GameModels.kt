@@ -143,6 +143,7 @@ enum class AudioCue {
     BOSS_MUSIC,
     CRYPT_MUSIC,
     CLOAK_REVEAL_MUSIC,
+    STOP_MUSIC,
 
     // 6 Ambient & weather beds
     AMBIENT_PRISON_DRONE,

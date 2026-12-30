@@ -160,7 +160,8 @@ fun MainMenuScreen(
                         quote = strings.quoteText,
                         isArabic = isArabic,
                         gemPulse = pulse.glowPulse,
-                        logoContent = logoContent
+                        logoContent = null,
+                        showCrest = false
                     )
                 }
 

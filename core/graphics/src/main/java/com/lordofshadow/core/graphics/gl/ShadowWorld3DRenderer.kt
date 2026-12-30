@@ -102,6 +102,8 @@ class ShadowWorld3DRenderer(
     private val glbTextureIds = mutableListOf<Int>()
     private var loadedGlbCount = 0
     private var totalGlbTriangles = 0
+    private var portcullisLiftAnim = 0f
+    private var lastFrameDt = 0.016f
 
     // Shader uniform & attribute handles
     private var uMvp = -1; private var uModel = -1; private var uUvScale = -1
@@ -200,6 +202,7 @@ class ShadowWorld3DRenderer(
 
         val now = System.nanoTime()
         val dt = ((now - lastFrameNanos) / 1_000_000_000f).coerceIn(0.001f, 0.05f)
+        lastFrameDt = dt
         lastFrameNanos = now
         drawCallsThisFrame = 0
 
@@ -213,6 +216,10 @@ class ShadowWorld3DRenderer(
         val world = worldState
         val palette = biomePalette(world.region)
         val isCrypt = world.region == GameRegion.CRYPT
+
+        // Smooth animated iron door/portcullis lift
+        val targetGateLift = if (world.lockedGateBounds == null) 3.8f else 0f
+        portcullisLiftAnim += (targetGateLift - portcullisLiftAnim) * (dt * 3.8f).coerceAtMost(1f)
 
         // Animation blend tracking
         if (world.player.animState != prevAnimState) {
@@ -228,6 +235,16 @@ class ShadowWorld3DRenderer(
             cameraYawRadians
         }
         val effectivePitch = if (world.screenMode == GameScreenMode.AUTO_ESCAPE) 0.22f else cameraPitchRadians
+        // Prevent camera from clipping inside stone fountains or tall ruin pillars
+        val cameraObstacles = buildList {
+            addAll(world.walls)
+            for (prop in world.biomeProps) {
+                if (prop.kind == BiomePropKind.FOUNTAIN) {
+                    val r = 78f * prop.scale
+                    add(com.lordofshadow.game.world.RectBounds(prop.x - r, prop.y - r, prop.x + r, prop.y + r))
+                }
+            }
+        }
         val cam = camera.update(
             playerWorldX = world.player.x,
             playerWorldY = world.player.y,
@@ -236,7 +253,7 @@ class ShadowWorld3DRenderer(
             cameraPitchRadians = effectivePitch,
             shakeAmount = world.cameraShake,
             elapsedTime = world.elapsedTime,
-            walls = world.walls,
+            walls = cameraObstacles,
             dt = dt
         )
 
@@ -709,20 +726,33 @@ class ShadowWorld3DRenderer(
             rimStrength = 0.6f, rimColor = VIOLET_RIM
         )
 
-        // Sliding Iron Portcullis (sits low when locked, raised up under lintel when unlocked!)
-        val portcullisLift = if (world.lockedGateBounds == null) 3.4f else 0f
+        // Sliding Iron Portcullis (smoothly animated lift when unlocked!)
+        val portcullisLift = portcullisLiftAnim
+        val isLocked = world.lockedGateBounds != null
+        // Glowing floor threshold rune bar indicating locked (crimson) vs open (emerald/violet)
+        drawMesh(
+            mesh = boxMesh,
+            tx = gateX - 0.18f, ty = 0.06f, tz = gateZ,
+            sx = 0.42f, sy = 0.12f, sz = 3.65f,
+            r = if (isLocked) 0.95f else 0.36f,
+            g = if (isLocked) 0.18f else 0.92f,
+            b = if (isLocked) 0.24f else 0.65f,
+            emR = if (isLocked) 0.85f * pulse else 0.22f * pulse,
+            emG = if (isLocked) 0.12f else 0.82f * pulse,
+            emB = if (isLocked) 0.16f else 0.60f * pulse
+        )
         for (i in -3..3) {
             drawMesh(
                 mesh = cylMesh,
                 tx = gateX - 0.18f, ty = 3.7f + portcullisLift, tz = gateZ + i * 0.48f,
-                sx = 0.10f, sy = 4.8f, sz = 0.10f,
+                sx = 0.11f, sy = 4.9f, sz = 0.11f,
                 texId = textures.iron,
-                r = 0.48f, g = 0.46f, b = 0.55f,
-                metallic = 0.88f, roughness = 0.35f
+                r = 0.50f, g = 0.48f, b = 0.58f,
+                metallic = 0.90f, roughness = 0.30f
             )
         }
-        drawMesh(mesh = boxMesh, tx = gateX - 0.18f, ty = 2.0f + portcullisLift, tz = gateZ, sx = 0.16f, sy = 0.18f, sz = 3.45f, texId = textures.iron, r = 0.46f, g = 0.42f, b = 0.52f, metallic = 0.88f)
-        drawMesh(mesh = boxMesh, tx = gateX - 0.18f, ty = 4.2f + portcullisLift, tz = gateZ, sx = 0.16f, sy = 0.18f, sz = 3.45f, texId = textures.iron, r = 0.46f, g = 0.42f, b = 0.52f, metallic = 0.88f)
+        drawMesh(mesh = boxMesh, tx = gateX - 0.18f, ty = 2.0f + portcullisLift, tz = gateZ, sx = 0.18f, sy = 0.22f, sz = 3.55f, texId = textures.iron, r = 0.48f, g = 0.44f, b = 0.54f, metallic = 0.90f)
+        drawMesh(mesh = boxMesh, tx = gateX - 0.18f, ty = 4.2f + portcullisLift, tz = gateZ, sx = 0.18f, sy = 0.22f, sz = 3.55f, texId = textures.iron, r = 0.48f, g = 0.44f, b = 0.54f, metallic = 0.90f)
     }
 
     private fun drawRoyalThroneArchitecture(world: WorldState) {
@@ -921,17 +951,32 @@ class ShadowWorld3DRenderer(
             drawMesh(mesh = boxMesh, tx = gx, ty = 3.4f, tz = gz - 2.2f, sx = 1.6f, sy = 6.2f, sz = 1.15f, texId = textures.stoneWall, r = 0.54f, g = 0.52f, b = 0.68f, rimStrength = 0.32f, rimColor = rimColor)
             drawMesh(mesh = boxMesh, tx = gx, ty = 3.4f, tz = gz + 2.2f, sx = 1.6f, sy = 6.2f, sz = 1.15f, texId = textures.stoneWall, r = 0.54f, g = 0.52f, b = 0.68f, rimStrength = 0.32f, rimColor = rimColor)
             drawMesh(mesh = boxMesh, tx = gx, ty = 6.4f, tz = gz, sx = 1.85f, sy = 1.25f, sz = 5.8f, texId = textures.stoneWall, r = 0.58f, g = 0.55f, b = 0.70f)
-            val lift = if (world.lockedGateBounds == null) 3.4f else 0f
+            val lift = portcullisLiftAnim
+            val isLocked = world.lockedGateBounds != null
+            // Glowing doorway threshold bar showing locked vs passable state
+            drawMesh(
+                mesh = boxMesh,
+                tx = gx, ty = 0.06f, tz = gz,
+                sx = 0.46f, sy = 0.12f, sz = 3.85f,
+                r = if (isLocked) 0.95f else 0.36f,
+                g = if (isLocked) 0.18f else 0.92f,
+                b = if (isLocked) 0.24f else 0.65f,
+                emR = if (isLocked) 0.85f * pulse else 0.22f * pulse,
+                emG = if (isLocked) 0.12f else 0.82f * pulse,
+                emB = if (isLocked) 0.16f else 0.60f * pulse
+            )
             for (i in -3..3) {
                 drawMesh(
                     mesh = cylMesh,
                     tx = gx, ty = 2.6f + lift, tz = gz + i * 0.52f,
-                    sx = 0.11f, sy = 5.0f, sz = 0.11f,
+                    sx = 0.12f, sy = 5.1f, sz = 0.12f,
                     texId = textures.iron,
-                    r = 0.52f, g = 0.48f, b = 0.58f,
-                    metallic = 0.88f, roughness = 0.32f
+                    r = 0.54f, g = 0.50f, b = 0.60f,
+                    metallic = 0.90f, roughness = 0.28f
                 )
             }
+            drawMesh(mesh = boxMesh, tx = gx, ty = 1.7f + lift, tz = gz, sx = 0.20f, sy = 0.20f, sz = 3.65f, texId = textures.iron, r = 0.50f, g = 0.46f, b = 0.56f, metallic = 0.90f)
+            drawMesh(mesh = boxMesh, tx = gx, ty = 3.6f + lift, tz = gz, sx = 0.20f, sy = 0.20f, sz = 3.65f, texId = textures.iron, r = 0.50f, g = 0.46f, b = 0.56f, metallic = 0.90f)
         }
     }
 
@@ -1049,9 +1094,15 @@ class ShadowWorld3DRenderer(
         }
     }
 
+    private fun glbYawOffset(key: String): Float = when (key) {
+        "adam_master", "adam_hero", "darius" -> 180f
+        else -> 0f
+    }
+
     /**
      * Renders Adam using the user's uploaded adam_master.glb (20K tris + embedded texture)
-     * with dynamic fire-opposite cast shadow, contact AO, cloak wave accent, and live weapon switching.
+     * with corrected forward facing, dynamic stride/hip-roll/breathing/roll kinematics,
+     * 3-segment flowing cloak trailing behind his back, and synchronized 3-hit sword slash arcs.
      */
     private fun drawAdam(world: WorldState, p: PlayerState, time: Float, cam: CameraSnapshot) {
         val px = p.x * S
@@ -1061,57 +1112,116 @@ class ShadowWorld3DRenderer(
         val yawDeg = (-yawRad * 180f / PI).toFloat() + 90f
 
         val moving = p.speed > 10f
-        val strideFreq = if (p.isSprinting) 13.5f else 9.0f
-        val walkCycle = if (moving) sin(time * strideFreq) else 0f
-        val bob = if (moving) kotlin.math.abs(walkCycle) * 0.065f else sin(time * 2.2f) * 0.02f
-        val breathe = sin(time * 2.2f) * 0.025f
-        val crouchDrop = if (p.isCrouching) -0.26f else 0f
-        val hitTilt = if (p.hitFlashTimer > 0f) -14f else 0f
+        val speedNorm = (p.speed / 280f).coerceIn(0f, 1.15f)
+        val strideFreq = if (p.isSprinting) 14.5f else 9.8f
+        val phase = time * strideFreq
+        val walkSin = if (moving) sin(phase) else 0f
+        val walkCos = if (moving) cos(phase) else 0f
+        val bob = if (moving) kotlin.math.abs(walkSin) * (0.095f + speedNorm * 0.05f) else sin(time * 2.4f) * 0.022f
+        val hipRoll = if (moving) walkSin * (4.5f + speedNorm * 3.5f) else sin(time * 1.4f) * 1.2f
+        val shoulderTwist = if (moving) walkCos * (5.5f + speedNorm * 3.5f) else 0f
+        val breathe = sin(time * 2.4f) * 0.022f
+        val breathScale = if (moving) 1f else 1f + sin(time * 2.4f) * 0.018f
+        val crouchDrop = if (p.isCrouching) -0.22f else 0f
+        val hitTilt = if (p.hitFlashTimer > 0f) -18f else 0f
         val deathDrop = if (p.health <= 0f) -0.68f else 0f
         val attackActive = p.attackTimer > 0f || p.shadowStrikeTimer > 0f
+        val atkNorm = if (p.attackTimer > 0f) (1f - (p.attackTimer / 0.24f)).coerceIn(0f, 1f) else 0f
+        val attackTwist = when {
+            p.attackTimer > 0f && p.comboStep == 1 -> -36f + atkNorm * 72f
+            p.attackTimer > 0f && p.comboStep == 2 -> 36f - atkNorm * 72f
+            p.attackTimer > 0f -> (atkNorm - 0.3f) * 28f
+            else -> 0f
+        }
+        val attackLean = if (p.attackTimer > 0f) sin(atkNorm * PI.toFloat()) * 16f else 0f
+        val dodgeRollPitch = if (p.dodgeTimer > 0f) (1f - p.dodgeTimer / 0.32f) * 360f else 0f
+        val dashLean = if (p.dashTimer > 0f) 24f else 0f
+        val forwardLean = (if (p.isCrouching) 14f else speedNorm * 13f) + attackLean + dashLean + hitTilt + dodgeRollPitch
         val alpha = if (p.shadowCloakActiveTimer > 0f) 0.45f else 1.0f
-        val cloakGlow = if (p.hasCloak || p.shadowCloakActiveTimer > 0f || p.dashTimer > 0f) 0.95f else 0.42f
+        val cloakGlow = if (p.hasCloak || p.shadowCloakActiveTimer > 0f || p.dashTimer > 0f) 1.0f else 0.48f
         val baseY = py + crouchDrop + deathDrop
 
         val fwdX = cos(yawRad); val fwdZ = sin(yawRad)
         val rightX = -sin(yawRad); val rightZ = cos(yawRad)
 
         // Fire-driven dynamic cast shadow stretching away from the nearest brazier/flame!
-        drawDynamicFireShadow(world, px, pz, py, baseRadius = 1.08f, heightFactor = if (p.isCrouching) 1.35f else 2.05f, time = time)
+        drawDynamicFireShadow(world, px, pz, py, baseRadius = 1.08f, heightFactor = if (p.isCrouching) 1.35f else 2.15f, time = time)
 
-        val adamGlb = loadedGlbMeshes["adam_master"] ?: loadedGlbMeshes["adam_hero"]
+        val adamKey = if (loadedGlbMeshes.containsKey("adam_master")) "adam_master" else "adam_hero"
+        val adamGlb = loadedGlbMeshes[adamKey]
+        val charYaw = yawDeg + glbYawOffset(adamKey) + shoulderTwist + attackTwist
         if (adamGlb != null) {
-            val scaleY = if (p.isCrouching) 0.78f else 1.0f
+            val scaleY = (if (p.isCrouching) 0.78f else 1.0f) * (1f + (bob * 0.14f))
+            val scaleXZ = breathScale * (if (p.parryTimer > 0f) 1.06f else 1f)
+            // Forward attack lunge offset for lively kinetic feel
+            val lunge = if (p.attackTimer > 0f) sin(atkNorm * PI.toFloat()) * 0.28f else 0f
             drawGlbNormalized(
                 mesh = adamGlb,
-                tx = px, baseY = (baseY + bob).coerceAtLeast(py - 0.12f), tz = pz,
-                targetHeight = 1.96f * scaleY,
-                yawDeg = yawDeg,
-                rotX = hitTilt + (if (moving && p.isSprinting) 9f else 0f),
-                r = if (p.hitFlashTimer > 0f) 1.0f else 0.96f,
-                g = if (p.hitFlashTimer > 0f) 0.55f else 0.94f,
-                b = if (p.hitFlashTimer > 0f) 0.55f else 1.0f,
+                tx = px + fwdX * lunge,
+                baseY = (baseY + bob).coerceAtLeast(py - 0.10f),
+                tz = pz + fwdZ * lunge,
+                targetHeight = 1.98f * scaleY,
+                yawDeg = charYaw,
+                rotX = if (adamKey == "adam_master" || adamKey == "adam_hero") -forwardLean else forwardLean,
+                rotZ = hipRoll,
+                scaleX = scaleXZ,
+                scaleY = 1f,
+                scaleZ = scaleXZ,
+                r = if (p.hitFlashTimer > 0f) 1.0f else 0.98f,
+                g = if (p.hitFlashTimer > 0f) 0.50f else 0.95f,
+                b = if (p.hitFlashTimer > 0f) 0.50f else 1.0f,
                 a = alpha,
-                emR = if (p.shadowCloakActiveTimer > 0f) 0.35f else 0.06f,
+                emR = if (p.shadowCloakActiveTimer > 0f) 0.36f else 0.06f,
                 emG = if (p.shadowCloakActiveTimer > 0f) 0.12f else 0.02f,
-                emB = if (p.shadowCloakActiveTimer > 0f) 0.65f else 0.10f,
-                metallic = 0.58f, roughness = 0.34f,
-                rimStrength = 0.72f, rimColor = VIOLET_RIM
+                emB = if (p.shadowCloakActiveTimer > 0f) 0.68f else 0.11f,
+                metallic = 0.58f, roughness = 0.33f,
+                rimStrength = 0.76f, rimColor = VIOLET_RIM
             )
-            // Subtle glowing chest sigil + animated cape flutter aura
-            val cloakFlutter = sin(time * (if (moving) 9.5f else 3.2f)) * (if (moving) 0.16f else 0.06f)
+            // Graceful 3-segment flowing cape trailing BEHIND Adam's shoulders (never across his chest!)
+            val wave1 = sin(time * (if (moving) 11.0f else 3.2f)) * (if (moving) 0.22f else 0.06f)
+            val wave2 = sin(time * (if (moving) 11.0f else 3.2f) - 1.1f) * (if (moving) 0.32f else 0.09f)
+            val wave3 = sin(time * (if (moving) 11.0f else 3.2f) - 2.2f) * (if (moving) 0.42f else 0.12f)
+            val trail = 0.22f + speedNorm * 0.34f + (if (p.dashTimer > 0f) 0.28f else 0f)
+            val capePitch = 14f + speedNorm * 28f
+            // Upper shoulder mantle
             drawMesh(
                 mesh = boxMesh,
-                tx = px - fwdX * 0.30f, ty = baseY + 0.92f + breathe, tz = pz - fwdZ * 0.30f,
-                sx = 0.64f, sy = 1.08f, sz = 0.04f,
-                rotX = 16f + (p.speed / 280f) * 22f + cloakFlutter * 22f, rotY = yawDeg,
+                tx = px - fwdX * 0.26f, ty = baseY + 1.32f + bob, tz = pz - fwdZ * 0.26f,
+                sx = 0.48f, sy = 0.38f, sz = 0.03f,
+                rotX = capePitch * 0.55f + wave1 * 18f, rotY = yawDeg + attackTwist * 0.5f,
                 texId = textures.cloak,
-                r = 0.60f, g = 0.42f, b = 0.88f, a = alpha * 0.75f,
+                r = 0.48f, g = 0.28f, b = 0.78f, a = alpha * 0.88f,
+                emR = 0.18f * cloakGlow, emG = 0.05f * cloakGlow, emB = 0.38f * cloakGlow,
+                rimStrength = 0.58f, rimColor = VIOLET_RIM
+            )
+            // Mid flowing cloak panel
+            drawMesh(
+                mesh = boxMesh,
+                tx = px - fwdX * (0.34f + trail * 0.32f) + rightX * (wave2 * 0.14f),
+                ty = baseY + 0.94f + bob * 0.7f,
+                tz = pz - fwdZ * (0.34f + trail * 0.32f) + rightZ * (wave2 * 0.14f),
+                sx = 0.56f, sy = 0.46f, sz = 0.026f,
+                rotX = capePitch * 0.85f + wave2 * 24f, rotY = yawDeg + wave1 * 16f,
+                texId = textures.cloak,
+                r = 0.42f, g = 0.22f, b = 0.72f, a = alpha * 0.82f,
                 emR = 0.22f * cloakGlow, emG = 0.06f * cloakGlow, emB = 0.44f * cloakGlow,
                 rimStrength = 0.62f, rimColor = VIOLET_RIM
             )
+            // Lower tattered tail
+            drawMesh(
+                mesh = boxMesh,
+                tx = px - fwdX * (0.44f + trail * 0.68f) + rightX * (wave3 * 0.22f),
+                ty = baseY + 0.54f + bob * 0.4f,
+                tz = pz - fwdZ * (0.44f + trail * 0.68f) + rightZ * (wave3 * 0.22f),
+                sx = 0.64f, sy = 0.42f, sz = 0.02f,
+                rotX = capePitch * 1.15f + wave3 * 30f, rotY = yawDeg + wave2 * 22f,
+                texId = textures.cloak,
+                r = 0.36f, g = 0.18f, b = 0.66f, a = alpha * 0.66f,
+                emR = 0.26f * cloakGlow, emG = 0.07f * cloakGlow, emB = 0.50f * cloakGlow,
+                rimStrength = 0.68f, rimColor = VIOLET_RIM
+            )
         } else {
-            val legSwing = walkCycle * 0.19f
+            val legSwing = walkSin * 0.22f
             drawMesh(mesh = boxMesh, tx = px + rightX * -0.15f + fwdX * legSwing, ty = baseY + 0.42f, tz = pz + rightZ * -0.15f + fwdZ * legSwing, sx = 0.17f, sy = 0.84f, sz = 0.18f, rotY = yawDeg, texId = textures.iron, r = 0.18f, g = 0.16f, b = 0.24f, a = alpha, metallic = 0.72f, roughness = 0.38f)
             drawMesh(mesh = boxMesh, tx = px + rightX * 0.15f - fwdX * legSwing, ty = baseY + 0.42f, tz = pz + rightZ * 0.15f - fwdZ * legSwing, sx = 0.17f, sy = 0.84f, sz = 0.18f, rotY = yawDeg, texId = textures.iron, r = 0.18f, g = 0.16f, b = 0.24f, a = alpha, metallic = 0.72f, roughness = 0.38f)
             drawMesh(mesh = boxMesh, tx = px, ty = baseY + 1.18f + breathe, tz = pz, sx = 0.48f, sy = 0.72f, sz = 0.30f, rotX = hitTilt, rotY = yawDeg, texId = textures.iron, r = 0.17f, g = 0.14f, b = 0.24f, a = alpha, metallic = 0.80f, roughness = 0.32f, rimStrength = 0.55f, rimColor = VIOLET_RIM)
@@ -1120,7 +1230,7 @@ class ShadowWorld3DRenderer(
 
         val drawP = p.swordDrawProgress.coerceIn(0f, 1f)
 
-        // Equipped weapon rendered dynamically in Adam's hand/back matching WeaponCatalog!
+        // Equipped weapon rendered dynamically in Adam's right hand / back matching WeaponCatalog!
         val weapon = WeaponCatalog.byId(p.equippedWeaponId)
         val br = ((weapon.bladeHex shr 16) and 0xFF) / 255f
         val bg = ((weapon.bladeHex shr 8) and 0xFF) / 255f
@@ -1129,116 +1239,147 @@ class ShadowWorld3DRenderer(
         val gg = ((weapon.glowHex shr 8) and 0xFF) / 255f
         val gb = (weapon.glowHex and 0xFF) / 255f
         val (bladeWidth, bladeLen, isHammer, isTwin) = when (weapon.visualStyle) {
-            WeaponVisualStyle.SHORT_BLADE -> listOf(0.075f, 1.24f, 0f, 0f)
-            WeaponVisualStyle.LONG_SWORD -> listOf(0.085f, 1.56f, 0f, 0f)
-            WeaponVisualStyle.GREATSWORD -> listOf(0.14f, 1.92f, 0f, 0f)
-            WeaponVisualStyle.TWIN_DAGGER -> listOf(0.065f, 0.86f, 0f, 1f)
-            WeaponVisualStyle.SHADOW_BLADE -> listOf(0.10f, 1.66f, 0f, 0f)
-            WeaponVisualStyle.WARHAMMER -> listOf(0.09f, 1.58f, 1f, 0f)
-            WeaponVisualStyle.ECLIPSE_RELIC -> listOf(0.125f, 1.88f, 0f, 0f)
+            WeaponVisualStyle.SHORT_BLADE -> listOf(0.08f, 1.32f, 0f, 0f)
+            WeaponVisualStyle.LONG_SWORD -> listOf(0.095f, 1.66f, 0f, 0f)
+            WeaponVisualStyle.GREATSWORD -> listOf(0.15f, 2.02f, 0f, 0f)
+            WeaponVisualStyle.TWIN_DAGGER -> listOf(0.07f, 0.96f, 0f, 1f)
+            WeaponVisualStyle.SHADOW_BLADE -> listOf(0.11f, 1.78f, 0f, 0f)
+            WeaponVisualStyle.WARHAMMER -> listOf(0.10f, 1.68f, 1f, 0f)
+            WeaponVisualStyle.ECLIPSE_RELIC -> listOf(0.14f, 1.98f, 0f, 0f)
         }
         val flashBoost = (p.swordDrawFlashTimer / 0.45f).coerceIn(0f, 1f)
-        val bladeGlow = 0.85f + flashBoost * 1.15f
+        val bladeGlow = 0.95f + flashBoost * 1.35f + (if (attackActive) 0.55f else 0f)
         if (attackActive) {
-            val swingAngle = (p.attackTimer / 0.24f) * 140f - 70f
+            // Synchronized 3-hit combo blade choreography + luminous slash arc ribbon!
+            val swingAngle = when (p.comboStep) {
+                1 -> -85f + atkNorm * 170f
+                2 -> 85f - atkNorm * 170f
+                else -> (atkNorm - 0.5f) * 40f
+            }
+            val slashTiltX = if (p.comboStep == 0 || p.comboStep >= 3) -42f + atkNorm * 128f else 0f
+            val handX = px + fwdX * 0.48f + rightX * (0.28f * (if (p.comboStep == 2) -1f else 1f))
+            val handZ = pz + fwdZ * 0.48f + rightZ * (0.28f * (if (p.comboStep == 2) -1f else 1f))
+            val bladeCenterX = handX + fwdX * (bladeLen * 0.48f)
+            val bladeCenterZ = handZ + fwdZ * (bladeLen * 0.48f)
+            val bladeCenterY = baseY + 1.24f + (if (p.comboStep >= 3) 0.48f - atkNorm * 0.65f else 0f)
             drawMesh(
                 mesh = boxMesh,
-                tx = px + fwdX * (bladeLen * 0.58f), ty = baseY + 1.20f, tz = pz + fwdZ * (bladeLen * 0.58f),
-                sx = bladeWidth, sy = 0.06f, sz = bladeLen,
-                rotY = yawDeg + swingAngle,
+                tx = bladeCenterX, ty = bladeCenterY, tz = bladeCenterZ,
+                sx = bladeWidth, sy = 0.045f, sz = bladeLen,
+                rotX = slashTiltX, rotY = yawDeg + swingAngle,
                 r = br, g = bg, b = bb,
                 emR = gr * bladeGlow, emG = gg * bladeGlow, emB = gb * bladeGlow,
-                metallic = 0.92f, roughness = 0.16f
+                metallic = 0.94f, roughness = 0.14f
+            )
+            // Luminous crescent slash trail sweeping with the blade
+            drawMesh(
+                mesh = cylMesh,
+                tx = px + fwdX * 0.85f, ty = baseY + 1.22f, tz = pz + fwdZ * 0.85f,
+                sx = bladeLen * 1.48f, sy = 0.06f, sz = bladeLen * 1.48f,
+                rotY = yawDeg + swingAngle * 0.6f,
+                rotZ = if (p.comboStep == 2) -14f else if (p.comboStep >= 3) 68f else 14f,
+                r = gr, g = gg, b = gb, a = (1f - atkNorm) * 0.52f,
+                emR = gr * 1.75f, emG = gg * 1.55f, emB = gb * 1.95f,
+                depthWrite = false
             )
             if (isHammer > 0.5f) {
                 drawMesh(
                     mesh = boxMesh,
-                    tx = px + fwdX * (bladeLen * 0.92f), ty = baseY + 1.20f, tz = pz + fwdZ * (bladeLen * 0.92f),
-                    sx = 0.54f, sy = 0.34f, sz = 0.30f,
-                    rotY = yawDeg + swingAngle,
-                    r = br, g = bg, b = bb, emR = gr * 0.65f, emG = gg * 0.65f, emB = gb * 0.65f,
-                    metallic = 0.88f, roughness = 0.28f
+                    tx = handX + fwdX * (bladeLen * 0.92f), ty = bladeCenterY, tz = handZ + fwdZ * (bladeLen * 0.92f),
+                    sx = 0.56f, sy = 0.36f, sz = 0.32f,
+                    rotX = slashTiltX, rotY = yawDeg + swingAngle,
+                    r = br, g = bg, b = bb, emR = gr * 0.72f, emG = gg * 0.72f, emB = gb * 0.72f,
+                    metallic = 0.88f, roughness = 0.26f
                 )
             }
             if (isTwin > 0.5f) {
                 drawMesh(
                     mesh = boxMesh,
-                    tx = px + fwdX * 0.62f + rightX * -0.45f, ty = baseY + 1.15f, tz = pz + fwdZ * 0.62f + rightZ * -0.45f,
-                    sx = bladeWidth, sy = 0.055f, sz = bladeLen * 0.95f,
-                    rotY = yawDeg - swingAngle * 0.7f,
+                    tx = px + fwdX * 0.64f - rightX * 0.44f, ty = baseY + 1.18f, tz = pz + fwdZ * 0.64f - rightZ * 0.44f,
+                    sx = bladeWidth, sy = 0.045f, sz = bladeLen * 0.95f,
+                    rotY = yawDeg - swingAngle * 0.85f,
                     r = br, g = bg, b = bb, emR = gr * bladeGlow, emG = gg * bladeGlow, emB = gb * bladeGlow,
-                    metallic = 0.92f, roughness = 0.16f
+                    metallic = 0.94f, roughness = 0.14f
                 )
             }
+            // Ornate gold crossguard
             drawMesh(
                 mesh = boxMesh,
-                tx = px + fwdX * 0.42f, ty = baseY + 1.20f, tz = pz + fwdZ * 0.42f,
-                sx = 0.34f, sy = 0.08f, sz = 0.08f,
-                rotY = yawDeg + swingAngle,
-                r = 0.85f, g = 0.68f, b = 0.32f,
-                metallic = 0.90f, roughness = 0.24f
+                tx = handX, ty = bladeCenterY, tz = handZ,
+                sx = 0.38f, sy = 0.08f, sz = 0.09f,
+                rotX = slashTiltX, rotY = yawDeg + swingAngle,
+                r = 0.92f, g = 0.74f, b = 0.32f,
+                metallic = 0.92f, roughness = 0.22f
             )
         } else {
-            // Smooth cubic-eased interpolation: back scabbard (0) -> shoulder arc (0.5) -> ready right-hand grip (1)
+            // Smooth cubic-eased unsheathe: back scabbard (0) -> shoulder arc (0.5) -> ready right-hand grip (1)
             val eased = drawP * drawP * (3f - 2f * drawP)
-            val arcLift = sin(drawP * PI.toFloat()) * 0.68f
-            val fwdOff = -0.31f + eased * 0.92f
-            val rightOff = eased * 0.44f
-            val yOff = 1.20f + breathe + arcLift - eased * 0.10f
-            val bladeRotX = eased * 68f + sin(drawP * PI.toFloat()) * -38f
-            val bladeRotZ = -28f * (1f - eased)
+            val arcLift = sin(drawP * PI.toFloat()) * 0.72f
+            val fwdOff = -0.32f + eased * 0.86f
+            val rightOff = eased * 0.48f + (if (moving) walkSin * 0.05f * eased else 0f)
+            val yOff = 1.24f + bob * 0.85f + arcLift - eased * 0.12f
+            val bladeRotX = eased * 64f + sin(drawP * PI.toFloat()) * -42f + (if (moving) walkCos * 8f * eased else 0f)
+            val bladeRotZ = -30f * (1f - eased) + (if (moving) hipRoll * 0.8f else 0f)
             drawMesh(
                 mesh = boxMesh,
                 tx = px + fwdX * fwdOff + rightX * rightOff, ty = baseY + yOff, tz = pz + fwdZ * fwdOff + rightZ * rightOff,
-                sx = bladeWidth, sy = bladeLen, sz = 0.045f,
-                rotX = bladeRotX, rotY = yawDeg, rotZ = bladeRotZ,
+                sx = bladeWidth, sy = bladeLen, sz = 0.042f,
+                rotX = bladeRotX, rotY = yawDeg + shoulderTwist, rotZ = bladeRotZ,
                 r = br, g = bg, b = bb,
-                emR = gr * (0.55f + eased * 0.50f) * bladeGlow, emG = gg * (0.55f + eased * 0.50f) * bladeGlow, emB = gb * (0.55f + eased * 0.50f) * bladeGlow,
-                metallic = 0.92f, roughness = 0.16f
+                emR = gr * (0.58f + eased * 0.52f) * bladeGlow, emG = gg * (0.58f + eased * 0.52f) * bladeGlow, emB = gb * (0.58f + eased * 0.52f) * bladeGlow,
+                metallic = 0.94f, roughness = 0.14f
             )
             if (isHammer > 0.5f) {
                 drawMesh(
                     mesh = boxMesh,
-                    tx = px + fwdX * (fwdOff + 0.16f * eased) + rightX * rightOff, ty = baseY + yOff + (0.62f * (1f - eased)), tz = pz + fwdZ * (fwdOff + 0.16f * eased) + rightZ * rightOff,
-                    sx = 0.52f, sy = 0.30f, sz = 0.28f,
-                    rotX = bladeRotX, rotY = yawDeg, rotZ = bladeRotZ,
-                    r = br, g = bg, b = bb, emR = gr * 0.5f, emG = gg * 0.5f, emB = gb * 0.5f,
-                    metallic = 0.88f, roughness = 0.28f
+                    tx = px + fwdX * (fwdOff + 0.16f * eased) + rightX * rightOff, ty = baseY + yOff + (0.64f * (1f - eased)), tz = pz + fwdZ * (fwdOff + 0.16f * eased) + rightZ * rightOff,
+                    sx = 0.54f, sy = 0.32f, sz = 0.30f,
+                    rotX = bladeRotX, rotY = yawDeg + shoulderTwist, rotZ = bladeRotZ,
+                    r = br, g = bg, b = bb, emR = gr * 0.55f, emG = gg * 0.55f, emB = gb * 0.55f,
+                    metallic = 0.88f, roughness = 0.26f
                 )
             }
             if (isTwin > 0.5f) {
                 drawMesh(
                     mesh = boxMesh,
-                    tx = px + fwdX * fwdOff - rightX * (0.34f + eased * 0.10f), ty = baseY + yOff - 0.04f, tz = pz + fwdZ * fwdOff - rightZ * (0.34f + eased * 0.10f),
-                    sx = bladeWidth, sy = bladeLen * 0.92f, sz = 0.04f,
-                    rotX = bladeRotX, rotY = yawDeg, rotZ = -bladeRotZ,
-                    r = br, g = bg, b = bb, emR = gr * 0.72f * bladeGlow, emG = gg * 0.72f * bladeGlow, emB = gb * 0.72f * bladeGlow,
-                    metallic = 0.92f, roughness = 0.16f
+                    tx = px + fwdX * fwdOff - rightX * (0.34f + eased * 0.12f), ty = baseY + yOff - 0.04f, tz = pz + fwdZ * fwdOff - rightZ * (0.34f + eased * 0.12f),
+                    sx = bladeWidth, sy = bladeLen * 0.92f, sz = 0.038f,
+                    rotX = bladeRotX, rotY = yawDeg + shoulderTwist, rotZ = -bladeRotZ,
+                    r = br, g = bg, b = bb, emR = gr * 0.78f * bladeGlow, emG = gg * 0.78f * bladeGlow, emB = gb * 0.78f * bladeGlow,
+                    metallic = 0.94f, roughness = 0.14f
                 )
             }
-            val guardFwd = -0.32f + eased * 0.66f
-            val guardRight = -0.22f + eased * 0.64f
-            val guardY = 1.62f + breathe + arcLift * 0.72f - eased * 0.56f
+            val guardFwd = -0.34f + eased * 0.64f
+            val guardRight = -0.22f + eased * 0.68f
+            val guardY = 1.62f + bob * 0.75f + arcLift * 0.72f - eased * 0.56f
             drawMesh(
                 mesh = boxMesh,
                 tx = px + fwdX * guardFwd + rightX * guardRight, ty = baseY + guardY, tz = pz + fwdZ * guardFwd + rightZ * guardRight,
-                sx = 0.34f, sy = 0.06f, sz = 0.06f,
-                rotX = bladeRotX, rotY = yawDeg, rotZ = bladeRotZ,
-                r = 0.82f, g = 0.66f, b = 0.34f,
-                metallic = 0.90f, roughness = 0.24f
+                sx = 0.38f, sy = 0.065f, sz = 0.075f,
+                rotX = bladeRotX, rotY = yawDeg + shoulderTwist, rotZ = bladeRotZ,
+                r = 0.90f, g = 0.72f, b = 0.34f,
+                metallic = 0.92f, roughness = 0.22f
+            )
+            // Glowing hilt gem
+            drawMesh(
+                mesh = sphereMesh,
+                tx = px + fwdX * (guardFwd - 0.05f) + rightX * guardRight, ty = baseY + guardY - 0.12f, tz = pz + fwdZ * (guardFwd - 0.05f) + rightZ * guardRight,
+                sx = 0.09f, sy = 0.09f, sz = 0.09f,
+                r = gr, g = gg, b = gb, emR = gr * 1.4f, emG = gg * 1.4f, emB = gb * 1.4f
             )
         }
 
         // Violet rune unsheathe flash ring around Adam's blade/shoulders
         if (flashBoost > 0.02f) {
-            val ringScale = 0.95f + (1f - flashBoost) * 1.35f
+            val ringScale = 0.95f + (1f - flashBoost) * 1.45f
             drawMesh(
                 mesh = cylMesh,
                 tx = px + rightX * 0.18f, ty = baseY + 1.38f, tz = pz + rightZ * 0.18f,
                 sx = ringScale, sy = 0.06f, sz = ringScale,
                 rotZ = 22f,
                 r = 0.80f, g = 0.36f, b = 1.0f, a = flashBoost * 0.72f,
-                emR = 1.2f * flashBoost, emG = 0.38f * flashBoost, emB = 1.85f * flashBoost
+                emR = 1.2f * flashBoost, emG = 0.38f * flashBoost, emB = 1.85f * flashBoost,
+                depthWrite = false
             )
         }
 
@@ -1249,10 +1390,10 @@ class ShadowWorld3DRenderer(
                 tx = px, ty = baseY + 0.18f, tz = pz,
                 sx = 1.55f, sy = 0.08f, sz = 1.55f,
                 r = 0.98f, g = 0.80f, b = 0.36f, a = 0.65f,
-                emR = 0.9f, emG = 0.7f, emB = 0.2f
+                emR = 0.9f, emG = 0.7f, emB = 0.2f,
+                depthWrite = false
             )
         }
-        // Contact AO already handled inside drawDynamicFireShadow
     }
 
     private fun drawEnemy(world: WorldState, g: EnemyState, time: Float, senseActive: Boolean) {
@@ -1307,17 +1448,30 @@ class ShadowWorld3DRenderer(
                 EnemyArchetype.BOSS_DARIUS -> VIOLET_RIM
                 else -> CRIMSON_RIM
             }
-            val bob = sin(time * 2.8f) * 0.05f
+            val bossCycle = time * (if (g.telegraphTimer > 0f) 4.5f else 5.2f) + gx
+            val bob = kotlin.math.abs(sin(bossCycle)) * 0.085f
+            val swayZ = sin(bossCycle) * 3.8f
+            val leanX = when {
+                g.stunnedTimer > 0f -> -14f
+                g.bossPhase == BossAttackPhase.TELEGRAPH_SLAM || g.bossPhase == BossAttackPhase.TELEGRAPH_CLEAVE -> -16f
+                g.bossPhase == BossAttackPhase.STRIKE_CLEAVE || g.bossPhase == BossAttackPhase.STRIKE_SLAM -> 18f
+                else -> 6f
+            }
             val bossGlb = loadedGlbMeshes[bossGlbKey] ?: loadedGlbMeshes["warden_boss"]
             if (bossGlb != null) {
+                val bossYaw = yawDeg + glbYawOffset(bossGlbKey)
                 drawGlbNormalized(
                     mesh = bossGlb,
                     tx = gx, baseY = bob.coerceAtLeast(0f), tz = gz,
                     targetHeight = 2.85f * (sc / 1.48f).coerceIn(0.9f, 1.2f),
-                    yawDeg = yawDeg,
-                    r = 0.95f, g = 0.92f, b = 0.96f,
+                    yawDeg = bossYaw,
+                    rotX = if (bossGlbKey == "darius") -leanX else leanX,
+                    rotZ = swayZ,
+                    scaleX = 1f + sin(time * 2.2f) * 0.02f,
+                    scaleZ = 1f + sin(time * 2.2f) * 0.02f,
+                    r = 0.96f, g = 0.93f, b = 0.98f,
                     metallic = 0.60f, roughness = 0.32f,
-                    rimStrength = if (senseActive) 1.0f else 0.78f,
+                    rimStrength = if (senseActive) 1.0f else 0.80f,
                     rimColor = if (senseActive) VIOLET_RIM else bossRim
                 )
                 return
@@ -1345,19 +1499,38 @@ class ShadowWorld3DRenderer(
             else -> archRim
         }
         val enemyGlb = loadedGlbMeshes[enemyGlbKey] ?: loadedGlbMeshes["prison_guard"]
-        val bob = sin(time * (if (g.alertState == AlertState.CHASING) 9.2f else 2.6f) + gx) * (if (g.alertState == AlertState.CHASING) 0.06f else 0.025f)
+        val isMoving = g.alertState == AlertState.CHASING || g.alertState == AlertState.PATROL || g.alertState == AlertState.INVESTIGATING
+        val eFreq = when (g.alertState) {
+            AlertState.CHASING -> 11.2f
+            AlertState.PATROL, AlertState.INVESTIGATING -> 6.8f
+            else -> 2.4f
+        }
+        val eSin = sin(time * eFreq + gx)
+        val bob = if (isMoving) kotlin.math.abs(eSin) * (if (g.alertState == AlertState.CHASING) 0.095f else 0.055f) else eSin * 0.02f
+        val roll = if (isMoving) eSin * (if (g.alertState == AlertState.CHASING) 5.5f else 3.2f) else 0f
+        val pitch = when {
+            g.alertState == AlertState.STUNNED -> -16f
+            g.telegraphTimer > 0f -> -12f
+            g.alertState == AlertState.CHASING -> 11f
+            isMoving -> 4.5f
+            else -> 0f
+        }
         if (enemyGlb != null) {
-            val chasingTint = if (g.alertState == AlertState.CHASING) 1.0f else 0.90f
+            val chasingTint = if (g.alertState == AlertState.CHASING) 1.0f else 0.92f
             drawGlbNormalized(
                 mesh = enemyGlb,
                 tx = gx, baseY = bob.coerceAtLeast(0f), tz = gz,
                 targetHeight = targetH,
-                yawDeg = yawDeg,
+                yawDeg = yawDeg + glbYawOffset(enemyGlbKey) + (if (isMoving) cos(time * eFreq + gx) * 4.5f else 0f),
+                rotX = pitch,
+                rotZ = roll,
+                scaleX = 1f + sin(time * 2.5f + gz) * 0.015f,
+                scaleZ = 1f + sin(time * 2.5f + gz) * 0.015f,
                 r = if (g.alertState == AlertState.CHASING) 1.0f else chasingTint,
                 g = if (g.alertState == AlertState.CHASING) 0.72f else chasingTint,
                 b = if (g.alertState == AlertState.CHASING) 0.72f else 0.96f,
                 metallic = 0.56f, roughness = 0.36f,
-                rimStrength = if (senseActive) 1.05f else 0.66f,
+                rimStrength = if (senseActive) 1.05f else 0.68f,
                 rimColor = rim
             )
         } else {
@@ -1455,6 +1628,9 @@ class ShadowWorld3DRenderer(
         yawDeg: Float,
         rotX: Float = 0f,
         rotZ: Float = 0f,
+        scaleX: Float = 1f,
+        scaleY: Float = 1f,
+        scaleZ: Float = 1f,
         r: Float = 1f,
         g: Float = 1f,
         b: Float = 1f,
@@ -1478,7 +1654,7 @@ class ShadowWorld3DRenderer(
         if (yawDeg != 0f) Matrix.rotateM(modelMatrix, 0, yawDeg, 0f, 1f, 0f)
         if (rotX != 0f) Matrix.rotateM(modelMatrix, 0, rotX, 1f, 0f, 0f)
         if (rotZ != 0f) Matrix.rotateM(modelMatrix, 0, rotZ, 0f, 0f, 1f)
-        Matrix.scaleM(modelMatrix, 0, sc, sc, sc)
+        Matrix.scaleM(modelMatrix, 0, sc * scaleX, sc * scaleY, sc * scaleZ)
         Matrix.translateM(modelMatrix, 0, -mesh.centerX, -mesh.minY, -mesh.centerZ)
         Matrix.multiplyMM(mvpMatrix, 0, vpMatrix, 0, modelMatrix, 0)
 

@@ -19,10 +19,11 @@ object CollisionResolver {
         worldHeight: Float,
         obstacles: List<RectBounds>
     ): Pair<Float, Float> {
-        var rx = x.coerceIn(radius, worldWidth - radius)
-        var ry = y.coerceIn(radius, worldHeight - radius)
+        val safePad = radius + 2f
+        var rx = x.coerceIn(safePad, worldWidth - safePad)
+        var ry = y.coerceIn(safePad, worldHeight - safePad)
         // Multiple relaxation passes prevent corner pushing into adjacent walls or locked gates.
-        repeat(3) {
+        repeat(4) {
             var moved = false
             for (rect in obstacles) {
                 val closestX = rx.coerceIn(rect.left, rect.right)
@@ -34,7 +35,7 @@ object CollisionResolver {
                     moved = true
                     val dist = kotlin.math.sqrt(distSq)
                     if (dist > 1e-4f) {
-                        val push = radius - dist
+                        val push = radius - dist + 0.25f
                         rx += (dx / dist) * push
                         ry += (dy / dist) * push
                     } else {
@@ -44,16 +45,16 @@ object CollisionResolver {
                         val toBottom = rect.bottom - ry
                         val minPen = minOf(toLeft, toRight, toTop, toBottom)
                         when (minPen) {
-                            toLeft -> rx = rect.left - radius
-                            toRight -> rx = rect.right + radius
-                            toTop -> ry = rect.top - radius
-                            else -> ry = rect.bottom + radius
+                            toLeft -> rx = rect.left - radius - 0.5f
+                            toRight -> rx = rect.right + radius + 0.5f
+                            toTop -> ry = rect.top - radius - 0.5f
+                            else -> ry = rect.bottom + radius + 0.5f
                         }
                     }
                 }
             }
-            rx = rx.coerceIn(radius, worldWidth - radius)
-            ry = ry.coerceIn(radius, worldHeight - radius)
+            rx = rx.coerceIn(safePad, worldWidth - safePad)
+            ry = ry.coerceIn(safePad, worldHeight - safePad)
             if (!moved) return rx to ry
         }
         return rx to ry
@@ -72,12 +73,12 @@ object CollisionResolver {
         worldWidth: Float,
         worldHeight: Float,
         obstacles: List<RectBounds>,
-        maxStepDistance: Float = 6f
+        maxStepDistance: Float = 4f
     ): Pair<Float, Float> {
         val totalDx = targetX - startX
         val totalDy = targetY - startY
         val dist = kotlin.math.sqrt(totalDx * totalDx + totalDy * totalDy)
-        val steps = (dist / maxStepDistance.coerceAtLeast(1f)).toInt().coerceAtLeast(1).coerceAtMost(24)
+        val steps = (dist / maxStepDistance.coerceAtLeast(1f)).toInt().coerceAtLeast(1).coerceAtMost(32)
         var cx = startX
         var cy = startY
         val stepDx = totalDx / steps
