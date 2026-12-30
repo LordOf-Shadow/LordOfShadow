@@ -15,8 +15,17 @@ class GpuMesh(
     val normals: FloatBuffer,
     val uvs: FloatBuffer,
     val indices: ShortBuffer,
-    val indexCount: Int
+    val indexCount: Int,
+    val boundsMin: FloatArray = floatArrayOf(-0.5f, 0f, -0.5f),
+    val boundsMax: FloatArray = floatArrayOf(0.5f, 1f, 0.5f),
+    val embeddedTexId: Int = 0
 ) {
+    val height: Float get() = (boundsMax[1] - boundsMin[1]).coerceAtLeast(0.001f)
+    val centerX: Float get() = (boundsMin[0] + boundsMax[0]) * 0.5f
+    val centerZ: Float get() = (boundsMin[2] + boundsMax[2]) * 0.5f
+    val minY: Float get() = boundsMin[1]
+    val maxExtentXZ: Float get() = maxOf(boundsMax[0] - boundsMin[0], boundsMax[2] - boundsMin[2]).coerceAtLeast(0.001f)
+    val maxExtentAll: Float get() = maxOf(boundsMax[0] - boundsMin[0], boundsMax[1] - boundsMin[1], boundsMax[2] - boundsMin[2]).coerceAtLeast(0.001f)
     fun draw(posAttr: Int, normAttr: Int, uvAttr: Int) {
         positions.position(0)
         normals.position(0)
@@ -47,7 +56,16 @@ class GpuMesh(
             indexCount = idx.size
         )
 
-        fun fromGlb(info: GlbModelInfo): GpuMesh = fromArrays(info.positions, info.normals, info.uvs, info.indices)
+        fun fromGlb(info: GlbModelInfo, embeddedTexId: Int = 0): GpuMesh = GpuMesh(
+            positions = ByteBuffer.allocateDirect(info.positions.size * 4).order(ByteOrder.nativeOrder()).asFloatBuffer().apply { put(info.positions); position(0) },
+            normals = ByteBuffer.allocateDirect(info.normals.size * 4).order(ByteOrder.nativeOrder()).asFloatBuffer().apply { put(info.normals); position(0) },
+            uvs = ByteBuffer.allocateDirect(info.uvs.size * 4).order(ByteOrder.nativeOrder()).asFloatBuffer().apply { put(info.uvs); position(0) },
+            indices = ByteBuffer.allocateDirect(info.indices.size * 2).order(ByteOrder.nativeOrder()).asShortBuffer().apply { put(info.indices); position(0) },
+            indexCount = info.indices.size,
+            boundsMin = info.boundsMin,
+            boundsMax = info.boundsMax,
+            embeddedTexId = embeddedTexId
+        )
     }
 }
 

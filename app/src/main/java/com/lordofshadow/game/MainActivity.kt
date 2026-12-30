@@ -137,6 +137,14 @@ class MainActivity : ComponentActivity() {
                         modifier = Modifier.fillMaxSize()
                     )
                 },
+                logoContent = { logoModifier ->
+                    Image(
+                        painter = painterResource(id = R.drawable.img_game_logo),
+                        contentDescription = stringResource(id = R.string.app_name),
+                        contentScale = ContentScale.Fit,
+                        modifier = logoModifier
+                    )
+                },
                 portraitContent = {
                     Image(
                         painter = painterResource(id = R.drawable.img_adam_portrait),

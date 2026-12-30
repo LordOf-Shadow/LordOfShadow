@@ -17,7 +17,10 @@ data class GlbModelInfo(
     val positions: FloatArray,
     val normals: FloatArray,
     val uvs: FloatArray,
-    val indices: ShortArray
+    val indices: ShortArray,
+    val boundsMin: FloatArray = floatArrayOf(-0.5f, 0f, -0.5f),
+    val boundsMax: FloatArray = floatArrayOf(0.5f, 1f, 0.5f),
+    val baseColorTextureBytes: ByteArray? = null
 )
 
 object GlbAssetLoader {
@@ -299,6 +302,21 @@ object GlbAssetLoader {
             "Invalid triangle indices: $assetPath"
         }
 
+        var minX = Float.POSITIVE_INFINITY; var minY = Float.POSITIVE_INFINITY; var minZ = Float.POSITIVE_INFINITY
+        var maxX = Float.NEGATIVE_INFINITY; var maxY = Float.NEGATIVE_INFINITY; var maxZ = Float.NEGATIVE_INFINITY
+        var pi = 0
+        while (pi + 2 < positionArray.size) {
+            val vx = positionArray[pi]; val vy = positionArray[pi + 1]; val vz = positionArray[pi + 2]
+            if (vx < minX) minX = vx; if (vx > maxX) maxX = vx
+            if (vy < minY) minY = vy; if (vy > maxY) maxY = vy
+            if (vz < minZ) minZ = vz; if (vz > maxZ) maxZ = vz
+            pi += 3
+        }
+        val bMin = if (minX.isFinite()) floatArrayOf(minX, minY, minZ) else floatArrayOf(-0.5f, 0f, -0.5f)
+        val bMax = if (maxX.isFinite()) floatArrayOf(maxX, maxY, maxZ) else floatArrayOf(0.5f, 1f, 0.5f)
+
+        val texBytes = extractBaseColorTextureBytes(jsonText, bytes, binStart, binLength, views)
+
         return GlbModelInfo(
             assetPath = assetPath,
             version = version,
@@ -328,8 +346,48 @@ object GlbAssetLoader {
             positions = positionArray,
             normals = normalArray,
             uvs = uvArray,
-            indices = indexArray
+            indices = indexArray,
+            boundsMin = bMin,
+            boundsMax = bMax,
+            baseColorTextureBytes = texBytes
         )
+    }
+
+    private fun extractBaseColorTextureBytes(
+        jsonText: String,
+        glbBytes: ByteArray,
+        binStart: Int,
+        binLength: Int,
+        views: List<BufferView>
+    ): ByteArray? {
+        return try {
+            val images = readObjects(jsonText, "images")
+            if (images.isEmpty()) return null
+            val textures = readObjects(jsonText, "textures")
+            val materials = readObjects(jsonText, "materials")
+            var imageIdx = -1
+            val firstMat = materials.firstOrNull()
+            if (firstMat != null) {
+                val pbr = extractObject(firstMat, "pbrMetallicRoughness")
+                val bct = pbr?.let { extractObject(it, "baseColorTexture") }
+                val texIdx = bct?.number("index", -1) ?: -1
+                if (texIdx in textures.indices) {
+                    imageIdx = textures[texIdx].number("source", -1)
+                }
+            }
+            if (imageIdx !in images.indices) {
+                imageIdx = 0
+            }
+            val bvIdx = images[imageIdx].number("bufferView", -1)
+            val bv = views.getOrNull(bvIdx) ?: return null
+            val start = binStart + bv.offset
+            if (bv.length <= 0 || start < binStart || start.toLong() + bv.length > binStart.toLong() + binLength) {
+                return null
+            }
+            glbBytes.copyOfRange(start, start + bv.length)
+        } catch (_: Exception) {
+            null
+        }
     }
 
     private fun readAccessorFloats(

@@ -212,17 +212,22 @@ jobs:
           core/save/src/main/java/com/lordofshadow/game/save/CheckpointRepository.kt
           data/src/main/java/com/lordofshadow/data/content/ContentRepository.kt
           data/src/test/java/com/lordofshadow/data/content/ContentRepositoryTest.kt
+          domain/src/main/java/com/lordofshadow/game/gameplay/CinematicScripts.kt
           domain/src/main/java/com/lordofshadow/game/gameplay/ExtendedStagesBlueprint.kt
           domain/src/main/java/com/lordofshadow/game/gameplay/GameModels.kt
           domain/src/main/java/com/lordofshadow/game/gameplay/GameSimulation.kt
+          domain/src/main/java/com/lordofshadow/game/gameplay/MissionCatalog.kt
+          domain/src/main/java/com/lordofshadow/game/gameplay/WeaponCatalog.kt
           domain/src/main/java/com/lordofshadow/game/gameplay/WorldBlueprint.kt
           domain/src/test/java/com/lordofshadow/game/gameplay/GameSimulationTest.kt
           domain/src/test/java/com/lordofshadow/game/gameplay/TpsSystemsTest.kt
+          domain/src/test/java/com/lordofshadow/game/gameplay/UpgradeSystemsTest.kt
           feature/gameplay/src/main/java/com/lordofshadow/feature/gameplay/GameStrings.kt
           feature/gameplay/src/main/java/com/lordofshadow/feature/gameplay/LordOfShadowGameRoot.kt
           feature/gameplay/src/main/java/com/lordofshadow/feature/gameplay/ShadowTheme.kt
           feature/gameplay/src/main/java/com/lordofshadow/feature/gameplay/config/SocialLinksConfig.kt
           feature/gameplay/src/main/java/com/lordofshadow/feature/gameplay/ui/about/AboutScreen.kt
+          feature/gameplay/src/main/java/com/lordofshadow/feature/gameplay/ui/cinematic/CinematicOverlay.kt
           feature/gameplay/src/main/java/com/lordofshadow/feature/gameplay/ui/components/AnimatedBackground.kt
           feature/gameplay/src/main/java/com/lordofshadow/feature/gameplay/ui/components/FantasyButton.kt
           feature/gameplay/src/main/java/com/lordofshadow/feature/gameplay/ui/components/GameLogo.kt
@@ -242,6 +247,7 @@ jobs:
           feature/gameplay/src/main/java/com/lordofshadow/feature/gameplay/ui/settings/SettingsTabs.kt
           feature/gameplay/src/main/java/com/lordofshadow/feature/gameplay/ui/settings/SettingsWidgets.kt
           feature/gameplay/src/main/java/com/lordofshadow/feature/gameplay/ui/settings/SettingsWindow.kt
+          feature/gameplay/src/main/java/com/lordofshadow/feature/gameplay/ui/shop/WeaponShopDialog.kt
           feature/gameplay/src/main/java/com/lordofshadow/feature/gameplay/ui/theme/GameColors.kt
           feature/gameplay/src/main/java/com/lordofshadow/feature/gameplay/ui/theme/GameDimensions.kt
           feature/gameplay/src/main/java/com/lordofshadow/feature/gameplay/ui/theme/GameTheme.kt

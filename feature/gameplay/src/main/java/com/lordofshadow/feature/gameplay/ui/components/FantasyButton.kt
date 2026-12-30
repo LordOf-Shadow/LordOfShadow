@@ -209,8 +209,18 @@ fun FantasyButton(
                 )
 
                 // Side gold diamond rivets
-                drawCircle(color = GameColors.BrightGold, radius = 2.8f, center = Offset(8f, h / 2f))
-                drawCircle(color = GameColors.BrightGold, radius = 2.8f, center = Offset(w - 8f, h / 2f))
+                drawCircle(color = GameColors.BrightGold, radius = 3.0f, center = Offset(8f, h / 2f))
+                drawCircle(color = GameColors.BrightGold, radius = 3.0f, center = Offset(w - 8f, h / 2f))
+
+                // Crisp top inner metallic bevel highlight
+                drawLine(
+                    brush = Brush.horizontalGradient(
+                        colors = listOf(Color.Transparent, GameColors.BrightGold.copy(alpha = 0.40f), Color.Transparent)
+                    ),
+                    start = Offset(tipX + cornerR * 0.55f, 5.5f),
+                    end = Offset(w - tipX - cornerR * 0.55f, 5.5f),
+                    strokeWidth = 1.2f
+                )
             }
         }
 

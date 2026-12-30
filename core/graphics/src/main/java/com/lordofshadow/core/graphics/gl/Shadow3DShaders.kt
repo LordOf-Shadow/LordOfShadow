@@ -63,47 +63,48 @@ object Shadow3DShaders {
             vec3 N = normalize(vWorldNormal);
             vec3 V = normalize(uCameraPos - vWorldPos);
 
-            // Ambient sky + cool stone hemisphere fill
+            // Ambient sky + cool stone hemisphere fill with crisp base ambient occlusion near floor contact
             float hemi = N.y * 0.5 + 0.5;
-            vec3 lighting = albedo * mix(uAmbientColor * 0.55, uAmbientColor * 1.15, hemi);
+            float baseAo = mix(0.68, 1.0, smoothstep(0.0, 0.85, vWorldPos.y + abs(N.y) * 0.9));
+            vec3 lighting = albedo * mix(uAmbientColor * 0.48, uAmbientColor * 1.18, hemi) * baseAo;
 
-            // Directional moonlight with crisp specular sheen on wet cobblestones & armor
+            // Directional moonlight with crisp specular sheen on wet cobblestones, sharp stone edges & armor
             vec3 Lmoon = normalize(uMoonDir);
             float ndl = max(dot(N, Lmoon), 0.0);
             vec3 Hmoon = normalize(Lmoon + V);
-            float shininess = mix(96.0, 10.0, uRoughness);
+            float shininess = mix(118.0, 12.0, uRoughness);
             float specPow = pow(max(dot(N, Hmoon), 0.0), shininess);
-            float specStrength = mix(0.28, 0.92, uMetallic) * (1.0 - uRoughness * 0.65);
-            lighting += (albedo * ndl + uMoonColor * specPow * specStrength * 0.6) * uMoonColor;
+            float specStrength = mix(0.32, 0.98, uMetallic) * (1.0 - uRoughness * 0.62);
+            lighting += (albedo * ndl * 1.18 + uMoonColor * specPow * specStrength * 0.72) * uMoonColor;
 
-            // Dynamic flickering point lights (braziers + violet portal)
+            // Dynamic flickering point lights (braziers, fire pools & violet portal)
             for (int i = 0; i < 8; i++) {
                 if (i >= uLightCount) break;
                 vec3 toLight = uLightPos[i] - vWorldPos;
                 float dist = length(toLight);
                 vec3 L = toLight / max(dist, 0.001);
-                float atten = uLightIntensity[i] / (1.0 + 0.14 * dist + 0.048 * dist * dist);
+                float atten = uLightIntensity[i] / (1.0 + 0.12 * dist + 0.052 * dist * dist);
                 float diff = max(dot(N, L), 0.0);
                 vec3 H = normalize(L + V);
-                float pSpec = pow(max(dot(N, H), 0.0), shininess * 0.85) * specStrength;
-                lighting += (albedo * diff * 1.15 + uLightColor[i] * pSpec * 0.85) * uLightColor[i] * atten;
+                float pSpec = pow(max(dot(N, H), 0.0), shininess * 0.90) * specStrength;
+                lighting += (albedo * diff * 1.28 + uLightColor[i] * pSpec * 0.92) * uLightColor[i] * atten;
             }
 
-            // Fresnel dark-fantasy rim lighting so silhouettes read clearly in low light
-            float fresnel = pow(1.0 - max(dot(N, V), 0.0), 3.0);
-            lighting += uRimColor * fresnel * uRimStrength;
+            // Crisp Fresnel dark-fantasy rim lighting so silhouettes & armor ridges read sharply
+            float fresnel = pow(1.0 - max(dot(N, V), 0.0), 2.6);
+            lighting += uRimColor * fresnel * uRimStrength * 1.18;
 
             // Emissive runes / glowing portal / fire cores
             lighting += uEmissive;
 
-            // Atmospheric midnight fog
+            // Atmospheric midnight fog kept light near player so walls & models stay razor-sharp
             float camDist = length(uCameraPos - vWorldPos);
-            float fogFactor = clamp(1.0 - exp(-uFogDensity * camDist * camDist * 0.014), 0.0, 0.92);
+            float fogFactor = clamp(1.0 - exp(-uFogDensity * max(camDist - 7.5, 0.0) * max(camDist - 7.5, 0.0) * 0.013), 0.0, 0.90);
             vec3 finalColor = mix(lighting, uFogColor, fogFactor);
 
-            // Soft filmic tone-mapping + subtle gamma lift
-            finalColor = finalColor / (finalColor + vec3(0.72));
-            finalColor = pow(max(finalColor, vec3(0.0)), vec3(0.90));
+            // Crisp filmic tone-mapping + sharper dark-fantasy contrast curve
+            finalColor = finalColor / (finalColor + vec3(0.64));
+            finalColor = pow(max(finalColor, vec3(0.0)), vec3(0.86));
 
             gl_FragColor = vec4(finalColor, uColor.a);
         }

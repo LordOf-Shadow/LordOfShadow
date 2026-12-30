@@ -93,6 +93,7 @@ fun GameTitleIdentity(
     quote: String,
     isArabic: Boolean,
     gemPulse: Float,
+    logoContent: (@Composable (Modifier) -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
     val textDir = if (isArabic) LayoutDirection.Rtl else LayoutDirection.Ltr
@@ -100,86 +101,92 @@ fun GameTitleIdentity(
         modifier = modifier.widthIn(max = 315.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        // Winged royal crown with central purple crystal
-        Box(
-            modifier = Modifier
-                .width(196.dp)
-                .height(48.dp),
-            contentAlignment = Alignment.Center
-        ) {
-            Canvas(modifier = Modifier.matchParentSize()) {
-                val w = size.width
-                val h = size.height
-                val cx = w / 2f
-                val cy = h * 0.56f
-
-                // Left & right metallic dark-gold gothic wing flourishes
-                val leftWing = Path().apply {
-                    moveTo(cx - 18f, cy)
-                    quadraticTo(cx - 56f, cy - 2f, 12f, h * 0.14f)
-                    lineTo(28f, h * 0.68f)
-                    quadraticTo(cx - 46f, cy + 16f, cx - 18f, cy + 8f)
-                    close()
+        if (logoContent != null) {
+            Box(
+                modifier = Modifier
+                    .width(236.dp)
+                    .height(178.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Canvas(modifier = Modifier.matchParentSize()) {
+                    drawCircle(
+                        brush = Brush.radialGradient(
+                            colors = listOf(
+                                GameColors.MagicalPurple.copy(alpha = 0.28f + gemPulse * 0.22f),
+                                GameColors.ShadowViolet.copy(alpha = 0.14f),
+                                Color.Transparent
+                            ),
+                            center = Offset(size.width / 2f, size.height * 0.56f),
+                            radius = size.maxDimension * 0.52f
+                        )
+                    )
                 }
-                val rightWing = Path().apply {
-                    moveTo(cx + 18f, cy)
-                    quadraticTo(cx + 56f, cy - 2f, w - 12f, h * 0.14f)
-                    lineTo(w - 28f, h * 0.68f)
-                    quadraticTo(cx + 46f, cy + 16f, cx + 18f, cy + 8f)
-                    close()
+                logoContent(Modifier.width(228.dp).height(176.dp))
+            }
+        } else {
+            // Fallback winged royal crown with central purple crystal
+            Box(
+                modifier = Modifier
+                    .width(196.dp)
+                    .height(48.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Canvas(modifier = Modifier.matchParentSize()) {
+                    val w = size.width
+                    val h = size.height
+                    val cx = w / 2f
+                    val cy = h * 0.56f
+                    val leftWing = Path().apply {
+                        moveTo(cx - 18f, cy)
+                        quadraticTo(cx - 56f, cy - 2f, 12f, h * 0.14f)
+                        lineTo(28f, h * 0.68f)
+                        quadraticTo(cx - 46f, cy + 16f, cx - 18f, cy + 8f)
+                        close()
+                    }
+                    val rightWing = Path().apply {
+                        moveTo(cx + 18f, cy)
+                        quadraticTo(cx + 56f, cy - 2f, w - 12f, h * 0.14f)
+                        lineTo(w - 28f, h * 0.68f)
+                        quadraticTo(cx + 46f, cy + 16f, cx + 18f, cy + 8f)
+                        close()
+                    }
+                    val wingBrush = Brush.verticalGradient(listOf(GameColors.RoyalGold, GameColors.GoldDeep, GameColors.DarkPurple))
+                    drawPath(leftWing, brush = wingBrush)
+                    drawPath(rightWing, brush = wingBrush)
+                    drawPath(leftWing, color = GameColors.BrightGold.copy(alpha = 0.65f), style = Stroke(width = 1.4f))
+                    drawPath(rightWing, color = GameColors.BrightGold.copy(alpha = 0.65f), style = Stroke(width = 1.4f))
                 }
-                val wingBrush = Brush.verticalGradient(listOf(GameColors.RoyalGold, GameColors.GoldDeep, GameColors.DarkPurple))
-                drawPath(leftWing, brush = wingBrush)
-                drawPath(rightWing, brush = wingBrush)
-                drawPath(leftWing, color = GameColors.BrightGold.copy(alpha = 0.65f), style = Stroke(width = 1.4f))
-                drawPath(rightWing, color = GameColors.BrightGold.copy(alpha = 0.65f), style = Stroke(width = 1.4f))
-
-                // Crystal halo
-                drawCircle(
-                    brush = Brush.radialGradient(
-                        colors = listOf(
-                            GameColors.MagicalPurple.copy(alpha = 0.42f + gemPulse * 0.25f),
-                            Color.Transparent
-                        ),
-                        center = Offset(cx, cy - 4f),
-                        radius = 36f
-                    ),
-                    radius = 36f,
-                    center = Offset(cx, cy - 4f)
+                Icon(
+                    painter = painterResource(id = R.drawable.ic_crystal_emblem),
+                    contentDescription = null,
+                    tint = Color.Unspecified,
+                    modifier = Modifier.size(34.dp)
                 )
             }
-            Icon(
-                painter = painterResource(id = R.drawable.ic_crystal_emblem),
-                contentDescription = null,
-                tint = Color.Unspecified,
-                modifier = Modifier.size(34.dp)
-            )
-        }
-
-        // Primary English royal display title
-        Text(
-            text = subtitleEn,
-            textAlign = TextAlign.Center,
-            maxLines = 1,
-            style = MaterialTheme.typography.headlineMedium.copy(
-                fontSize = 26.sp,
-                letterSpacing = 1.8.sp,
-                fontWeight = FontWeight.ExtraBold,
-                brush = Brush.verticalGradient(
-                    colors = listOf(
-                        Color(0xFFFFF6D6),
-                        GameColors.BrightGold,
-                        GameColors.RoyalGold,
-                        GameColors.GoldDeep
+            Text(
+                text = subtitleEn,
+                textAlign = TextAlign.Center,
+                maxLines = 1,
+                style = MaterialTheme.typography.headlineMedium.copy(
+                    fontSize = 26.sp,
+                    letterSpacing = 1.8.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    brush = Brush.verticalGradient(
+                        colors = listOf(
+                            Color(0xFFFFF6D6),
+                            GameColors.BrightGold,
+                            GameColors.RoyalGold,
+                            GameColors.GoldDeep
+                        )
+                    ),
+                    shadow = Shadow(
+                        color = GameColors.ShadowViolet.copy(alpha = 0.72f),
+                        offset = Offset(0f, 3f),
+                        blurRadius = 16f
                     )
-                ),
-                shadow = Shadow(
-                    color = GameColors.ShadowViolet.copy(alpha = 0.72f),
-                    offset = Offset(0f, 3f),
-                    blurRadius = 16f
                 )
             )
-        )
+        }
 
         // Localized / Arabic subtitle right beneath ("سيد الظلال")
         if (title != subtitleEn) {

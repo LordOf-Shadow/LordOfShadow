@@ -94,6 +94,7 @@ fun AboutScreen(
     effectsEnabled: Boolean,
     reducedMotion: Boolean,
     backgroundContent: @Composable (Modifier) -> Unit,
+    logoContent: (@Composable (Modifier) -> Unit)? = null,
     onOpenSocial: (SocialPlatform) -> Unit,
     onOpenRewards: () -> Unit,
     onOpenAchievements: () -> Unit,
@@ -235,7 +236,11 @@ fun AboutScreen(
                             verticalArrangement = Arrangement.spacedBy(6.dp),
                             modifier = Modifier.widthIn(max = 460.dp)
                         ) {
-                            AboutWingedLogo(gemPulse = pulse.glowPulse)
+                            if (logoContent != null) {
+                                logoContent(Modifier.width(196.dp).height(132.dp))
+                            } else {
+                                AboutWingedLogo(gemPulse = pulse.glowPulse)
+                            }
 
                             GoldDivider(
                                 withVioletGem = true,

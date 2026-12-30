@@ -104,6 +104,7 @@ fun LordOfShadowGameRoot(
     onDialogueDuckingChanged: (Boolean) -> Unit = {},
     backgroundContent: @Composable (Modifier) -> Unit = { Box(it.background(ShadowColors.Obsidian)) },
     emblemContent: @Composable () -> Unit,
+    logoContent: (@Composable (Modifier) -> Unit)? = null,
     portraitContent: @Composable () -> Unit = emblemContent,
     characterPortraitContent: @Composable (String) -> Unit = { portraitContent() },
     cutoutPortraitContent: @Composable (speakerId: String, modifier: Modifier) -> Unit = { _, _ -> },
@@ -339,6 +340,7 @@ fun LordOfShadowGameRoot(
                         effectsEnabled = settings.effectsEnabled,
                         reducedMotion = settings.reducedMotion,
                         backgroundContent = backgroundContent,
+                        logoContent = logoContent,
                         onStartGame = {
                             onAudioCue(AudioCue.SFX_UI_SELECT)
                             if (hasSavedCheckpoint) {
@@ -620,6 +622,7 @@ fun LordOfShadowGameRoot(
                         effectsEnabled = settings.effectsEnabled,
                         reducedMotion = settings.reducedMotion,
                         backgroundContent = backgroundContent,
+                        logoContent = logoContent,
                         onOpenSocial = openSocial,
                         onOpenRewards = {
                             onAudioCue(AudioCue.SFX_UI_SELECT)

@@ -25,6 +25,10 @@ class ShadowProceduralTextures {
         private set
     var cloak: Int = 0
         private set
+    var shadowDisc: Int = 0
+        private set
+    var fireGlow: Int = 0
+        private set
 
     fun initialize() {
         cobblestone = uploadBitmap(createCobblestoneBitmap())
@@ -33,12 +37,14 @@ class ShadowProceduralTextures {
         iron = uploadBitmap(createIronBitmap())
         banner = uploadBitmap(createBannerBitmap(), repeat = false)
         cloak = uploadBitmap(createCloakBitmap(), repeat = false)
+        shadowDisc = uploadBitmap(createShadowDiscBitmap(), repeat = false)
+        fireGlow = uploadBitmap(createFireGlowBitmap(), repeat = false)
     }
 
     fun release() {
-        val ids = intArrayOf(cobblestone, stoneWall, wood, iron, banner, cloak).filter { it != 0 }.toIntArray()
+        val ids = intArrayOf(cobblestone, stoneWall, wood, iron, banner, cloak, shadowDisc, fireGlow).filter { it != 0 }.toIntArray()
         if (ids.isNotEmpty()) GLES20.glDeleteTextures(ids.size, ids, 0)
-        cobblestone = 0; stoneWall = 0; wood = 0; iron = 0; banner = 0; cloak = 0
+        cobblestone = 0; stoneWall = 0; wood = 0; iron = 0; banner = 0; cloak = 0; shadowDisc = 0; fireGlow = 0
     }
 
     private fun uploadBitmap(bmp: Bitmap, repeat: Boolean = true): Int {
@@ -58,11 +64,11 @@ class ShadowProceduralTextures {
     }
 
     private fun createCobblestoneBitmap(): Bitmap {
-        val size = 256
+        val size = 512
         val bmp = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bmp)
-        // Wet mortar base
-        canvas.drawColor(Color.rgb(20, 20, 32))
+        // Deep crisp wet mortar base
+        canvas.drawColor(Color.rgb(12, 12, 20))
         val rng = Random(42)
         val p = Paint(Paint.ANTI_ALIAS_FLAG)
         val rows = 8
@@ -72,47 +78,86 @@ class ShadowProceduralTextures {
         for (r in 0 until rows) {
             val offset = if (r % 2 == 0) 0f else cw * 0.5f
             for (c in -1..cols) {
-                val x0 = c * cw + offset + 3f
-                val y0 = r * rh + 3f
-                val x1 = x0 + cw - 6f
-                val y1 = y0 + rh - 6f
-                val v = 54 + rng.nextInt(32)
+                val x0 = c * cw + offset + 4f
+                val y0 = r * rh + 4f
+                val x1 = x0 + cw - 8f
+                val y1 = y0 + rh - 8f
+                val v = 50 + rng.nextInt(40)
                 val violetHint = rng.nextInt(14)
                 p.style = Paint.Style.FILL
                 p.color = Color.rgb(v, v + 2, v + 14 + violetHint)
-                canvas.drawRoundRect(x0, y0, x1, y1, 6f, 6f, p)
-                // Wet specular edge bevel
+                canvas.drawRoundRect(x0, y0, x1, y1, 5f, 5f, p)
+                // Surface micro-grit
+                for (g in 0 until 8) {
+                    val gv = (v - 18 + rng.nextInt(38)).coerceIn(22, 130)
+                    p.color = Color.argb(85, gv, gv, gv + 10)
+                    val gx = x0 + 6f + rng.nextFloat() * (cw - 20f)
+                    val gy = y0 + 6f + rng.nextFloat() * (rh - 20f)
+                    canvas.drawRect(gx, gy, gx + 4f + rng.nextFloat() * 10f, gy + 2f + rng.nextFloat() * 5f, p)
+                }
+                // Sharp top/left wet bevel & bottom/right occlusion shadow edge
                 p.style = Paint.Style.STROKE
-                p.strokeWidth = 1.6f
-                p.color = Color.rgb(v + 30, v + 32, v + 46)
-                canvas.drawRoundRect(x0 + 1f, y0 + 1f, x1 - 1f, y1 - 1f, 5f, 5f, p)
+                p.strokeWidth = 2.6f
+                p.color = Color.rgb((v + 42).coerceAtMost(210), (v + 44).coerceAtMost(215), (v + 60).coerceAtMost(230))
+                canvas.drawLine(x0 + 2f, y0 + 2f, x1 - 2f, y0 + 2f, p)
+                canvas.drawLine(x0 + 2f, y0 + 2f, x0 + 2f, y1 - 2f, p)
+                p.color = Color.rgb((v - 28).coerceAtLeast(8), (v - 28).coerceAtLeast(8), (v - 20).coerceAtLeast(10))
+                canvas.drawLine(x0 + 2f, y1 - 2f, x1 - 2f, y1 - 2f, p)
+                canvas.drawLine(x1 - 2f, y0 + 2f, x1 - 2f, y1 - 2f, p)
             }
         }
         return bmp
     }
 
     private fun createStoneWallBitmap(): Bitmap {
-        val size = 256
+        val size = 512
         val bmp = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bmp)
-        canvas.drawColor(Color.rgb(18, 17, 25))
+        // Deep razor-sharp mortar trenches
+        canvas.drawColor(Color.rgb(9, 8, 14))
         val rng = Random(108)
         val p = Paint()
         val rows = 8
         val rh = size.toFloat() / rows
         for (r in 0 until rows) {
-            var x = if (r % 2 == 0) 0f else -28f
+            var x = if (r % 2 == 0) 0f else -54f
             while (x < size) {
-                val w = 48f + rng.nextInt(34)
-                val shade = 52 + rng.nextInt(28)
+                val w = 96f + rng.nextInt(68)
+                val shade = 52 + rng.nextInt(42)
+                val x0 = x + 3.5f
+                val y0 = r * rh + 3.5f
+                val x1 = x + w - 3.5f
+                val y1 = (r + 1) * rh - 3.5f
                 p.style = Paint.Style.FILL
-                p.color = Color.rgb(shade, shade + 1, shade + 11)
-                canvas.drawRect(x + 2f, r * rh + 2f, x + w - 2f, (r + 1) * rh - 2f, p)
-                // Subtle grime highlight
+                p.color = Color.rgb(shade, shade + 2, shade + 12)
+                canvas.drawRect(x0, y0, x1, y1, p)
+                // Chiseled stone grain & fracture flecks
+                for (g in 0 until 12) {
+                    val gv = (shade - 22 + rng.nextInt(48)).coerceIn(18, 145)
+                    p.color = Color.argb(90, gv, gv, gv + 8)
+                    val gx = x0 + 4f + rng.nextFloat() * ((x1 - x0 - 14f).coerceAtLeast(4f))
+                    val gy = y0 + 4f + rng.nextFloat() * ((y1 - y0 - 10f).coerceAtLeast(4f))
+                    canvas.drawRect(gx, gy, gx + 5f + rng.nextFloat() * 14f, gy + 2f + rng.nextFloat() * 4f, p)
+                }
+                // Optional crisp vertical crack
+                if (rng.nextFloat() < 0.25f && x1 - x0 > 32f) {
+                    p.color = Color.rgb(16, 15, 22)
+                    p.strokeWidth = 2.0f
+                    val cx = x0 + (x1 - x0) * (0.3f + rng.nextFloat() * 0.4f)
+                    canvas.drawLine(cx, y0 + 2f, cx + 6f, (y0 + y1) * 0.5f, p)
+                    canvas.drawLine(cx + 6f, (y0 + y1) * 0.5f, cx - 2f, y1 - 3f, p)
+                }
+                // Sharp top/left chiseled highlight bevel
                 p.style = Paint.Style.STROKE
-                p.strokeWidth = 1.5f
-                p.color = Color.rgb(shade + 20, shade + 20, shade + 28)
-                canvas.drawLine(x + 3f, r * rh + 3f, x + w - 3f, r * rh + 3f, p)
+                p.strokeWidth = 2.8f
+                p.color = Color.rgb((shade + 48).coerceAtMost(220), (shade + 49).coerceAtMost(224), (shade + 60).coerceAtMost(236))
+                canvas.drawLine(x0 + 1f, y0 + 1.5f, x1 - 1f, y0 + 1.5f, p)
+                canvas.drawLine(x0 + 1.5f, y0 + 1f, x0 + 1.5f, y1 - 1f, p)
+                // Dark recessed bottom/right edge for crisp 3D depth
+                p.strokeWidth = 3.2f
+                p.color = Color.rgb(14, 13, 20)
+                canvas.drawLine(x0 + 1f, y1 - 1.5f, x1 - 1f, y1 - 1.5f, p)
+                canvas.drawLine(x1 - 1.5f, y0 + 1f, x1 - 1.5f, y1 - 1f, p)
                 x += w
             }
         }
@@ -215,6 +260,36 @@ class ShadowProceduralTextures {
         canvas.drawLine(64f, 76f, 84f, 108f, p)
         canvas.drawLine(44f, 108f, 64f, 122f, p)
         canvas.drawLine(84f, 108f, 64f, 122f, p)
+        return bmp
+    }
+
+    private fun createShadowDiscBitmap(): Bitmap {
+        val size = 128
+        val bmp = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bmp)
+        val p = Paint(Paint.ANTI_ALIAS_FLAG)
+        p.shader = android.graphics.RadialGradient(
+            size * 0.5f, size * 0.5f, size * 0.5f,
+            intArrayOf(Color.argb(235, 0, 0, 0), Color.argb(175, 0, 0, 0), Color.argb(55, 0, 0, 0), Color.argb(0, 0, 0, 0)),
+            floatArrayOf(0f, 0.42f, 0.78f, 1f),
+            android.graphics.Shader.TileMode.CLAMP
+        )
+        canvas.drawCircle(size * 0.5f, size * 0.5f, size * 0.5f, p)
+        return bmp
+    }
+
+    private fun createFireGlowBitmap(): Bitmap {
+        val size = 128
+        val bmp = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bmp)
+        val p = Paint(Paint.ANTI_ALIAS_FLAG)
+        p.shader = android.graphics.RadialGradient(
+            size * 0.5f, size * 0.5f, size * 0.5f,
+            intArrayOf(Color.argb(220, 255, 210, 130), Color.argb(120, 255, 118, 28), Color.argb(0, 255, 60, 0)),
+            floatArrayOf(0f, 0.45f, 1f),
+            android.graphics.Shader.TileMode.CLAMP
+        )
+        canvas.drawCircle(size * 0.5f, size * 0.5f, size * 0.5f, p)
         return bmp
     }
 }

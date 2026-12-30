@@ -41,6 +41,7 @@ fun MainMenuScreen(
     effectsEnabled: Boolean,
     reducedMotion: Boolean,
     backgroundContent: @Composable (Modifier) -> Unit,
+    logoContent: (@Composable (Modifier) -> Unit)? = null,
     onStartGame: () -> Unit,
     onContinue: () -> Unit,
     onOpenStory: () -> Unit,
@@ -151,14 +152,15 @@ fun MainMenuScreen(
                         slideInHorizontally(tween(enterMs, delayMillis = if (reducedMotion) 0 else 100, easing = MenuMotion.EaseCinematic)) { 40 },
                     modifier = Modifier
                         .align(Alignment.CenterEnd)
-                        .padding(top = 18.dp, end = 6.dp)
+                        .padding(top = 12.dp, end = 6.dp)
                 ) {
                     GameTitleIdentity(
                         title = strings.title,
                         subtitleEn = "LORD OF SHADOW",
                         quote = strings.quoteText,
                         isArabic = isArabic,
-                        gemPulse = pulse.glowPulse
+                        gemPulse = pulse.glowPulse,
+                        logoContent = logoContent
                     )
                 }
 
