@@ -52,6 +52,43 @@ object GameSimulation {
 
         // Player timers & energy regen
         var p = current.player
+
+        // Adam Death Sequence: locks controls/combat/footsteps and plays music_Fall_Adam.mp3 ONCE before CAUGHT UI
+        if (p.deathCinematicTriggered || p.health <= 0f) {
+            val triggerNow = !p.deathCinematicTriggered
+            val nextDeathTimer = if (triggerNow) 3.2f else (p.deathSequenceTimer - dt).coerceAtLeast(0f)
+            if (triggerNow) {
+                events += AudioCue.ADAM_DEATH_MUSIC
+            }
+            val nextPlayer = p.copy(
+                speed = 0f,
+                isSprinting = false,
+                deathSequenceTimer = nextDeathTimer,
+                deathCinematicTriggered = true,
+                animState = com.lordofshadow.core.animation.CharacterAnimState.DEATH
+            )
+            val nextMode = if (!triggerNow && nextDeathTimer <= 0f) GameScreenMode.CAUGHT else current.screenMode
+            val nextFloats = current.floatingTexts.mapNotNull { ft ->
+                val rem = ft.remainingSeconds - dt
+                if (rem > 0f) ft.copy(y = ft.y - dt * 28f, remainingSeconds = rem) else null
+            }
+            val nextSlashes = current.slashArcs.mapNotNull { s ->
+                val na = s.alpha - dt * 4.5f
+                if (na > 0f) s.copy(alpha = na) else null
+            }
+            return SimulationResult(
+                state = current.copy(
+                    screenMode = nextMode,
+                    player = nextPlayer,
+                    slashArcs = nextSlashes,
+                    floatingTexts = nextFloats,
+                    elapsedTime = current.elapsedTime + dt,
+                    cameraShake = (current.cameraShake - dt * 2.2f).coerceAtLeast(0f),
+                    activeMusicCue = if (triggerNow) AudioCue.ADAM_DEATH_MUSIC else current.activeMusicCue
+                ),
+                events = events
+            )
+        }
         val attackTimer = (p.attackTimer - dt).coerceAtLeast(0f)
         val attackCooldown = (p.attackCooldown - dt).coerceAtLeast(0f)
         val comboWindowTimer = (p.comboWindowTimer - dt).coerceAtLeast(0f)
@@ -126,6 +163,7 @@ object GameSimulation {
                 else -> 0f
             }
         } else 0f
+        val onWaterNow = isOnWaterSurface(resolvedX, resolvedY, current.biomeProps)
         val isAirborne = p.yHeight > targetHeight + 0.01f || p.verticalVelocity > 0f
         val nextVertVel: Float
         val nextYHeight: Float
@@ -135,7 +173,7 @@ object GameSimulation {
             if (integratedY <= targetHeight) {
                 if (p.verticalVelocity < -1.5f) {
                     landingSquash = 1.0f
-                    events += AudioCue.SFX_FOOTSTEP_STONE
+                    events += if (onWaterNow) AudioCue.SFX_FOOTSTEP_WATER else AudioCue.SFX_FOOTSTEP_STONE
                 }
                 nextYHeight = targetHeight
                 nextVertVel = 0f
@@ -149,11 +187,13 @@ object GameSimulation {
         }
 
         var stepTimer = p.stepTimer - dt
-        if (!isAirborne && actualSpeed > 35f && !p.isCrouching && dashTimer <= 0f && dodgeTimer <= 0f && stepTimer <= 0f) {
+        if (!isAirborne && actualSpeed > 35f && !p.isCrouching && dashTimer <= 0f && dodgeTimer <= 0f && p.health > 0f && !p.deathCinematicTriggered && stepTimer <= 0f) {
             stepTimer = if (sprinting) 0.25f else 0.34f
-            events += when (current.region) {
-                GameRegion.CRYPT, GameRegion.DROWNED_MINES, GameRegion.ROYAL_THRONE, GameRegion.PRISON -> AudioCue.SFX_FOOTSTEP_STONE
-                GameRegion.SHROUDED_FOREST, GameRegion.ROAD_OF_BANNERS -> AudioCue.SFX_FOOTSTEP_GRASS
+            events += when {
+                onWaterNow -> AudioCue.SFX_FOOTSTEP_WATER
+                current.region == GameRegion.CRYPT || current.region == GameRegion.DROWNED_MINES ||
+                    current.region == GameRegion.ROYAL_THRONE || current.region == GameRegion.PRISON -> AudioCue.SFX_FOOTSTEP_STONE
+                current.region == GameRegion.SHROUDED_FOREST || current.region == GameRegion.ROAD_OF_BANNERS -> AudioCue.SFX_FOOTSTEP_GRASS
                 else -> AudioCue.SFX_FOOTSTEP
             }
         }
@@ -338,7 +378,7 @@ object GameSimulation {
                         if (bTimer <= 0f) {
                             bPhase = BossAttackPhase.STRIKE_CLEAVE
                             bTimer = 0.16f
-                            if (dist < g.archetype.attackRange + 8f) {
+                            if (dist < g.archetype.attackRange + 8f && CollisionResolver.hasLineOfSight(g.x, g.y, p.x, p.y, obstacles)) {
                                 if (p.parryTimer > 0f) {
                                     parriedThisFrame = true
                                     stunned = 2.1f
@@ -371,7 +411,7 @@ object GameSimulation {
                             bTimer = 0.22f
                             newRipples += NoiseRipple(g.x, g.y, 26f, 1.0f, isDanger = true)
                             events += AudioCue.SFX_SHADOW_MAGIC
-                            if (dist < 138f && p.invulnTimer <= 0f) {
+                            if (dist < 138f && p.invulnTimer <= 0f && CollisionResolver.hasLineOfSight(g.x, g.y, p.x, p.y, obstacles)) {
                                 if (p.parryTimer > 0f) {
                                     parriedThisFrame = true
                                     stunned = 1.6f
@@ -515,12 +555,12 @@ object GameSimulation {
             var telegraph = (g.telegraphTimer - dt).coerceAtLeast(0f)
             var stunned = g.stunnedTimer
             val atkReach = g.archetype.attackRange
-            if (alert == AlertState.CHASING && perception.distanceToTarget < atkReach && attackCd <= 0f) {
+            if (alert == AlertState.CHASING && los && perception.distanceToTarget < atkReach && attackCd <= 0f) {
                 if (telegraph <= 0f) {
                     telegraph = if (g.archetype.isRanged) 0.62f else 0.42f
                 }
             }
-            if (telegraph > 0f && telegraph - dt <= 0f && perception.distanceToTarget < atkReach + 16f) {
+            if (telegraph > 0f && telegraph - dt <= 0f && los && perception.distanceToTarget < atkReach + 16f) {
                 attackCd = if (g.archetype.isRanged) 1.75f else 1.25f
                 if (p.parryTimer > 0f) {
                     parriedThisFrame = true
@@ -564,7 +604,15 @@ object GameSimulation {
 
         if (hitDamage > 0f) {
             val newHealth = (p.health - hitDamage).coerceAtLeast(0f)
-            p = p.copy(health = newHealth, invulnTimer = 0.85f, hitFlashTimer = 0.28f)
+            val triggerDeathNow = newHealth <= 0f && !p.deathCinematicTriggered
+            p = p.copy(
+                health = newHealth,
+                invulnTimer = 0.85f,
+                hitFlashTimer = 0.28f,
+                deathSequenceTimer = if (triggerDeathNow) 3.2f else p.deathSequenceTimer,
+                deathCinematicTriggered = p.deathCinematicTriggered || triggerDeathNow,
+                animState = if (newHealth <= 0f) com.lordofshadow.core.animation.CharacterAnimState.DEATH else p.animState
+            )
             spawnedFloats += FloatingText(
                 nextFloatId++,
                 "-${hitDamage.toInt()}",
@@ -573,8 +621,8 @@ object GameSimulation {
                 0.85f,
                 isCritical = true
             )
-            if (newHealth <= 0f) {
-                playerCaught = true
+            if (triggerDeathNow) {
+                events += AudioCue.ADAM_DEATH_MUSIC
             }
         }
 
@@ -672,6 +720,7 @@ object GameSimulation {
         // Determine dynamic music & ambient cue per biome
         val liveActiveBoss = updatedGuards.firstOrNull { it.isBoss && it.alive }
         val desiredMusic = when {
+            p.deathCinematicTriggered || p.health <= 0f -> AudioCue.ADAM_DEATH_MUSIC
             bossActive && liveActiveBoss != null -> bossMusicCueFor(liveActiveBoss.archetype)
             anyChasing -> AudioCue.COMBAT_MUSIC
             p.isCrouching -> AudioCue.STEALTH_MUSIC
@@ -688,10 +737,10 @@ object GameSimulation {
             else -> current.region.defaultAmbient
         }
 
-        if (desiredMusic != current.activeMusicCue) events += desiredMusic
+        if (desiredMusic != current.activeMusicCue && desiredMusic != AudioCue.ADAM_DEATH_MUSIC) events += desiredMusic
         if (desiredAmbient != current.activeAmbientCue) events += desiredAmbient
 
-        val screenMode = if (playerCaught) GameScreenMode.CAUGHT else current.screenMode
+        val screenMode = if (playerCaught && !p.deathCinematicTriggered) GameScreenMode.CAUGHT else current.screenMode
         val cameraShake = (current.cameraShake - dt * 2.5f).coerceAtLeast(0f)
             .let {
                 when {
@@ -727,7 +776,7 @@ object GameSimulation {
     }
 
     fun toggleStealth(current: WorldState): SimulationResult {
-        if (current.screenMode != GameScreenMode.PLAYING) return SimulationResult(current)
+        if (current.screenMode != GameScreenMode.PLAYING || current.player.health <= 0f || current.player.deathCinematicTriggered) return SimulationResult(current)
         val nextCrouch = !current.player.isCrouching
         return SimulationResult(
             state = current.copy(player = current.player.copy(isCrouching = nextCrouch)),
@@ -736,7 +785,7 @@ object GameSimulation {
     }
 
     fun triggerJump(current: WorldState): SimulationResult {
-        if (current.screenMode != GameScreenMode.PLAYING) return SimulationResult(current)
+        if (current.screenMode != GameScreenMode.PLAYING || current.player.health <= 0f || current.player.deathCinematicTriggered) return SimulationResult(current)
         val p = current.player
         val groundHeight = if (current.region == GameRegion.PRISON && p.y in 350f..520f) {
             when {
@@ -774,8 +823,30 @@ object GameSimulation {
         else -> 3.2f
     }
 
+    /** Returns true only when the character stands over a shallow water pool or fountain basin. */
+    fun isOnWaterSurface(x: Float, y: Float, props: List<BiomeProp>): Boolean {
+        for (prop in props) {
+            when (prop.kind) {
+                BiomePropKind.WATER_POOL -> {
+                    val r = 95f * prop.scale
+                    val dx = x - prop.x
+                    val dy = y - prop.y
+                    if (dx * dx + dy * dy <= r * r) return true
+                }
+                BiomePropKind.FOUNTAIN -> {
+                    val r = 88f * prop.scale
+                    val dx = x - prop.x
+                    val dy = y - prop.y
+                    if (dx * dx + dy * dy <= r * r) return true
+                }
+                else -> Unit
+            }
+        }
+        return false
+    }
+
     fun triggerParry(current: WorldState): SimulationResult {
-        if (current.screenMode != GameScreenMode.PLAYING) return SimulationResult(current)
+        if (current.screenMode != GameScreenMode.PLAYING || current.player.health <= 0f || current.player.deathCinematicTriggered) return SimulationResult(current)
         val p = current.player
         if (p.parryCooldown > 0f || p.energy < 14f) return SimulationResult(current)
         val drawFlash = if (p.swordDrawProgress < 0.2f) 0.45f else p.swordDrawFlashTimer
@@ -796,7 +867,7 @@ object GameSimulation {
     }
 
     fun triggerDistract(current: WorldState, language: GameLanguage = GameLanguage.AR): SimulationResult {
-        if (current.screenMode != GameScreenMode.PLAYING) return SimulationResult(current)
+        if (current.screenMode != GameScreenMode.PLAYING || current.player.health <= 0f || current.player.deathCinematicTriggered) return SimulationResult(current)
         if (current.distractCooldown > 0f || current.distractCharges <= 0) return SimulationResult(current)
         val isAr = language == GameLanguage.AR
         val p = current.player
@@ -827,10 +898,11 @@ object GameSimulation {
     }
 
     fun triggerStrike(current: WorldState, language: GameLanguage = GameLanguage.AR): SimulationResult {
-        if (current.screenMode != GameScreenMode.PLAYING) return SimulationResult(current)
+        if (current.screenMode != GameScreenMode.PLAYING || current.player.health <= 0f || current.player.deathCinematicTriggered) return SimulationResult(current)
         val isAr = language == GameLanguage.AR
         val p = current.player
         if (p.attackCooldown > 0f) return SimulationResult(current)
+        val obstacles = if (current.lockedGateBounds != null) current.walls + current.lockedGateBounds else current.walls
 
         val weapon = WeaponCatalog.byId(p.equippedWeaponId)
         val wStats = WeaponCatalog.statsFor(weapon, p.weaponUpgrades[weapon.id] ?: 0)
@@ -858,7 +930,7 @@ object GameSimulation {
             val dist = sqrt(dx * dx + dy * dy)
             val isBehind = g.alertState != AlertState.CHASING && p.isCrouching && !g.isBoss
             val isPunish = g.stunnedTimer > 0f || g.bossPhase == BossAttackPhase.RECOVER
-            if (dist <= reach) {
+            if (dist <= reach && CollisionResolver.hasLineOfSight(p.x, p.y, g.x, g.y, obstacles)) {
                 hitAny = true
                 if (g.archetype.isHeavy) hitArmored = true
                 if (g.archetype == EnemyArchetype.BOSS_SHADOW_DRAGON) hitDragon = true
@@ -903,6 +975,8 @@ object GameSimulation {
         val events = mutableListOf(AudioCue.SFX_SWORD_SWING)
         val isHeavyWeapon = weapon.visualStyle == WeaponVisualStyle.GREATSWORD || weapon.visualStyle == WeaponVisualStyle.WARHAMMER
         if (hitAny) {
+            // Verified Saif's_voice.mp3 metallic clash plays ONLY on confirmed target contact!
+            events += AudioCue.SFX_SWORD_CLASH_IMPACT
             events += when {
                 weapon.id == "lord_of_shadow_sovereign" -> AudioCue.SFX_SHADOW_EXPLOSION
                 nextCombo == 2 || isHeavyWeapon -> AudioCue.SFX_HEAVY_SWORD_HIT
@@ -1063,7 +1137,7 @@ object GameSimulation {
     }
 
     fun triggerDash(current: WorldState, language: GameLanguage = GameLanguage.AR): SimulationResult {
-        if (current.screenMode != GameScreenMode.PLAYING) return SimulationResult(current)
+        if (current.screenMode != GameScreenMode.PLAYING || current.player.health <= 0f || current.player.deathCinematicTriggered) return SimulationResult(current)
         val p = current.player
         if (p.dashCooldown > 0f) return SimulationResult(current)
 
@@ -1111,7 +1185,7 @@ object GameSimulation {
     }
 
     fun triggerInteract(current: WorldState, language: GameLanguage = GameLanguage.AR): SimulationResult {
-        if (current.screenMode != GameScreenMode.PLAYING) return SimulationResult(current)
+        if (current.screenMode != GameScreenMode.PLAYING || current.player.health <= 0f || current.player.deathCinematicTriggered) return SimulationResult(current)
         val isAr = language == GameLanguage.AR
         val p = current.player
         val playerPos = Vec2(p.x, p.y)
@@ -1398,9 +1472,10 @@ object GameSimulation {
     }
 
     fun triggerShadowStrike(current: WorldState, language: GameLanguage = GameLanguage.AR): SimulationResult {
-        if (current.screenMode != GameScreenMode.PLAYING) return SimulationResult(current)
+        if (current.screenMode != GameScreenMode.PLAYING || current.player.health <= 0f || current.player.deathCinematicTriggered) return SimulationResult(current)
         val p = current.player
         if (p.shadowStrikeCooldown > 0f || p.energy < 30f) return SimulationResult(current)
+        val obstacles = if (current.lockedGateBounds != null) current.walls + current.lockedGateBounds else current.walls
         val isAr = language == GameLanguage.AR
         val reach = 175f
         var hitAny = false
@@ -1420,7 +1495,7 @@ object GameSimulation {
         val newGuards = current.guards.map { g ->
             if (!g.alive) return@map g
             val dist = Vec2(p.x, p.y).distanceTo(Vec2(g.x, g.y))
-            if (dist <= reach) {
+            if (dist <= reach && CollisionResolver.hasLineOfSight(p.x, p.y, g.x, g.y, obstacles)) {
                 hitAny = true
                 val nh = (g.health - dmg).coerceAtLeast(0f)
                 val dead = nh <= 0f
@@ -1467,7 +1542,10 @@ object GameSimulation {
             level = if (bossJustDefeated) p.level + 1 else p.level
         )
         val events = mutableListOf(if (cloneBonus) AudioCue.SFX_SHADOW_EXPLOSION else AudioCue.SFX_SHADOW_MAGIC)
-        if (hitAny) events += AudioCue.SFX_HEAVY_SWORD_HIT
+        if (hitAny) {
+            events += AudioCue.SFX_SWORD_CLASH_IMPACT
+            events += AudioCue.SFX_HEAVY_SWORD_HIT
+        }
         if (bossJustDefeated) {
             events += if ("boss_darius" in newlyDefeatedBosses) AudioCue.ENDING_MUSIC else AudioCue.RESTORE_EXPLORATION_MUSIC
         }
@@ -1513,7 +1591,7 @@ object GameSimulation {
     }
 
     fun triggerShadowCloak(current: WorldState, language: GameLanguage = GameLanguage.AR): SimulationResult {
-        if (current.screenMode != GameScreenMode.PLAYING) return SimulationResult(current)
+        if (current.screenMode != GameScreenMode.PLAYING || current.player.health <= 0f || current.player.deathCinematicTriggered) return SimulationResult(current)
         val p = current.player
         if (p.shadowCloakCooldown > 0f || p.energy < 24f) return SimulationResult(current)
         val isAr = language == GameLanguage.AR
@@ -1537,7 +1615,7 @@ object GameSimulation {
     }
 
     fun triggerShadowDetection(current: WorldState): SimulationResult {
-        if (current.screenMode != GameScreenMode.PLAYING) return SimulationResult(current)
+        if (current.screenMode != GameScreenMode.PLAYING || current.player.health <= 0f || current.player.deathCinematicTriggered) return SimulationResult(current)
         val p = current.player
         if (p.shadowSenseCooldown > 0f || p.energy < 15f) return SimulationResult(current)
         return SimulationResult(
@@ -1554,7 +1632,7 @@ object GameSimulation {
     }
 
     fun usePotion(current: WorldState, language: GameLanguage = GameLanguage.AR): SimulationResult {
-        if (current.screenMode != GameScreenMode.PLAYING) return SimulationResult(current)
+        if (current.screenMode != GameScreenMode.PLAYING || current.player.health <= 0f || current.player.deathCinematicTriggered) return SimulationResult(current)
         val p = current.player
         if (p.potions <= 0 || p.potionCooldown > 0f || (p.health >= p.maxHealth && p.energy >= p.maxEnergy)) {
             return SimulationResult(current)
@@ -1586,7 +1664,7 @@ object GameSimulation {
     }
 
     fun useEnergyPotion(current: WorldState, language: GameLanguage = GameLanguage.AR): SimulationResult {
-        if (current.screenMode != GameScreenMode.PLAYING) return SimulationResult(current)
+        if (current.screenMode != GameScreenMode.PLAYING || current.player.health <= 0f || current.player.deathCinematicTriggered) return SimulationResult(current)
         val p = current.player
         if (p.energyPotions <= 0 || p.potionCooldown > 0f || p.energy >= p.maxEnergy) {
             return SimulationResult(current)

@@ -1,0 +1,1538 @@
+LORD OF SHADOW
+
+PROFESSIONAL MASTER UPGRADE & IMPLEMENTATION SPECIFICATION
+
+Project: LORD OF SHADOW
+Genre: Realistic Dark Fantasy Action RPG
+Primary Character: Adam
+Visual Direction: Cinematic, realistic, dark medieval fantasy
+Target: Upgrade the existing playable game into a cohesive, high-quality action RPG.
+
+---
+
+PART 01 — NON-NEGOTIABLE PROJECT RULES
+
+1.1 Work on the Existing Project
+
+This is an upgrade of an existing game, not a new project.
+
+Before making any changes:
+
+1. Inspect the complete existing project structure.
+2. Identify the game engine, rendering pipeline, physics system, animation framework, audio architecture, UI framework, and asset-loading pipeline.
+3. Inspect existing scenes, scripts, GLB files, textures, materials, audio files, and character configurations.
+4. Identify existing features that work correctly.
+5. Identify broken, incomplete, duplicated, or disconnected systems.
+6. Create an implementation plan based on the actual project architecture.
+
+Do not assume the project uses a particular engine or framework without verifying it.
+
+1.2 Preservation Requirements
+
+- Preserve the existing project identity and gameplay.
+- Preserve existing story events and character identities.
+- Preserve original GLB models, textures, and audio files.
+- Preserve working systems unless a replacement is technically necessary.
+- Do not delete assets simply because they are not currently being used.
+- Do not rename original assets without a documented reason.
+- Avoid duplicate systems and unnecessary dependencies.
+- Maintain compatibility with existing saved progress wherever possible.
+- Never replace functional gameplay with a simplified demonstration.
+
+1.3 Implementation Integrity
+
+Every requested feature must be implemented and connected to actual gameplay.
+
+Do not:
+
+- Create decorative buttons without functionality.
+- Display animation names without real animation playback.
+- Simulate character walking by moving the complete model vertically or rotating the entire body.
+- Add audio files without connecting them to their intended events.
+- Create fake collision using visual objects only.
+- Claim a model is rigged without a working skeleton and skinning.
+- Claim a cinematic is complete when it only displays dialogue text.
+- Hide errors instead of fixing their underlying causes.
+
+If an asset or feature cannot be completed, explain the exact technical limitation.
+
+---
+
+PART 02 — IMPLEMENTATION WORKFLOW
+
+Perform development in the following order.
+
+Phase A — Project Audit
+
+Create an inventory of:
+
+- All scenes and levels.
+- All character GLB files.
+- All enemy GLB files.
+- Existing skeletons and animations.
+- All character portraits.
+- All environment models.
+- All textures and materials.
+- All music tracks.
+- All sound effects.
+- All dialogue scripts.
+- All UI components.
+- All mission and chapter triggers.
+
+Create a dependency map showing how the player, enemies, animations, combat, audio, dialogue, missions, and UI communicate.
+
+Do not begin large-scale replacement until this audit is complete.
+
+Phase B — Core Character and Gameplay Systems
+
+Implement and validate:
+
+1. Character rigging and animation.
+2. Character movement.
+3. Combat and weapon animation.
+4. Enemy behavior.
+5. Collision and physics.
+6. Audio management.
+7. Cinematic dialogue system.
+
+These systems are foundational. Do not build additional visual effects on top of broken movement or animation systems.
+
+Phase C — World and Environment
+
+Upgrade the prison, castle, interiors, corridors, and other existing environments.
+
+Phase D — Story and Cinematics
+
+Improve story progression, character confrontations, defeat sequences, and mission transitions.
+
+Phase E — HUD, Weapon Shop, and Final Polish
+
+Complete the UI redesign, optimize performance, and test the full gameplay loop.
+
+---
+
+PART 03 — VISUAL IDENTITY AND ENVIRONMENT QUALITY
+
+3.1 Visual Art Direction
+
+Establish one consistent visual identity across the entire game.
+
+The intended appearance is:
+
+- Realistic medieval architecture.
+- Cinematic dark fantasy.
+- Detailed materials and geometry.
+- Controlled atmospheric fog.
+- Realistic character proportions.
+- Dramatic but readable lighting.
+- High-quality shadows.
+- Carefully balanced colors.
+
+The game must not look like a basic prototype or a collection of unrelated asset packs.
+
+3.2 Lighting Architecture
+
+The current excessive purple atmosphere must be corrected.
+
+Use purple as a controlled representation of shadow energy, not as a global color filter.
+
+Create separate lighting profiles for:
+
+Prison
+
+- Cold, dark stone atmosphere.
+- Subtle blue-gray ambient lighting.
+- Warm torches.
+- Deep shadows.
+- Limited magical illumination.
+
+Royal Castle
+
+- Dark royal atmosphere.
+- Warm torchlight.
+- Subtle purple accents.
+- Detailed architectural shadows.
+- More dramatic lighting around the throne.
+
+Forest
+
+- Natural moonlight.
+- Atmospheric fog.
+- Dark green and blue-gray tones.
+- Controlled magical effects.
+
+Temples and magical locations
+
+- More prominent shadow energy.
+- Carefully placed purple emissive elements.
+- Volumetric-looking atmospheric effects where supported.
+- Controlled contrast between magical and natural lighting.
+
+Boss Arenas
+
+- Lighting that reflects the boss identity.
+- Dynamic effects during important attacks.
+- No excessive full-screen color overlays.
+
+Implement appropriate:
+
+- Ambient occlusion.
+- Shadow mapping.
+- Reflection support.
+- Material roughness variation.
+- Normal maps.
+- Emissive materials.
+- Light attenuation.
+- Environmental particles.
+
+Do not enable expensive effects globally without measuring performance.
+
+3.3 Environment Construction
+
+Upgrade the following locations individually:
+
+1. Prison cells.
+2. Prison corridors.
+3. Prison guard rooms.
+4. Prison gates and entrance.
+5. Royal castle exterior.
+6. Main castle entrance.
+7. Royal corridors.
+8. Throne room.
+9. Royal chambers.
+10. Armory.
+11. Underground chambers.
+12. Royal courtyard.
+13. Royal gardens.
+14. Secret passages.
+15. Magical chambers.
+16. Boss arenas.
+
+Every room must have a clear architectural purpose.
+
+Add suitable:
+
+- Pillars.
+- Arches.
+- Stairs.
+- Balconies.
+- Furniture.
+- Statues.
+- Banners.
+- Wall decorations.
+- Weapon displays.
+- Doors.
+- Gates.
+- Torches.
+- Environmental props.
+
+Avoid empty rooms, repeated textures, floating objects, and visibly intersecting geometry.
+
+3.4 Water and Fire
+
+Water must behave like an environmental feature rather than a static blue surface.
+
+Where supported, implement:
+
+- Animated water surfaces.
+- Reflections.
+- Ripples.
+- Splash effects.
+- Footstep interaction.
+- Appropriate water audio.
+
+Fire must include:
+
+- Animated flame.
+- Appropriate emission.
+- Flickering illumination.
+- Smoke or particles where suitable.
+- Environmental fire sound.
+
+All effects must be optimized for the target device.
+
+---
+
+PART 04 — GLB CHARACTER RIGGING AND ANIMATION
+
+Priority: Critical
+
+4.1 Inspect Every Character Model
+
+Inspect every GLB character in the existing model directories.
+
+For each model, document:
+
+- File name.
+- Mesh count.
+- Material count.
+- Texture dependencies.
+- Existing skeleton.
+- Bone count.
+- Existing animation clips.
+- Character proportions.
+- Whether the model is humanoid.
+- Whether it can use the shared humanoid animation system.
+
+Do not assume every GLB is already rigged.
+
+4.2 Rigging Requirements
+
+For an unrigged humanoid model:
+
+1. Create a suitable humanoid armature.
+2. Establish a consistent bone hierarchy.
+3. Include pelvis, spine, chest, neck, head, shoulders, arms, hands, legs, and feet.
+4. Add appropriate finger bones when required by the model and animation quality.
+5. Bind the mesh to the skeleton.
+6. Apply proper skin weights.
+7. Correct deformation around shoulders, elbows, hips, knees, and wrists.
+8. Verify the skeleton in the actual game engine.
+9. Export to GLB.
+10. Reimport and test the exported model.
+
+Preserve the original model's appearance and proportions.
+
+Do not apply an automatic rigging result without inspecting deformation.
+
+For non-humanoid creatures, create an appropriate creature-specific skeleton rather than forcing a humanoid rig.
+
+4.3 Animation Library
+
+Create a reusable animation library with the following categories:
+
+Locomotion
+
+- Idle.
+- Breathing idle.
+- Walking.
+- Running.
+- Sprinting.
+- Starting movement.
+- Stopping movement.
+- Turning.
+- Backward movement.
+- Strafing.
+
+Combat
+
+- Sword draw.
+- Sword idle.
+- Light attack.
+- Heavy attack.
+- Combo attacks.
+- Sword block.
+- Parry.
+- Dodge.
+- Evade.
+- Hit reaction.
+- Stagger.
+- Knockback.
+- Recovery.
+
+Physical actions
+
+- Jump.
+- Falling.
+- Landing.
+- Climbing, where required.
+- Opening doors.
+- Picking up objects.
+- Unlocking doors.
+- Interacting with objects.
+
+Story and cinematic
+
+- Talking.
+- Looking toward another character.
+- Hand gestures.
+- Threatening gestures.
+- Emotional reactions.
+- Kneeling.
+- Falling.
+- Death.
+- Victory.
+
+4.4 Adam Animation Controller
+
+Create a proper state-driven animation controller.
+
+Required states:
+
+"IDLE"
+"WALK"
+"RUN"
+"SPRINT"
+"TURN"
+"JUMP"
+"FALL"
+"LAND"
+"SWORD_IDLE"
+"ATTACK_LIGHT"
+"ATTACK_HEAVY"
+"BLOCK"
+"DODGE"
+"HIT"
+"STAGGER"
+"DEATH"
+"CINEMATIC"
+
+Transitions must be based on real gameplay conditions.
+
+Requirements:
+
+- Blend movement animations smoothly.
+- Avoid sudden animation resets.
+- Prevent walking animation from playing while Adam is stationary.
+- Prevent attack animations from being interrupted incorrectly.
+- Synchronize movement speed with animation speed.
+- Prevent visible foot sliding.
+- Maintain correct weapon orientation.
+- Prevent the sword from passing through Adam's body unnaturally.
+- Ensure that the character's feet remain aligned with the ground.
+
+Use root motion or the existing character-controller movement system appropriately. Do not combine both in a way that causes doubled movement.
+
+4.5 Sword Animation and Hit Synchronization
+
+Every sword attack must contain defined animation events or equivalent timing markers.
+
+Example:
+
+"AttackStart"
+"WeaponSwing"
+"HitWindowStart"
+"WeaponContact"
+"HitWindowEnd"
+"AttackRecovery"
+"AttackComplete"
+
+Sword sound must be synchronized with the appropriate event.
+
+Damage must only be applied when the weapon is within its valid hit window and a valid target is contacted.
+
+Do not apply damage merely because an attack animation started.
+
+---
+
+PART 05 — ENEMY ANIMATION AND AI
+
+5.1 Enemy Classification
+
+Create separate enemy behavior profiles.
+
+Royal Guards
+
+- Patrol.
+- Detect Adam.
+- Draw sword.
+- Attack.
+- Block.
+- React to damage.
+- Die.
+
+Armored Knights
+
+- Heavy movement.
+- Heavy sword attacks.
+- Defensive stance.
+- Powerful stagger reactions.
+
+Archers
+
+- Maintain suitable distance.
+- Aim.
+- Shoot.
+- Reposition.
+- Avoid close-range combat when appropriate.
+
+Assassins
+
+- Fast movement.
+- Quick attacks.
+- Dodging.
+- Flanking.
+- Retreating.
+
+Dark Mages
+
+- Spell preparation.
+- Casting.
+- Projectile attacks.
+- Defensive movement.
+- Recovery after casting.
+
+Bosses
+
+- Unique movement.
+- Multiple attack patterns.
+- Telegraphing before dangerous attacks.
+- Phase transitions.
+- Special reactions.
+- Dedicated defeat sequences.
+
+5.2 AI Behavior Requirements
+
+Implement a structured state machine or the equivalent supported by the existing engine.
+
+Suggested states:
+
+"IDLE"
+"PATROL"
+"INVESTIGATE"
+"CHASE"
+"APPROACH"
+"ATTACK"
+"BLOCK"
+"DODGE"
+"STAGGER"
+"RETREAT"
+"DEATH"
+
+Enemies must:
+
+- Detect Adam using a defined detection range.
+- Respect obstacles and line of sight.
+- Use appropriate attack ranges.
+- Avoid walking through walls.
+- Avoid attacking through solid obstacles.
+- Avoid repeatedly attacking while out of range.
+- React correctly to damage.
+- Stop all combat behavior when defeated.
+- Avoid targeting dead characters.
+- Avoid overlapping and crowding each other excessively.
+
+Use navigation and pathfinding supported by the engine.
+
+Do not use direct movement through geometry as a replacement for navigation.
+
+---
+
+PART 06 — CINEMATIC STORY DIALOGUE SYSTEM
+
+Priority: Critical
+
+6.1 Replace the Current Dialogue Presentation
+
+The existing oversized dialogue panel must be replaced by a professional cinematic presentation.
+
+During important story conversations:
+
+- Hide the normal mobile HUD.
+- Hide the joystick.
+- Hide attack controls.
+- Hide jump and dodge controls.
+- Disable player movement.
+- Disable ordinary combat input.
+- Disable accidental interaction with other objects.
+- Activate the cinematic camera system.
+
+The dialogue interface must not dominate the screen.
+
+Use a compact, elegant dialogue subtitle area with:
+
+- Character name.
+- Dialogue text.
+- Correct character portrait where appropriate.
+- Controlled visual transition.
+- Readable text.
+- Consistent dark fantasy styling.
+
+6.2 Adam and Darius — First Meeting
+
+This sequence must show an actual confrontation between two characters.
+
+Scene staging
+
+- Position Adam and Darius at a suitable distance.
+- Place both characters on the correct ground level.
+- Ensure they face one another.
+- Ensure neither character is inside a wall, pillar, or other object.
+- Adjust their positions to maintain a believable conversation distance.
+- Make their heads and upper bodies orient toward the speaking character.
+
+Cinematic camera
+
+Use a controlled shot sequence:
+
+1. Establishing wide shot showing the room and both characters.
+2. Medium shot of Adam.
+3. Medium shot of Darius.
+4. Over-the-shoulder shot from behind Adam.
+5. Over-the-shoulder shot from behind Darius.
+6. Close-up for important emotional lines.
+7. Two-character composition before the confrontation.
+
+Camera transitions must be smooth and intentional.
+
+Avoid random camera movement, excessive zooming, or camera clipping through walls.
+
+6.3 Dialogue Timeline
+
+Create dialogue as structured data rather than hardcoded UI text.
+
+Each line must support:
+
+- Speaker ID.
+- Dialogue text.
+- Optional voice audio.
+- Optional portrait.
+- Duration.
+- Emotion.
+- Character animation.
+- Camera shot.
+- Optional scene event.
+
+Example structure:
+
+"DialogueLine"
+
+- "speakerId"
+- "text"
+- "voiceAudio"
+- "duration"
+- "emotion"
+- "animation"
+- "cameraShot"
+- "nextEvent"
+
+Timing
+
+- Short dialogue: approximately 2–3 seconds.
+- Normal dialogue: approximately 3–5 seconds.
+- Longer dialogue: based on reading time and voice duration.
+- Voice dialogue must not disappear before the spoken line finishes.
+
+Do not force every line to use the same duration.
+
+Each line must:
+
+1. Enter smoothly.
+2. Display only the current speaker's text.
+3. Trigger the appropriate character animation.
+4. Play the associated voice if available.
+5. Remain visible for an appropriate duration.
+6. Fade out.
+7. Transition to the next line.
+
+No overlapping dialogue text.
+
+No random delays.
+
+No unnecessary empty pauses.
+
+6.4 Cinematic Lock System
+
+Create a reliable cinematic lock state.
+
+While active:
+
+- Ignore gameplay movement input.
+- Ignore attack input.
+- Ignore dodge input.
+- Prevent accidental UI interaction.
+- Disable normal combat AI where appropriate.
+- Prevent mission triggers from interrupting the cinematic.
+- Prevent the player from accidentally skipping the scene.
+
+Main story cinematics are unskippable.
+
+When the cinematic ends:
+
+- Restore gameplay camera.
+- Restore player control.
+- Restore appropriate HUD elements.
+- Resume AI behavior.
+- Trigger the next mission or confrontation.
+
+6.5 Transition Into Combat
+
+After Darius finishes his final dialogue:
+
+1. Complete the last subtitle.
+2. Play the final character animation.
+3. Hold the camera on both characters briefly.
+4. Trigger the appropriate confrontation animation.
+5. Transition into combat.
+6. Activate the encounter's music.
+7. Restore the gameplay HUD.
+8. Enable player control.
+9. Activate the correct enemy combat state.
+
+The transition must feel like one continuous scene.
+
+---
+
+PART 07 — CHARACTER DEATH AND DEFEAT CINEMATICS
+
+7.1 Major Story Characters
+
+Create unique defeat sequences for:
+
+- Darius.
+- Kael.
+- Lilith.
+- Seraphina.
+- Major story commanders.
+- Important bosses.
+
+Do not use the same generic death animation for every major character.
+
+7.2 Defeat Sequence Structure
+
+For major characters:
+
+1. Confirm that the character's health has reached zero.
+2. Prevent additional attacks from triggering.
+3. Stop the current combat state.
+4. Trigger the correct defeat animation.
+5. Move the camera to the appropriate cinematic shot.
+6. Play appropriate sound effects.
+7. Display the character's reaction.
+8. Complete the story event.
+9. Transition to the next objective.
+
+Do not trigger a cinematic repeatedly for the same death event.
+
+7.3 Adam's Death
+
+Dedicated file:
+
+"music_Fall_Adam.mp3"
+
+Trigger conditions:
+
+- Adam's actual health reaches zero.
+- Adam enters the "DEATH" state.
+- The death sequence has not already been triggered.
+
+Sequence:
+
+1. Disable player controls.
+2. Stop normal combat actions.
+3. Trigger Adam's death animation.
+4. Play "music_Fall_Adam.mp3" using the centralized music manager.
+5. Prevent other background music from overlapping.
+6. Show the death camera sequence.
+7. Display the death interface after the sequence finishes.
+
+The music must not play when Adam receives ordinary damage, when health is above zero, or when the death sequence has already been triggered.
+
+---
+
+PART 08 — CENTRALIZED AUDIO ARCHITECTURE
+
+Priority: Critical
+
+8.1 Audio Manager
+
+Create one authoritative audio-management system.
+
+Suggested modules:
+
+"AudioManager"
+
+- "MusicManager"
+- "SFXManager"
+- "FootstepManager"
+- "CombatAudioManager"
+- "DialogueAudioManager"
+- "CharacterVoiceManager"
+- "EnvironmentAudioManager"
+
+All game audio must use this system.
+
+Do not allow independent scenes or characters to start unmanaged background music.
+
+8.2 Single Background Music Ownership
+
+The MusicManager must own background music playback.
+
+Maintain:
+
+- Current track ID.
+- Current track priority.
+- Playback state.
+- Start offset.
+- Playback duration.
+- Loop state.
+- Target volume.
+- Fade state.
+- Scene owner.
+- Encounter owner.
+
+Before starting another background track:
+
+1. Check the current track.
+2. Determine whether the new request has higher priority.
+3. Reject lower-priority requests when a higher-priority track is active.
+4. Stop or fade the previous track when replacement is permitted.
+5. Confirm the previous playback has stopped.
+6. Start the new track.
+7. Update the current playback state.
+
+Only one background music track may be active at a time.
+
+Do not confuse environmental sounds, footsteps, dialogue, and combat effects with background music. These must remain independently playable.
+
+8.3 Priority System
+
+Use these priority levels:
+
+Priority| Audio scene
+100| Main story cinematic
+90| Boss encounter
+80| Character confrontation
+70| Normal combat
+30| Exploration
+10| Menu / ambient music
+
+The actual values can be adjusted, but the priority order must remain consistent.
+
+When a higher-priority scene starts, the current lower-priority track must be replaced correctly.
+
+When a scene ends, restore the appropriate track based on the actual gameplay state.
+
+Do not restore exploration music while combat is still active.
+
+8.4 Volume Mixing
+
+Use the following initial volume targets:
+
+Audio category| Initial volume
+Exploration music| 20–25%
+Combat music| 25–30%
+Cinematic music| 20–30%
+Footsteps| 55–75%
+Sword impacts| 70–85%
+Character voices| 85–100%
+Environmental effects| 45–70%
+
+These are starting targets, not fixed universal values.
+
+Provide independent volume controls for:
+
+- Music.
+- Sound effects.
+- Dialogue.
+- Environment.
+
+Apply audio ducking when dialogue or important character voices begin.
+
+When a character speaks:
+
+- Reduce background music smoothly.
+- Preserve clear dialogue.
+- Restore the previous music level after speech ends.
+
+Do not mute all sound effects when dialogue begins.
+
+8.5 Music Transitions
+
+Use controlled fade-in and fade-out.
+
+Suggested initial transition durations:
+
+- Exploration transition: 0.8–1.5 seconds.
+- Combat transition: 0.3–0.8 seconds.
+- Major cinematic transition: 0.8–1.5 seconds.
+- Encounter ending: 0.3–0.6 seconds.
+
+Avoid abrupt clicks, overlapping playback, and unnecessary silence.
+
+When an encounter ends:
+
+- Stop the encounter music immediately through the manager.
+- Do not wait for the audio file to finish.
+- Restore the correct next music state.
+
+8.6 Scene-Based Track Selection
+
+Inspect every available track.
+
+Determine:
+
+- Duration.
+- Format.
+- Actual musical content.
+- Suitable starting section.
+- Suitable ending section.
+- Whether looping is appropriate.
+- Whether the track contains silence or an extended introduction.
+
+Support playback from selected offsets and controlled durations.
+
+Use only sections that suit the scene.
+
+Do not force every scene to play an entire music file.
+
+---
+
+PART 09 — REQUIRED AUDIO FILE INTEGRATION
+
+9.1 Adam Death Music
+
+"music_Fall_Adam.mp3"
+
+Event: "AdamDeathStarted"
+
+Use only for Adam's actual death sequence.
+
+9.2 Water Footsteps
+
+"Sound_of_walking_on_water.wav"
+
+Event: "Footstep_Water"
+
+Play only when:
+
+- The character is grounded.
+- The footstep contact event occurs.
+- The detected surface is water or a suitable shallow-water surface.
+
+Never play this file on ordinary floors.
+
+9.3 Fire Audio
+
+"Sound of fire.wav"
+
+Use for appropriate:
+
+- Torches.
+- Burning objects.
+- Fireplaces.
+- Environmental fire sources.
+
+Do not create a new fire sound every frame.
+
+Use persistent or controlled environmental audio sources with suitable distance attenuation.
+
+9.4 Sword Impact Audio
+
+"Saif's_voice.mp3"
+
+Inspect the actual content first.
+
+If it is suitable as a sword impact effect, integrate it into the combat audio system.
+
+Play it only when the weapon contact event occurs.
+
+Do not play it:
+
+- At the start of every attack.
+- When the sword misses.
+- When the character is only drawing the sword.
+- During unrelated animations.
+
+9.5 Surface Footstep System
+
+Create surface-dependent footsteps:
+
+- Stone.
+- Brick.
+- Dirt.
+- Grass.
+- Metal.
+- Wood.
+- Water.
+
+Footstep selection must be based on the actual surface under the character.
+
+Footstep timing must be synchronized with animation events.
+
+Prevent:
+
+- Repeated rapid sounds.
+- Footsteps while airborne.
+- Water footsteps on stone.
+- Footsteps during death animations.
+- Unnecessary playback while the character is idle.
+
+---
+
+PART 10 — STORY EXPANSION AND MISSION PROGRESSION
+
+10.1 Narrative Preservation
+
+Preserve the established story:
+
+Adam is imprisoned by his father because of his Shadow Power. He awakens his abilities, escapes, discovers the truth about his family and the Shadow Core, confronts his siblings, develops new powers, and eventually faces the Shadow King.
+
+Do not replace this central narrative.
+
+10.2 Chapter Expansion
+
+The existing chapters must become longer and contain multiple meaningful objectives.
+
+Expand the established progression:
+
+1. THE PRISONER.
+2. THE FORGOTTEN WORLD.
+3. THE BETRAYER.
+4. THE DARK SISTER.
+5. THE LOST SISTER.
+6. THE BLOOD SECRET.
+7. THE KING'S ARMY.
+8. THE SHADOW KING.
+9. LORD OF SHADOW.
+
+Each chapter must include a suitable combination of:
+
+- Main objectives.
+- Exploration.
+- Enemy encounters.
+- Character interactions.
+- Story revelations.
+- Optional discoveries.
+- Rewards.
+- Mission completion conditions.
+
+10.3 Mission State Management
+
+Create a reliable mission progression system.
+
+Every mission must define:
+
+- Mission ID.
+- Chapter ID.
+- Mission title.
+- Description.
+- Start conditions.
+- Objectives.
+- Required enemies.
+- Required interactions.
+- Completion conditions.
+- Rewards.
+- Next mission.
+- Failure or restart behavior where appropriate.
+
+Do not advance chapters merely because Adam entered a new area.
+
+Do not trigger the final ending until all required story conditions have been completed.
+
+Preserve player progress through the existing save system.
+
+---
+
+PART 11 — EXISTING GLB ASSETS AND ENEMY POPULATION
+
+11.1 Asset Utilization
+
+Inspect the complete character model directory, including:
+
+"app/src/main/assets/models/characters"
+
+Also inspect all related GLB and asset directories.
+
+Create an asset registry documenting:
+
+- Model path.
+- Character identity.
+- Intended role.
+- Skeleton status.
+- Animation status.
+- Texture status.
+- Current usage.
+- Missing dependencies.
+
+Use every suitable existing character and enemy model in appropriate locations.
+
+Do not add models randomly.
+
+11.2 Enemy Variety
+
+Include suitable existing models for:
+
+- Royal guards.
+- Armored soldiers.
+- Elite knights.
+- Sword warriors.
+- Archers.
+- Assassins.
+- Dark mages.
+- Shadow creatures.
+- Undead warriors.
+- Large monsters.
+- Flying enemies.
+- Royal commanders.
+- Bosses.
+
+Use appropriate model scale and placement.
+
+Do not spawn enemies inside walls, furniture, other enemies, or inaccessible areas.
+
+Every enemy must have appropriate animation, AI, collision, and combat parameters.
+
+---
+
+PART 12 — COLLISION, PHYSICS, DOORS, AND NAVIGATION
+
+12.1 World Collision
+
+Implement reliable physical collision for:
+
+- Walls.
+- Floors.
+- Ceilings.
+- Pillars.
+- Stairs.
+- Furniture.
+- Large props.
+- Doors.
+- Gates.
+- Environmental obstacles.
+
+Characters must not pass through solid geometry.
+
+12.2 Character Movement Collision
+
+Adam must:
+
+- Remain on walkable ground.
+- Stop against solid walls.
+- Move around obstacles where navigation permits.
+- Avoid entering solid objects.
+- Avoid getting stuck in corners.
+- Avoid sliding through closed doors.
+- Maintain correct grounding.
+
+Enemies must obey equivalent collision rules.
+
+12.3 Functional Doors and Gates
+
+Doors must be real interactive objects.
+
+Each door must support:
+
+- Closed state.
+- Opening state.
+- Open state.
+- Closing state.
+- Locked state.
+- Unlocked state.
+
+Implement:
+
+- Correct door pivot.
+- Correct opening direction.
+- Smooth animation.
+- Collision during closed state.
+- Collision release when sufficiently open.
+- Correct key and mission conditions.
+- Opening and closing audio.
+
+Doors must align with their actual frames.
+
+Do not use invisible walls as substitutes for missing doors.
+
+12.4 Navigation
+
+Use the engine's actual navigation and physics capabilities.
+
+Ensure:
+
+- Characters can navigate connected rooms.
+- Enemies cannot choose paths through walls.
+- Navigation meshes respect inaccessible areas.
+- Doors update navigation when opened or closed where required.
+- Character movement does not bypass physical collision.
+
+---
+
+PART 13 — ROYAL CASTLE AND INTERIOR DEVELOPMENT
+
+The royal castle must feel like a major story location, not an empty collection of rooms.
+
+Build a coherent architectural layout containing:
+
+1. Grand entrance.
+2. Main hall.
+3. Throne room.
+4. Royal corridors.
+5. Guard quarters.
+6. Armory.
+7. Private chambers.
+8. Underground passages.
+9. Secret rooms.
+10. Royal courtyard.
+11. Gardens.
+12. Stairs and balconies.
+
+The throne room must communicate Darius's power and authority.
+
+Use:
+
+- Large-scale architecture.
+- Royal banners.
+- Appropriate statues.
+- Detailed throne.
+- Guard positions.
+- Weapon displays.
+- Controlled magical decoration.
+- Cinematic lighting.
+
+All interior areas must connect logically.
+
+The player must be able to navigate through the castle without falling through the environment or entering inaccessible geometry.
+
+---
+
+PART 14 — ADAM HUD AND CHARACTER PRESENTATION
+
+14.1 Adam Portrait
+
+Use the correct existing Adam portrait.
+
+Improve:
+
+- Clarity.
+- Crop.
+- Aspect ratio.
+- Framing.
+- Border.
+- Contrast.
+- Alignment.
+
+Do not stretch the image or change Adam's identity.
+
+14.2 Health Display
+
+Create a professional health bar.
+
+Requirements:
+
+- Clear red health indicator.
+- Accurate current and maximum health.
+- Smooth damage animation.
+- Smooth healing animation.
+- Critical-health indication.
+- No excessive screen obstruction.
+
+Health display must update from the real character health system.
+
+14.3 Energy Display
+
+Use a separate energy bar.
+
+Requirements:
+
+- Accurate energy values.
+- Smooth consumption.
+- Smooth regeneration.
+- Correct ability-cost updates.
+- Clear distinction from health.
+
+14.4 HUD Layout
+
+Organize:
+
+- Adam portrait.
+- Health.
+- Energy.
+- Level.
+- Gold.
+- Shadow currency.
+- Gameplay controls.
+
+Maintain consistent margins, spacing, icon proportions, and typography.
+
+Support the target mobile screen sizes and aspect ratios.
+
+14.5 Cinematic HUD State
+
+Create a central HUD visibility controller.
+
+During cinematics:
+
+- Hide gameplay controls.
+- Hide unnecessary status elements.
+- Show only cinematic interface elements.
+
+After cinematics:
+
+- Restore the correct gameplay interface.
+
+Avoid manually hiding individual buttons in unrelated scripts.
+
+---
+
+PART 15 — WEAPON SHOP REDESIGN
+
+Create a professional dark fantasy weapon shop.
+
+15.1 Layout
+
+Organize the interface into:
+
+- Weapon categories.
+- Weapon preview.
+- Weapon name.
+- Weapon description.
+- Weapon statistics.
+- Price.
+- Upgrade information.
+- Purchase action.
+- Equip action.
+
+15.2 Weapon Information
+
+Each weapon should support:
+
+- Unique ID.
+- Name.
+- Icon.
+- 3D preview where supported.
+- Damage.
+- Attack speed.
+- Critical chance where supported.
+- Special ability.
+- Upgrade level.
+- Purchase price.
+- Unlock requirements.
+
+15.3 Functionality
+
+Purchasing must:
+
+- Check available currency.
+- Check unlock conditions.
+- Deduct the correct amount.
+- Update ownership.
+- Save the purchase.
+
+Equipping must:
+
+- Update Adam's actual weapon.
+- Update relevant combat statistics.
+- Update the weapon visual.
+- Preserve the equipped weapon in saved progress.
+
+Use consistent SVG icons and appropriate image assets.
+
+No fake purchase buttons.
+
+No buttons that only change their visual appearance without performing the requested action.
+
+---
+
+PART 16 — TECHNICAL QUALITY AND PERFORMANCE
+
+16.1 Performance
+
+Measure actual performance before optimization.
+
+Inspect:
+
+- Frame time.
+- Rendering cost.
+- Draw calls.
+- Polygon counts.
+- Texture memory.
+- Audio playback resources.
+- Animation update cost.
+- Physics update cost.
+- Enemy AI update cost.
+
+Optimize appropriately for the target platform.
+
+Do not sacrifice visual quality unnecessarily.
+
+Use suitable:
+
+- Level of detail.
+- Texture compression.
+- Mesh optimization.
+- Animation update throttling where appropriate.
+- Efficient collision shapes.
+- Audio resource management.
+- Object pooling where justified.
+
+16.2 Stability
+
+Ensure:
+
+- No missing model references.
+- No missing audio references.
+- No broken scene transitions.
+- No duplicate music playback.
+- No repeated death triggers.
+- No broken mission progression.
+- No unexpected player lock.
+- No camera clipping.
+- No character falling through floors.
+- No crashes when entering or leaving scenes.
+
+---
+
+PART 17 — ACCEPTANCE TESTS
+
+The project must pass these tests before the upgrade is considered complete.
+
+Character and Animation
+
+1. Adam idles naturally.
+2. Adam walks with correct leg and arm movement.
+3. Adam runs and sprints correctly.
+4. Adam turns smoothly.
+5. Adam's feet do not visibly slide excessively.
+6. Adam draws and holds the sword correctly.
+7. Sword attacks use real character animation.
+8. Sword contact timing matches the combat event.
+9. Enemies use suitable individual animation sets.
+10. Rigged GLB models deform correctly in the game.
+
+Cinematics
+
+11. Adam and Darius face each other.
+12. Both characters stand correctly on the ground.
+13. The camera uses the correct cinematic shots.
+14. Dialogue appears one line at a time.
+15. Dialogue timing respects voice duration.
+16. Characters perform suitable dialogue animations.
+17. Gameplay controls remain disabled during major cinematics.
+18. Main story cinematics cannot be skipped.
+19. The confrontation begins after the final dialogue.
+20. The camera returns to gameplay correctly.
+
+Audio
+
+21. Only one background music track plays at a time.
+22. A higher-priority scene replaces lower-priority music correctly.
+23. Music volume does not cover character voices.
+24. Sword sounds play on actual weapon contact.
+25. Footsteps are synchronized with foot contact.
+26. Water footsteps play only on water.
+27. Fire audio is correctly positioned and controlled.
+28. Encounter music stops when combat ends.
+29. Boss music stops when the boss is defeated.
+30. Adam's death triggers "music_Fall_Adam.mp3" exactly once.
+
+World
+
+31. Adam cannot walk through walls.
+32. Enemies cannot walk through walls.
+33. Closed doors block movement.
+34. Open doors allow passage.
+35. Locked doors require the correct condition.
+36. Navigation works between connected areas.
+37. Castle interiors are accessible and properly connected.
+38. Characters do not spawn inside solid geometry.
+
+Gameplay and UI
+
+39. Missions progress only when their objectives are completed.
+40. The story does not end prematurely.
+41. Adam's health display reflects real health.
+42. Energy reflects actual ability consumption.
+43. Weapon purchases use real currency.
+44. Equipping weapons changes actual combat equipment.
+45. Save and load preserve the appropriate progress.
+
+Stability
+
+46. No critical errors during gameplay.
+47. No missing references to required assets.
+48. No uncontrolled audio playback.
+49. No major animation state conflicts.
+50. No critical performance regression.
+
+---
+
+PART 18 — FINAL DELIVERY REPORT
+
+At the end, provide an accurate implementation report.
+
+Use the following structure:
+
+A. Project Audit
+
+- Engine and framework identified.
+- Existing architecture reviewed.
+- Important existing issues discovered.
+
+B. Character Work
+
+- Models inspected.
+- Models rigged.
+- Animations created or integrated.
+- Models that still need work.
+
+C. Audio Work
+
+- Music files inspected.
+- Music tracks integrated.
+- Sound effects integrated.
+- Priority and mixing system completed.
+- Remaining missing files.
+
+D. Cinematic Work
+
+- Adam and Darius meeting.
+- Dialogue presentation.
+- Camera system.
+- Defeat cinematics.
+- Adam death sequence.
+
+E. World Work
+
+- Environment improvements.
+- Castle improvements.
+- Collision system.
+- Doors and gates.
+- Navigation.
+
+F. Gameplay Work
+
+- New enemies.
+- AI improvements.
+- Mission expansion.
+- Weapon shop.
+- HUD.
+
+G. Testing
+
+For each acceptance test, report:
+
+- PASS.
+- FAIL.
+- NOT IMPLEMENTED.
+- BLOCKED BY MISSING ASSET.
+
+Include the reason for every failed or blocked test.
+
+H. Modified Files
+
+List:
+
+- Existing files modified.
+- New files created.
+- Assets added.
+- Assets converted.
+- Assets that remain unchanged.
+
+---
+
+FINAL DEVELOPMENT DIRECTIVE
+
+Do not attempt to complete every feature through superficial edits in one large uncontrolled operation.
+
+Implement in logical phases, validate each phase, and preserve the existing playable project.
+
+The most important priorities are:
+
+1. Correct GLB rigging and real character animation.
+2. Natural Adam movement and sword combat.
+3. A cinematic Adam–Darius confrontation.
+4. A centralized audio manager with zero accidental background music overlap.
+5. Accurate footsteps and sword impact synchronization.
+6. Proper world collision and functional doors.
+7. A detailed royal castle and interiors.
+8. Longer story progression and intelligent enemy encounters.
+9. Professional HUD and weapon shop.
+10. Full stability and performance verification.
+
+The final result must feel like one coherent, professionally directed dark-fantasy RPG.
+
+Every character, animation, sound, cinematic, environment, and gameplay feature must work together as part of the actual game.
+
+Do not deliver a visual mockup as a completed game feature. Deliver working implementation, verified in the existing project.

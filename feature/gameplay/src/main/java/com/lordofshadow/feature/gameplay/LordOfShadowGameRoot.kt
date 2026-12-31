@@ -102,6 +102,7 @@ fun LordOfShadowGameRoot(
     onResetCheckpoint: () -> Unit,
     onAudioCue: (AudioCue) -> Unit,
     onDialogueDuckingChanged: (Boolean) -> Unit = {},
+    onFireProximityChanged: (Float) -> Unit = {},
     backgroundContent: @Composable (Modifier) -> Unit = { Box(it.background(ShadowColors.Obsidian)) },
     emblemContent: @Composable () -> Unit,
     logoContent: (@Composable (Modifier) -> Unit)? = null,
@@ -145,6 +146,29 @@ fun LordOfShadowGameRoot(
             world.screenMode == GameScreenMode.AUTO_ESCAPE ||
             activeChapterIntroLines.isNotEmpty()
         onDialogueDuckingChanged(duck)
+    }
+
+    // Distance-attenuated crackling fire loop from the nearest burning torch/brazier
+    val pxBucket = (world.player.x / 18f).toInt()
+    val pyBucket = (world.player.y / 18f).toInt()
+    LaunchedEffect(world.screenMode, world.region, pxBucket, pyBucket) {
+        val fireIntensity = if (world.screenMode == GameScreenMode.PLAYING ||
+            world.screenMode == GameScreenMode.AUTO_ESCAPE ||
+            world.screenMode == GameScreenMode.OPENING_CINEMATIC
+        ) {
+            var nearestDist = Float.MAX_VALUE
+            for (t in world.torches) {
+                val dx = world.player.x - t.x
+                val dy = world.player.y - t.y
+                val d = kotlin.math.sqrt(dx * dx + dy * dy)
+                if (d < nearestDist) nearestDist = d
+            }
+            if (nearestDist == Float.MAX_VALUE) 0f else {
+                val norm = (1f - (nearestDist / 440f)).coerceIn(0f, 1f)
+                norm * norm
+            }
+        } else 0f
+        onFireProximityChanged(fireIntensity)
     }
 
     val startNewGameWithIntro: () -> Unit = {
@@ -219,7 +243,9 @@ fun LordOfShadowGameRoot(
 
     BackHandler(enabled = true) {
         when {
+            world.screenMode == GameScreenMode.OPENING_CINEMATIC || world.screenMode == GameScreenMode.AUTO_ESCAPE -> Unit
             activeDialogueUnskippable && activeChapterIntroLines.isNotEmpty() -> Unit
+            world.player.deathCinematicTriggered -> Unit
             activeDialog != MenuDialog.NONE -> activeDialog = MenuDialog.NONE
             showAboutScreen -> {
                 showAboutScreen = false
@@ -460,7 +486,8 @@ fun LordOfShadowGameRoot(
                     GameScreenMode.OPENING_CINEMATIC -> CinematicDialogueOverlay(
                         lines = CinematicScripts.openingDariusConfrontation,
                         language = settings.language,
-                        canSkip = openingWatchedSession,
+                        canSkip = false,
+                        isMandatoryUnskippable = true,
                         cutoutPortraitContent = cutoutPortraitContent,
                         onFinished = {
                             onAudioCue(AudioCue.SFX_LOCK_UNLOCK)
@@ -471,26 +498,18 @@ fun LordOfShadowGameRoot(
                                 pendingKeyCloseUp = false
                             )
                         },
-                        onSkip = {
-                            onAudioCue(AudioCue.SFX_UI_SELECT)
-                            world = world.copy(
-                                screenMode = GameScreenMode.AUTO_ESCAPE,
-                                autoEscapeBeatIndex = 0,
-                                autoEscapeBeatTimer = 0f,
-                                pendingKeyCloseUp = false
-                            )
-                        }
+                        onSkip = {}
                     )
 
                     GameScreenMode.AUTO_ESCAPE -> AutoEscapeOverlay(
                         beatIndex = world.autoEscapeBeatIndex,
                         showKeyCloseUp = world.pendingKeyCloseUp,
                         language = settings.language,
-                        canSkip = openingWatchedSession,
+                        canSkip = false,
                         onSkip = completeAutoEscapeAndPlay
                     )
 
-                    GameScreenMode.PLAYING -> GameplayHud(
+                    GameScreenMode.PLAYING -> if (activeChapterIntroLines.isEmpty() && !world.player.deathCinematicTriggered) GameplayHud(
                         strings = strings,
                         isArabic = isArabic,
                         world = world,
@@ -609,6 +628,7 @@ fun LordOfShadowGameRoot(
                         primaryLabel = strings.retryCheckpoint,
                         onPrimary = {
                             onAudioCue(AudioCue.SFX_UI_SELECT)
+                            onAudioCue(AudioCue.STOP_MUSIC)
                             world = WorldBlueprint.buildRegion(
                                 savedCheckpoint.region,
                                 if (savedCheckpoint.hasSavedProgress) savedCheckpoint else null,
@@ -618,6 +638,7 @@ fun LordOfShadowGameRoot(
                         secondaryLabel = strings.mainMenu,
                         onSecondary = {
                             onAudioCue(AudioCue.SFX_UI_SELECT)
+                            onAudioCue(AudioCue.STOP_MUSIC)
                             world = world.copy(screenMode = GameScreenMode.MENU)
                         }
                     )

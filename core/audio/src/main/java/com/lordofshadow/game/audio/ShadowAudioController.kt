@@ -19,6 +19,7 @@ enum class MusicTrack {
     GAMEPLAY,
     ROYAL_GENERAL,
     SERAPHINA,
+    ADAM_DEATH,
     // Legacy enum aliases preserved for full backward compatibility
     PRISON,
     STEALTH,
@@ -30,10 +31,12 @@ enum class MusicTrack {
 }
 
 enum class MusicPriority(val level: Int) {
-    EXPLORATION(1),
-    DIALOGUE(2),
-    BOSS(3),
-    CINEMATIC(4)
+    MENU(10),
+    EXPLORATION(30),
+    COMBAT(70),
+    DIALOGUE(80),
+    BOSS(90),
+    CINEMATIC(100)
 }
 
 enum class AmbientTrack {
@@ -51,9 +54,11 @@ enum class SfxEffect {
     FOOTSTEP,
     FOOTSTEP_STONE,
     FOOTSTEP_GRASS,
+    FOOTSTEP_WATER,
     SWORD_SWING,
     SWORD_HIT,
     HEAVY_SWORD_HIT,
+    SWORD_CLASH_IMPACT,
     ARMOR_HIT,
     PARRY_CLANG,
     SHADOW_MAGIC,
@@ -67,7 +72,8 @@ enum class SfxEffect {
 data class SoundCatalog(
     val musicRes: Map<MusicTrack, Int>,
     val ambientRes: Map<AmbientTrack, Int>,
-    val sfxRes: Map<SfxEffect, Int>
+    val sfxRes: Map<SfxEffect, Int>,
+    val fireLoopResId: Int = 0
 )
 
 /**
@@ -86,9 +92,11 @@ class ShadowAudioController(
     private var activePlayer: MediaPlayer? = null
     private var outgoingPlayer: MediaPlayer? = null
     private var ambientPlayer: MediaPlayer? = null
+    private var fireLoopPlayer: MediaPlayer? = null
+    private var fireProximityIntensity: Float = 0f
 
     private var currentMusic: MusicTrack? = null
-    private var currentPriority: MusicPriority = MusicPriority.EXPLORATION
+    private var currentPriority: MusicPriority = MusicPriority.MENU
     private var baseExplorationMusic: MusicTrack? = null
     private var currentAmbient: AmbientTrack? = null
 
@@ -104,6 +112,7 @@ class ShadowAudioController(
             field = value
             applyMusicGain()
             applyAmbientGain()
+            applyFireGain()
         }
 
     var dialogueDucking: Boolean = false
@@ -130,11 +139,14 @@ class ShadowAudioController(
             field = value
             if (!value) {
                 runCatching { ambientPlayer?.pause() }.onFailure { Log.w("ShadowAudio", "${it.message}") }
+                runCatching { fireLoopPlayer?.pause() }.onFailure { Log.w("ShadowAudio", "${it.message}") }
             } else if (ambientPlayer != null) {
                 runCatching { ambientPlayer?.start() }.onFailure { Log.w("ShadowAudio", "${it.message}") }
                 applyAmbientGain()
+                applyFireGain()
             } else {
                 currentAmbient?.let { playAmbient(it) }
+                applyFireGain()
             }
         }
 
@@ -168,6 +180,7 @@ class ShadowAudioController(
         set(value) {
             field = value.coerceIn(0f, 1f)
             applyAmbientGain()
+            applyFireGain()
         }
 
     var sfxVolume: Float = 0.85f
@@ -207,6 +220,7 @@ class ShadowAudioController(
         MusicTrack.SERAPHINA -> 0.86f
         MusicTrack.KAEL, MusicTrack.BOSS -> 0.88f
         MusicTrack.ADAM, MusicTrack.CLOAK_REVEAL -> 0.92f
+        MusicTrack.ADAM_DEATH -> 0.80f // -14.1 dB mean -> matched cleanly to master cues
         MusicTrack.ENDING -> 0.94f
         MusicTrack.ROYAL_ARMY, MusicTrack.ESCAPE, MusicTrack.PRISON, MusicTrack.STEALTH -> 0.94f
         MusicTrack.MENU -> 1.00f
@@ -250,6 +264,44 @@ class ShadowAudioController(
         val duck = if (dialogueDucking) 0.55f else 1.0f
         val gain = if (muteAll || !ambienceEnabled) 0f else (ambienceVolume * masterVolume * 0.52f * duck).coerceIn(0f, 1f)
         runCatching { ambientPlayer?.setVolume(gain, gain) }.onFailure { Log.w("ShadowAudio", "${it.message}") }
+    }
+
+    /**
+     * Updates the persistent crackling fire loop attenuation from nearest torch/brazier distance.
+     * Zero allocations per call; automatically pauses when out of earshot or muted.
+     */
+    fun updateFireProximity(intensity: Float) {
+        val clamped = intensity.coerceIn(0f, 1f)
+        if (kotlin.math.abs(clamped - fireProximityIntensity) < 0.01f && (fireLoopPlayer?.isPlaying == true) == (clamped > 0.02f && ambienceEnabled && !muteAll)) {
+            return
+        }
+        fireProximityIntensity = clamped
+        if (clamped > 0.02f && fireLoopPlayer == null && catalog.fireLoopResId != 0) {
+            fireLoopPlayer = runCatching {
+                MediaPlayer.create(context, catalog.fireLoopResId)?.apply {
+                    isLooping = true
+                    setVolume(0f, 0f)
+                }
+            }.onFailure {
+                Log.w("ShadowAudio", "Failed to init fire loop: ${it.message}")
+            }.getOrNull()
+        }
+        applyFireGain()
+    }
+
+    private fun applyFireGain() {
+        val player = fireLoopPlayer ?: return
+        val active = !muteAll && ambienceEnabled && fireProximityIntensity > 0.02f
+        if (!active) {
+            runCatching { if (player.isPlaying) player.pause() }.onFailure { Log.w("ShadowAudio", "${it.message}") }
+            return
+        }
+        // sound_of_fire.wav measures -36.1 dB mean -> boost normalized before proximity curve
+        val gain = (fireProximityIntensity * ambienceVolume * masterVolume * 0.95f).coerceIn(0f, 1f)
+        runCatching {
+            player.setVolume(gain, gain)
+            if (!player.isPlaying) player.start()
+        }.onFailure { Log.w("ShadowAudio", "${it.message}") }
     }
 
     init {
@@ -314,7 +366,7 @@ class ShadowAudioController(
 
         val newPlayer = runCatching {
             MediaPlayer.create(context, resId)?.apply {
-                isLooping = track != MusicTrack.CLOAK_REVEAL
+                isLooping = track != MusicTrack.CLOAK_REVEAL && track != MusicTrack.ADAM_DEATH
                 setVolume(0f, 0f)
                 start()
             }
@@ -430,10 +482,11 @@ class ShadowAudioController(
         val channelPair = when (effect) {
             SfxEffect.UI_SELECT, SfxEffect.KEY_PICKUP -> uiSfxEnabled to uiSfxVolume * 0.74f
             SfxEffect.SWORD_SWING, SfxEffect.SWORD_HIT, SfxEffect.HEAVY_SWORD_HIT, SfxEffect.PARRY_CLANG -> swordSfxEnabled to swordSfxVolume * 0.94f
+            SfxEffect.SWORD_CLASH_IMPACT -> swordSfxEnabled to (swordSfxVolume * 1.0f).coerceAtMost(1f)
             SfxEffect.SHADOW_MAGIC, SfxEffect.SHADOW_EXPLOSION -> combatSfxEnabled to combatSfxVolume * 0.94f
             SfxEffect.ARMOR_HIT, SfxEffect.DRAGON_ROAR -> enemySfxEnabled to enemySfxVolume * 0.92f
             SfxEffect.LOCK_UNLOCK, SfxEffect.DOOR_IRON_OPEN -> sfxEnabled to sfxVolume * 0.85f
-            SfxEffect.FOOTSTEP, SfxEffect.FOOTSTEP_STONE, SfxEffect.FOOTSTEP_GRASS -> enemySfxEnabled to enemySfxVolume * 0.55f
+            SfxEffect.FOOTSTEP, SfxEffect.FOOTSTEP_STONE, SfxEffect.FOOTSTEP_GRASS, SfxEffect.FOOTSTEP_WATER -> enemySfxEnabled to enemySfxVolume * 0.62f
         }
         if (!channelPair.first) return
         val soundId = loadedSfx[effect] ?: return
@@ -478,6 +531,7 @@ class ShadowAudioController(
             if (activePlayer?.isPlaying == true) activePlayer?.pause()
             if (outgoingPlayer?.isPlaying == true) outgoingPlayer?.pause()
             if (ambientPlayer?.isPlaying == true) ambientPlayer?.pause()
+            if (fireLoopPlayer?.isPlaying == true) fireLoopPlayer?.pause()
             soundPool?.autoPause()
         }.onFailure { Log.w("ShadowAudio", "${it.message}") }
     }
@@ -491,6 +545,7 @@ class ShadowAudioController(
             if (ambienceEnabled) {
                 ambientPlayer?.start()
                 applyAmbientGain()
+                applyFireGain()
             }
             soundPool?.autoResume()
         }.onFailure { Log.w("ShadowAudio", "${it.message}") }
@@ -503,6 +558,8 @@ class ShadowAudioController(
         runCatching {
             ambientPlayer?.release()
             ambientPlayer = null
+            fireLoopPlayer?.release()
+            fireLoopPlayer = null
             soundPool?.release()
             soundPool = null
         }.onFailure { Log.w("ShadowAudio", "${it.message}") }

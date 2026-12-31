@@ -307,4 +307,126 @@ class UpgradeSystemsTest {
             }
         }
     }
+
+    @Test
+    fun waterFootstepPlaysOnlyWhenGroundedOnWaterAndNeverOnStoneOrAirborne() {
+        val pool = BiomeProp(BiomePropKind.WATER_POOL, x = 500f, y = 500f, scale = 1.0f)
+        val base = WorldBlueprint.buildPrison(null, GameLanguage.EN).copy(
+            walls = emptyList(),
+            lockedGateBounds = null,
+            biomeProps = listOf(pool)
+        )
+
+        // Grounded walking on water -> SFX_FOOTSTEP_WATER (never stone)
+        val onWater = base.copy(player = base.player.copy(x = 500f, y = 500f, stepTimer = 0f, isCrouching = false))
+        val waterStep = GameSimulation.step(onWater, 1f, 0f, 0.05f, GameLanguage.EN)
+        assertTrue("Walking grounded on water should play SFX_FOOTSTEP_WATER", AudioCue.SFX_FOOTSTEP_WATER in waterStep.events)
+        assertFalse("Water surface must not emit stone footsteps", AudioCue.SFX_FOOTSTEP_STONE in waterStep.events)
+
+        // Walking on ordinary stone far from water -> NEVER water footsteps
+        val onStone = base.copy(player = base.player.copy(x = 180f, y = 180f, stepTimer = 0f, isCrouching = false))
+        val stoneStep = GameSimulation.step(onStone, 1f, 0f, 0.05f, GameLanguage.EN)
+        assertFalse("Ordinary stone must never emit SFX_FOOTSTEP_WATER", AudioCue.SFX_FOOTSTEP_WATER in stoneStep.events)
+        assertTrue("Prison stone floor should emit SFX_FOOTSTEP_STONE", AudioCue.SFX_FOOTSTEP_STONE in stoneStep.events)
+
+        // Airborne over water -> no footsteps emitted while in air
+        val airborneOverWater = base.copy(
+            player = base.player.copy(x = 500f, y = 500f, yHeight = 1.2f, verticalVelocity = 4f, stepTimer = 0f)
+        )
+        val airStep = GameSimulation.step(airborneOverWater, 1f, 0f, 0.05f, GameLanguage.EN)
+        assertFalse("Airborne player must not emit water footsteps", AudioCue.SFX_FOOTSTEP_WATER in airStep.events)
+        assertFalse("Airborne player must not emit stone footsteps", AudioCue.SFX_FOOTSTEP_STONE in airStep.events)
+    }
+
+    @Test
+    fun swordImpactClashEmitsOnlyOnConfirmedTargetHitAndBlockedByWalls() {
+        val base = WorldBlueprint.buildPrison(null, GameLanguage.EN)
+        val guard = base.guards.first { !it.isBoss && it.alive }
+
+        // Miss: target far away -> NO SFX_SWORD_CLASH_IMPACT
+        val farState = base.copy(
+            player = base.player.copy(x = guard.x - 240f, y = guard.y, facingAngle = 0f, attackCooldown = 0f)
+        )
+        val missRes = GameSimulation.triggerStrike(farState, GameLanguage.EN)
+        assertFalse("Miss must not emit SFX_SWORD_CLASH_IMPACT", AudioCue.SFX_SWORD_CLASH_IMPACT in missRes.events)
+
+        // Wall between player and guard -> blocked by LOS, NO damage, NO clash impact
+        val wallBetween = com.lordofshadow.game.world.RectBounds(
+            left = guard.x - 24f,
+            top = guard.y - 60f,
+            right = guard.x - 10f,
+            bottom = guard.y + 60f
+        )
+        val blockedState = base.copy(
+            walls = listOf(wallBetween),
+            lockedGateBounds = null,
+            player = base.player.copy(x = guard.x - 42f, y = guard.y, facingAngle = 0f, attackCooldown = 0f)
+        )
+        val blockedRes = GameSimulation.triggerStrike(blockedState, GameLanguage.EN)
+        assertFalse("Attack through solid wall must not play clash SFX", AudioCue.SFX_SWORD_CLASH_IMPACT in blockedRes.events)
+        assertEquals(guard.health, blockedRes.state.guards.first { it.id == guard.id }.health, 0.01f)
+
+        // Direct unobstructed hit -> SFX_SWORD_CLASH_IMPACT fires!
+        val clearState = base.copy(
+            walls = emptyList(),
+            lockedGateBounds = null,
+            player = base.player.copy(x = guard.x - 42f, y = guard.y, facingAngle = 0f, attackCooldown = 0f)
+        )
+        val hitRes = GameSimulation.triggerStrike(clearState, GameLanguage.EN)
+        assertTrue("Confirmed hit must emit SFX_SWORD_CLASH_IMPACT", AudioCue.SFX_SWORD_CLASH_IMPACT in hitRes.events)
+        assertTrue(hitRes.state.guards.first { it.id == guard.id }.health < guard.health)
+    }
+
+    @Test
+    fun adamDeathTriggersMusicFallAdamExactlyOnceAndTransitionsToCaught() {
+        val base = WorldBlueprint.buildPrison(null, GameLanguage.EN).copy(
+            walls = emptyList(),
+            lockedGateBounds = null,
+            guards = emptyList()
+        )
+        // Healthy player taking normal state steps must NOT trigger death music
+        val aliveStep = GameSimulation.step(base, 0f, 0f, 0.1f, GameLanguage.EN)
+        assertFalse(AudioCue.ADAM_DEATH_MUSIC in aliveStep.events)
+
+        // Drop health to zero -> first step emits ADAM_DEATH_MUSIC exactly once and locks inputs
+        val dyingState = base.copy(player = base.player.copy(health = 0f))
+        val firstDeath = GameSimulation.step(dyingState, 1f, 0f, 0.1f, GameLanguage.EN)
+        assertTrue("First death step must emit ADAM_DEATH_MUSIC", AudioCue.ADAM_DEATH_MUSIC in firstDeath.events)
+        assertTrue(firstDeath.state.player.deathCinematicTriggered)
+        assertEquals(com.lordofshadow.core.animation.CharacterAnimState.DEATH, firstDeath.state.player.animState)
+        assertEquals(GameScreenMode.PLAYING, firstDeath.state.screenMode)
+
+        // Subsequent steps must NOT re-trigger ADAM_DEATH_MUSIC, and actions are blocked
+        var cur = firstDeath.state
+        var extraTriggers = 0
+        repeat(40) {
+            val res = GameSimulation.step(cur, 1f, 0f, 0.1f, GameLanguage.EN)
+            if (AudioCue.ADAM_DEATH_MUSIC in res.events) extraTriggers++
+            cur = res.state
+        }
+        assertEquals("ADAM_DEATH_MUSIC must never trigger more than once", 0, extraTriggers)
+        assertEquals("After death sequence completes, mode must transition to CAUGHT", GameScreenMode.CAUGHT, cur.screenMode)
+    }
+
+    @Test
+    fun enemiesCannotAttackPlayerThroughSolidWallsOrClosedDoors() {
+        val base = WorldBlueprint.buildPrison(null, GameLanguage.EN)
+        val guard = base.guards.first { !it.isBoss && it.alive }.copy(
+            x = 400f,
+            y = 400f,
+            facingAngle = 0f,
+            alertState = com.lordofshadow.game.ai.AlertState.CHASING,
+            telegraphTimer = 0.04f,
+            attackCooldown = 0f
+        )
+        val wall = com.lordofshadow.game.world.RectBounds(left = 416f, top = 340f, right = 428f, bottom = 460f)
+        val walled = base.copy(
+            walls = listOf(wall),
+            lockedGateBounds = null,
+            guards = listOf(guard),
+            player = base.player.copy(x = 442f, y = 400f, health = 100f, invulnTimer = 0f)
+        )
+        val after = GameSimulation.step(walled, 0f, 0f, 0.1f, GameLanguage.EN)
+        assertEquals("Enemy must not damage Adam through a solid wall", 100f, after.state.player.health, 0.01f)
+    }
 }

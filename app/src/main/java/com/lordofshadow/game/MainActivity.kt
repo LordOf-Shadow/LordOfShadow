@@ -58,6 +58,7 @@ class MainActivity : ComponentActivity() {
                     MusicTrack.GAMEPLAY to R.raw.play_in_game,
                     MusicTrack.ROYAL_GENERAL to R.raw.royal_general,
                     MusicTrack.SERAPHINA to R.raw.seraphina_sister,
+                    MusicTrack.ADAM_DEATH to R.raw.music_fall_adam,
                     // Legacy cues seamlessly routed to the new master MP3 tracks
                     MusicTrack.PRISON to R.raw.beneath_the_black_standard,
                     MusicTrack.STEALTH to R.raw.play_in_game,
@@ -81,9 +82,11 @@ class MainActivity : ComponentActivity() {
                     SfxEffect.FOOTSTEP to R.raw.footstep,
                     SfxEffect.FOOTSTEP_STONE to R.raw.footstep_stone,
                     SfxEffect.FOOTSTEP_GRASS to R.raw.footstep_grass,
+                    SfxEffect.FOOTSTEP_WATER to R.raw.footstep_water,
                     SfxEffect.SWORD_SWING to R.raw.sword_swing,
                     SfxEffect.SWORD_HIT to R.raw.sword_hit,
                     SfxEffect.HEAVY_SWORD_HIT to R.raw.heavy_sword_hit,
+                    SfxEffect.SWORD_CLASH_IMPACT to R.raw.saifs_voice,
                     SfxEffect.ARMOR_HIT to R.raw.armor_hit,
                     SfxEffect.PARRY_CLANG to R.raw.parry_clang,
                     SfxEffect.SHADOW_MAGIC to R.raw.shadow_magic,
@@ -92,7 +95,8 @@ class MainActivity : ComponentActivity() {
                     SfxEffect.LOCK_UNLOCK to R.raw.lock_unlock,
                     SfxEffect.DOOR_IRON_OPEN to R.raw.door_iron_open,
                     SfxEffect.DRAGON_ROAR to R.raw.dragon_roar
-                )
+                ),
+                fireLoopResId = R.raw.sound_of_fire
             )
         )
 
@@ -132,6 +136,7 @@ class MainActivity : ComponentActivity() {
                 },
                 onAudioCue = { cue -> dispatchAudio(cue) },
                 onDialogueDuckingChanged = { duck -> audioController.dialogueDucking = duck },
+                onFireProximityChanged = { intensity -> audioController.updateFireProximity(intensity) },
                 backgroundContent = { bgModifier ->
                     Image(
                         painter = painterResource(id = R.drawable.img_main_menu_bg),
@@ -226,11 +231,12 @@ class MainActivity : ComponentActivity() {
 
     private fun dispatchAudio(cue: AudioCue) {
         when (cue) {
-            AudioCue.MENU_MUSIC -> audioController.playMusic(MusicTrack.MENU, MusicPriority.EXPLORATION)
+            AudioCue.MENU_MUSIC -> audioController.playMusic(MusicTrack.MENU, MusicPriority.MENU)
             AudioCue.ADAM_MUSIC -> audioController.playMusic(MusicTrack.ADAM, MusicPriority.EXPLORATION)
             AudioCue.ROYAL_ARMY_MUSIC -> audioController.playMusic(MusicTrack.ROYAL_ARMY, MusicPriority.EXPLORATION)
             AudioCue.KAEL_MUSIC -> audioController.playMusic(MusicTrack.KAEL, MusicPriority.BOSS)
             AudioCue.ENDING_MUSIC -> audioController.playMusic(MusicTrack.ENDING, MusicPriority.CINEMATIC)
+            AudioCue.ADAM_DEATH_MUSIC -> audioController.playMusic(MusicTrack.ADAM_DEATH, MusicPriority.CINEMATIC, crossfadeMs = 220L, forceRestart = true)
             AudioCue.DARIUS_MUSIC -> audioController.playMusic(MusicTrack.DARIUS, MusicPriority.BOSS)
             AudioCue.GAMEPLAY_MUSIC -> audioController.playMusic(MusicTrack.GAMEPLAY, MusicPriority.EXPLORATION)
             AudioCue.ROYAL_GENERAL_MUSIC -> audioController.playMusic(MusicTrack.ROYAL_GENERAL, MusicPriority.BOSS)
@@ -238,7 +244,7 @@ class MainActivity : ComponentActivity() {
             AudioCue.PRISON_MUSIC -> audioController.playMusic(MusicTrack.PRISON, MusicPriority.EXPLORATION)
             AudioCue.STEALTH_MUSIC -> audioController.playMusic(MusicTrack.STEALTH, MusicPriority.EXPLORATION)
             AudioCue.ESCAPE_MUSIC -> audioController.playMusic(MusicTrack.ESCAPE, MusicPriority.EXPLORATION)
-            AudioCue.COMBAT_MUSIC -> audioController.playMusic(MusicTrack.COMBAT, MusicPriority.EXPLORATION)
+            AudioCue.COMBAT_MUSIC -> audioController.playMusic(MusicTrack.COMBAT, MusicPriority.COMBAT)
             AudioCue.BOSS_MUSIC -> audioController.playMusic(MusicTrack.BOSS, MusicPriority.BOSS)
             AudioCue.CRYPT_MUSIC -> audioController.playMusic(MusicTrack.CRYPT, MusicPriority.EXPLORATION)
             AudioCue.CLOAK_REVEAL_MUSIC -> audioController.playMusic(MusicTrack.CLOAK_REVEAL, MusicPriority.CINEMATIC)
@@ -257,9 +263,11 @@ class MainActivity : ComponentActivity() {
             AudioCue.SFX_FOOTSTEP -> audioController.playSfx(SfxEffect.FOOTSTEP)
             AudioCue.SFX_FOOTSTEP_STONE -> audioController.playSfx(SfxEffect.FOOTSTEP_STONE)
             AudioCue.SFX_FOOTSTEP_GRASS -> audioController.playSfx(SfxEffect.FOOTSTEP_GRASS)
+            AudioCue.SFX_FOOTSTEP_WATER -> audioController.playSfx(SfxEffect.FOOTSTEP_WATER)
             AudioCue.SFX_SWORD_SWING -> audioController.playSfx(SfxEffect.SWORD_SWING)
             AudioCue.SFX_SWORD_HIT -> audioController.playSfx(SfxEffect.SWORD_HIT)
             AudioCue.SFX_HEAVY_SWORD_HIT -> audioController.playSfx(SfxEffect.HEAVY_SWORD_HIT)
+            AudioCue.SFX_SWORD_CLASH_IMPACT -> audioController.playSfx(SfxEffect.SWORD_CLASH_IMPACT)
             AudioCue.SFX_ARMOR_HIT -> audioController.playSfx(SfxEffect.ARMOR_HIT)
             AudioCue.SFX_PARRY_CLANG -> audioController.playSfx(SfxEffect.PARRY_CLANG)
             AudioCue.SFX_SHADOW_MAGIC -> audioController.playSfx(SfxEffect.SHADOW_MAGIC)

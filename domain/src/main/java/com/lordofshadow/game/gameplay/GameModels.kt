@@ -178,7 +178,11 @@ enum class AudioCue {
     SFX_KEY_PICKUP,
     SFX_LOCK_UNLOCK,
     SFX_DOOR_IRON_OPEN,
-    SFX_DRAGON_ROAR
+    SFX_DRAGON_ROAR,
+    // New dedicated user-uploaded audio cues
+    ADAM_DEATH_MUSIC,
+    SFX_FOOTSTEP_WATER,
+    SFX_SWORD_CLASH_IMPACT
 }
 
 enum class GameScreenMode {
@@ -274,6 +278,8 @@ data class PlayerState(
     val swordDrawFlashTimer: Float = 0f,
     val jumpCooldown: Float = 0f,
     val landingSquash: Float = 0f,
+    val deathSequenceTimer: Float = 0f,
+    val deathCinematicTriggered: Boolean = false,
     val animState: CharacterAnimState = CharacterAnimState.IDLE
 )
 

@@ -1169,8 +1169,11 @@ class ShadowWorld3DRenderer(
         val breathScale = if (moving) 1f else 1f + sin(time * 2.4f) * 0.018f
         val crouchDrop = if (p.isCrouching) -0.22f else 0f
         val hitTilt = if (p.hitFlashTimer > 0f) -18f else 0f
-        val deathDrop = if (p.health <= 0f) -0.68f else 0f
-        val attackActive = p.attackTimer > 0f || p.shadowStrikeTimer > 0f
+        val isDead = p.health <= 0f || p.deathCinematicTriggered
+        val deathProgress = if (isDead) ((3.2f - p.deathSequenceTimer) / 1.4f).coerceIn(0f, 1f) else 0f
+        val deathDrop = if (isDead) -0.78f * deathProgress else 0f
+        val deathPitch = if (isDead) -78f * deathProgress else 0f
+        val attackActive = !isDead && (p.attackTimer > 0f || p.shadowStrikeTimer > 0f)
         val atkNorm = if (p.attackTimer > 0f) (1f - (p.attackTimer / 0.24f)).coerceIn(0f, 1f) else 0f
         val attackTwist = when {
             p.attackTimer > 0f && p.comboStep == 1 -> -36f + atkNorm * 72f
@@ -1181,7 +1184,7 @@ class ShadowWorld3DRenderer(
         val attackLean = if (p.attackTimer > 0f) sin(atkNorm * PI.toFloat()) * 16f else 0f
         val dodgeRollPitch = if (p.dodgeTimer > 0f) (1f - p.dodgeTimer / 0.32f) * 360f else 0f
         val dashLean = if (p.dashTimer > 0f) 24f else 0f
-        val forwardLean = (if (p.isCrouching) 14f else speedNorm * 13f) + attackLean + dashLean + hitTilt + dodgeRollPitch
+        val forwardLean = (if (p.isCrouching) 14f else speedNorm * 13f) + attackLean + dashLean + hitTilt + dodgeRollPitch + deathPitch
         val alpha = if (p.shadowCloakActiveTimer > 0f) 0.45f else 1.0f
         val cloakGlow = if (p.hasCloak || p.shadowCloakActiveTimer > 0f || p.dashTimer > 0f) 1.0f else 0.48f
         val baseY = py + crouchDrop + deathDrop
@@ -1205,7 +1208,7 @@ class ShadowWorld3DRenderer(
             drawGlbNormalized(
                 mesh = adamGlb,
                 tx = px + fwdX * lunge,
-                baseY = (baseY + bob).coerceAtLeast(py - 0.10f),
+                baseY = (baseY + if (isDead) 0f else bob).coerceAtLeast(if (isDead) py - 0.85f else py - 0.10f),
                 tz = pz + fwdZ * lunge,
                 targetHeight = 1.98f * scaleY,
                 yawDeg = charYaw,
@@ -2149,12 +2152,12 @@ class ShadowWorld3DRenderer(
     private fun biomePalette(region: GameRegion): BiomePalette = when (region) {
         GameRegion.PRISON -> BiomePalette(
             darkSky = false,
-            moon = floatArrayOf(0.56f, 0.64f, 0.88f),
-            ambient = floatArrayOf(0.26f, 0.27f, 0.38f),
-            fog = floatArrayOf(0.09f, 0.09f, 0.17f),
+            moon = floatArrayOf(0.58f, 0.64f, 0.78f),
+            ambient = floatArrayOf(0.26f, 0.26f, 0.32f),
+            fog = floatArrayOf(0.08f, 0.09f, 0.13f),
             fogDensity = 0.11f,
-            floor = floatArrayOf(0.76f, 0.76f, 0.88f),
-            wall = floatArrayOf(0.74f, 0.72f, 0.82f),
+            floor = floatArrayOf(0.72f, 0.73f, 0.78f),
+            wall = floatArrayOf(0.70f, 0.69f, 0.72f),
             rim = MOON_RIM
         )
         GameRegion.CRYPT -> BiomePalette(
@@ -2239,22 +2242,22 @@ class ShadowWorld3DRenderer(
         )
         GameRegion.ROYAL_SIEGE -> BiomePalette(
             darkSky = false,
-            moon = floatArrayOf(0.72f, 0.66f, 0.94f),
-            ambient = floatArrayOf(0.28f, 0.26f, 0.38f),
-            fog = floatArrayOf(0.09f, 0.07f, 0.16f),
+            moon = floatArrayOf(0.72f, 0.74f, 0.86f),
+            ambient = floatArrayOf(0.28f, 0.27f, 0.32f),
+            fog = floatArrayOf(0.08f, 0.08f, 0.12f),
             fogDensity = 0.11f,
-            floor = floatArrayOf(0.62f, 0.58f, 0.72f),
-            wall = floatArrayOf(0.58f, 0.54f, 0.68f),
+            floor = floatArrayOf(0.60f, 0.58f, 0.62f),
+            wall = floatArrayOf(0.58f, 0.55f, 0.58f),
             rim = GOLD_RIM
         )
         GameRegion.ROYAL_THRONE -> BiomePalette(
             darkSky = true,
-            moon = floatArrayOf(0.72f, 0.52f, 0.88f),
-            ambient = floatArrayOf(0.28f, 0.22f, 0.36f),
-            fog = floatArrayOf(0.08f, 0.04f, 0.12f),
+            moon = floatArrayOf(0.70f, 0.66f, 0.74f),
+            ambient = floatArrayOf(0.26f, 0.23f, 0.26f),
+            fog = floatArrayOf(0.07f, 0.06f, 0.09f),
             fogDensity = 0.13f,
-            floor = floatArrayOf(0.44f, 0.38f, 0.54f),
-            wall = floatArrayOf(0.46f, 0.40f, 0.56f),
+            floor = floatArrayOf(0.48f, 0.46f, 0.50f),
+            wall = floatArrayOf(0.50f, 0.47f, 0.50f),
             rim = GOLD_RIM
         )
     }
