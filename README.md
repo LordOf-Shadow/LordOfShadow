@@ -20,6 +20,54 @@ The bundled human models are low-detail blockouts. They are not production chara
 
 No third-party model, texture, animation or sound pack was downloaded into this repository. Each third-party import must first receive per-file commercial-use and redistribution review and a SHA-256 lock entry.
 
+## Character model files (GLB)
+
+Paths below are repository-relative. The listed runtime models are under `app/src/main/assets/`; LOD files are alternate detail levels where present. The catalog is `app/src/main/assets/models/characters/catalog.json`.
+
+### Story characters
+
+| Character | GLB file(s) |
+|---|---|
+| Adam (playable hero) | `app/src/main/assets/models/characters/heroes/adam/model/adam_master.glb` (runtime); `app/src/main/assets/models/characters/heroes/adam/model/adam_hero.glb`; `app/src/main/assets/models/characters/heroes/adam/model/adam_lod0.glb`; `app/src/main/assets/models/characters/heroes/adam/model/adam_lod1.glb`; `app/src/main/assets/models/characters/heroes/adam/model/adam_lod2.glb` |
+| Darius (father / Shadow King) | `app/src/main/assets/models/characters/bosses/darius/model/darius_shadow_king.glb` |
+| Kael (brother) | `app/src/main/assets/models/characters/bosses/kael/model/kael_royal_heir.glb` |
+| Lilith (sister / Dark Sorceress) | `app/src/main/assets/models/characters/bosses/lilith/model/lilith_dark_sorceress.glb` |
+| Seraphina (sister / Phantom Warrior) | `app/src/main/assets/models/characters/bosses/seraphina/model/seraphina_phantom.glb` |
+| Azran (brother) | No dedicated character GLB is listed in the character catalog; production registry entry: `production/characters/brother_azran_001` (model path not assigned). Do not treat the generic Crimson Warrior as Azran. |
+| Mira (sister) | No dedicated character GLB is listed in the character catalog; production registry entry: `production/characters/mira_001` (model path not assigned). |
+| Layan (ally / scout) | No dedicated character GLB is listed in the character catalog; production registry entry: `production/characters/layan_001` (model path not assigned). |
+
+### Bosses and enemies
+
+| Character / model | GLB file |
+|---|---|
+| Prison Commander | `app/src/main/assets/models/characters/bosses/prison_commander/model/armored_demon_lord.glb` |
+| Forest Guardian | `app/src/main/assets/models/characters/bosses/forest_guardian/model/antler_wraith.glb` |
+| Ancient Shadow Guardian | `app/src/main/assets/models/characters/bosses/ancient_shadow_guardian/model/lich_sorcerer.glb` |
+| Eclipse Wyrm / Shadow Dragon | `app/src/main/assets/models/characters/bosses/shadow_dragon/model/dragon_model.glb` |
+| Warden Boss | `app/src/main/assets/models/characters/bosses/warden_boss/model/warden_boss.glb` |
+| Shadow King (separate LOD set; catalog does not identify it as Darius) | `app/src/main/assets/models/characters/bosses/shadow_king/model/shadow_king_lod0.glb`; `app/src/main/assets/models/characters/bosses/shadow_king/model/shadow_king_lod1.glb`; `app/src/main/assets/models/characters/bosses/shadow_king/model/shadow_king_lod2.glb` |
+| Shadow Assassin / Dark Elf Warrior | `app/src/main/assets/models/characters/enemies/dark_elf_warrior/model/dark_elf_warrior.glb` |
+| Dark Mage | `app/src/main/assets/models/characters/enemies/dark_mage/model/female_sorceress.glb` |
+| Blind Shadow Stalker | `app/src/main/assets/models/characters/enemies/blind_stalker/model/blind_stalker.glb` |
+| Reaper Wraith | `app/src/main/assets/models/characters/enemies/grim_reaper/model/grim_reaper.glb` |
+| Dark Fantasy Knight / Shadow Knight | `app/src/main/assets/models/characters/enemies/shadow_knight/model/dark_fantasy_knight.glb` |
+
+### Guards and additional character models
+
+| Character / model | GLB file(s) |
+|---|---|
+| Royal Prison Guard (runtime) | `app/src/main/assets/models/characters/guards/prison_guard/model/prison_guard_hd.glb` |
+| Prison Guard (enemy version) | `app/src/main/assets/models/characters/enemies/prison_guard/model/prison_guard.glb` |
+| Royal Elite Knight | `app/src/main/assets/models/characters/guards/medieval_knight/model/medieval_knight.glb` |
+| Capital Legionary | `app/src/main/assets/models/characters/guards/roman_legionary/model/roman_legionary.glb` |
+| Ancient Temple Warden | `app/src/main/assets/models/characters/guards/ancient_warrior/model/ancient_warrior.glb` |
+| Crimson Warrior (generic LOD set; not assigned to a named story character) | `app/src/main/assets/models/characters/heroes/crimson_warrior/model/crimson_warrior_lod0.glb`; `app/src/main/assets/models/characters/heroes/crimson_warrior/model/crimson_warrior_lod1.glb`; `app/src/main/assets/models/characters/heroes/crimson_warrior/model/crimson_warrior_lod2.glb` |
+| Blue Royal Sorceress (generic ally LOD set) | `app/src/main/assets/models/characters/allies/blue_sorceress/model/blue_sorceress_lod0.glb`; `app/src/main/assets/models/characters/allies/blue_sorceress/model/blue_sorceress_lod1.glb`; `app/src/main/assets/models/characters/allies/blue_sorceress/model/blue_sorceress_lod2.glb` |
+| Shadow Sorceress (generic villain LOD set; not identified as Lilith) | `app/src/main/assets/models/characters/villains/shadow_sorceress/model/shadow_sorceress_lod0.glb`; `app/src/main/assets/models/characters/villains/shadow_sorceress/model/shadow_sorceress_lod1.glb`; `app/src/main/assets/models/characters/villains/shadow_sorceress/model/shadow_sorceress_lod2.glb` |
+
+The repository also keeps source GLBs under `GLB/`. The complete imported-file and oversized-source inventory is in `reports/glb_import_report.json`; source files that exceed the mobile bundle budget are not runtime models. Character production status and manifest paths are tracked in `production/characters/character-registry.json`.
+
 ## Technology baseline
 
 - Android Gradle Plugin `9.4.1`
@@ -51,7 +99,6 @@ feature/gameplay/       Compose gameplay screen and HUD
 production/             JSON production registries, manifests and content data
 tools/                  asset validation, acquisition and Blender export helpers
 .github/workflows/      CI build and validation pipeline
-docs/                   supporting engineering notes
 ```
 
 ## Build and test
