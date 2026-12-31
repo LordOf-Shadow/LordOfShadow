@@ -57,7 +57,11 @@ object Shadow3DShaders {
         varying vec2 vUv;
 
         void main() {
-            vec3 texSample = mix(vec3(1.0), texture2D(uTexture, vUv).rgb, uUseTexture);
+            vec4 texData = texture2D(uTexture, vUv);
+            vec3 texSample = mix(vec3(1.0), texData.rgb, uUseTexture);
+            float texAlpha = mix(1.0, texData.a, uUseTexture);
+            float outAlpha = uColor.a * texAlpha;
+            if (outAlpha < 0.015) discard;
             vec3 albedo = uColor.rgb * texSample;
 
             vec3 N = normalize(vWorldNormal);
@@ -102,11 +106,11 @@ object Shadow3DShaders {
             float fogFactor = clamp(1.0 - exp(-uFogDensity * max(camDist - 7.5, 0.0) * max(camDist - 7.5, 0.0) * 0.013), 0.0, 0.90);
             vec3 finalColor = mix(lighting, uFogColor, fogFactor);
 
-            // Crisp filmic tone-mapping + sharper dark-fantasy contrast curve
-            finalColor = finalColor / (finalColor + vec3(0.64));
-            finalColor = pow(max(finalColor, vec3(0.0)), vec3(0.86));
+            // Crisp filmic tone-mapping + balanced dark-fantasy contrast curve
+            finalColor = finalColor / (finalColor + vec3(0.68));
+            finalColor = pow(max(finalColor, vec3(0.0)), vec3(0.88));
 
-            gl_FragColor = vec4(finalColor, uColor.a);
+            gl_FragColor = vec4(finalColor, outAlpha);
         }
     """.trimIndent()
 

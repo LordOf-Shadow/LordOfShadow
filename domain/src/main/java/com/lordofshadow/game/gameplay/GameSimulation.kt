@@ -72,6 +72,8 @@ object GameSimulation {
         val hitFlashTimer = (p.hitFlashTimer - dt).coerceAtLeast(0f)
         val interactTimer = (p.interactTimer - dt).coerceAtLeast(0f)
         val invulnTimer = (p.invulnTimer - dt).coerceAtLeast(0f)
+        val jumpCooldown = (p.jumpCooldown - dt).coerceAtLeast(0f)
+        var landingSquash = (p.landingSquash - dt * 4.5f).coerceAtLeast(0f)
         val energy = (p.energy + dt * 19f).coerceAtMost(p.maxEnergy)
 
         val inputLen = sqrt(moveX * moveX + moveY * moveY).coerceAtMost(1f)
@@ -116,7 +118,7 @@ object GameSimulation {
         val actualSpeed = sqrt((resolvedX - p.x) * (resolvedX - p.x) + (resolvedY - p.y) * (resolvedY - p.y)) /
             dt.coerceAtLeast(0.001f)
 
-        // Smooth elevation along the eastern Prison staircase leading to the violet portal
+        // Smooth elevation along the eastern Prison staircase + jump gravity arc
         val targetHeight = if (current.region == GameRegion.PRISON && resolvedY in 350f..520f) {
             when {
                 resolvedX >= 1110f -> 1.8f
@@ -124,10 +126,30 @@ object GameSimulation {
                 else -> 0f
             }
         } else 0f
-        val nextYHeight = p.yHeight + (targetHeight - p.yHeight) * (dt * 10f).coerceAtMost(1f)
+        val isAirborne = p.yHeight > targetHeight + 0.01f || p.verticalVelocity > 0f
+        val nextVertVel: Float
+        val nextYHeight: Float
+        if (isAirborne) {
+            val integratedVel = p.verticalVelocity - 24f * dt
+            val integratedY = p.yHeight + integratedVel * dt
+            if (integratedY <= targetHeight) {
+                if (p.verticalVelocity < -1.5f) {
+                    landingSquash = 1.0f
+                    events += AudioCue.SFX_FOOTSTEP_STONE
+                }
+                nextYHeight = targetHeight
+                nextVertVel = 0f
+            } else {
+                nextYHeight = integratedY
+                nextVertVel = integratedVel
+            }
+        } else {
+            nextYHeight = p.yHeight + (targetHeight - p.yHeight) * (dt * 10f).coerceAtMost(1f)
+            nextVertVel = 0f
+        }
 
         var stepTimer = p.stepTimer - dt
-        if (actualSpeed > 35f && !p.isCrouching && dashTimer <= 0f && dodgeTimer <= 0f && stepTimer <= 0f) {
+        if (!isAirborne && actualSpeed > 35f && !p.isCrouching && dashTimer <= 0f && dodgeTimer <= 0f && stepTimer <= 0f) {
             stepTimer = if (sprinting) 0.25f else 0.34f
             events += when (current.region) {
                 GameRegion.CRYPT, GameRegion.DROWNED_MINES, GameRegion.ROYAL_THRONE, GameRegion.PRISON -> AudioCue.SFX_FOOTSTEP_STONE
@@ -155,6 +177,9 @@ object GameSimulation {
             x = resolvedX,
             y = resolvedY,
             yHeight = nextYHeight,
+            verticalVelocity = nextVertVel,
+            jumpCooldown = jumpCooldown,
+            landingSquash = landingSquash,
             facingAngle = nextFacing,
             speed = actualSpeed,
             isSprinting = sprinting,
@@ -217,7 +242,8 @@ object GameSimulation {
         var bossActive = current.bossEncounterActive
         if (bossPresent && !bossActive && p.x >= current.bossTriggerX) {
             bossActive = true
-            events += AudioCue.BOSS_MUSIC
+            val activeBossArchetype = current.guards.firstOrNull { it.isBoss && it.alive }?.archetype
+            events += bossMusicCueFor(activeBossArchetype)
             if (current.guards.any { it.alive && it.archetype == EnemyArchetype.BOSS_SHADOW_DRAGON }) {
                 events += AudioCue.SFX_DRAGON_ROAR
             }
@@ -235,7 +261,11 @@ object GameSimulation {
         }
 
         val updatedGuards = current.guards.map { g ->
-            if (!g.alive) return@map g
+            if (!g.alive) {
+                return@map if (g.deathTimer > 0f) {
+                    g.copy(deathTimer = (g.deathTimer - dt).coerceAtLeast(0f))
+                } else g
+            }
             if (g.stunnedTimer > 0f) {
                 return@map g.copy(
                     stunnedTimer = (g.stunnedTimer - dt).coerceAtLeast(0f),
@@ -640,8 +670,9 @@ object GameSimulation {
         }
 
         // Determine dynamic music & ambient cue per biome
+        val liveActiveBoss = updatedGuards.firstOrNull { it.isBoss && it.alive }
         val desiredMusic = when {
-            bossActive && updatedGuards.any { it.isBoss && it.alive } -> AudioCue.BOSS_MUSIC
+            bossActive && liveActiveBoss != null -> bossMusicCueFor(liveActiveBoss.archetype)
             anyChasing -> AudioCue.COMBAT_MUSIC
             p.isCrouching -> AudioCue.STEALTH_MUSIC
             current.region == GameRegion.PRISON && (p.hasKey || current.gateOpened) -> AudioCue.ESCAPE_MUSIC
@@ -702,6 +733,45 @@ object GameSimulation {
             state = current.copy(player = current.player.copy(isCrouching = nextCrouch)),
             events = listOf(AudioCue.SFX_UI_SELECT)
         )
+    }
+
+    fun triggerJump(current: WorldState): SimulationResult {
+        if (current.screenMode != GameScreenMode.PLAYING) return SimulationResult(current)
+        val p = current.player
+        val groundHeight = if (current.region == GameRegion.PRISON && p.y in 350f..520f) {
+            when {
+                p.x >= 1110f -> 1.8f
+                p.x >= 990f -> ((p.x - 990f) / 120f) * 1.8f
+                else -> 0f
+            }
+        } else 0f
+        if (p.jumpCooldown > 0f || p.yHeight > groundHeight + 0.12f) return SimulationResult(current)
+        return SimulationResult(
+            state = current.copy(
+                player = p.copy(
+                    verticalVelocity = 9.2f,
+                    jumpCooldown = 0.58f,
+                    landingSquash = 0f,
+                    isCrouching = false
+                )
+            ),
+            events = listOf(AudioCue.SFX_FOOTSTEP)
+        )
+    }
+
+    private fun bossMusicCueFor(archetype: EnemyArchetype?): AudioCue = when (archetype) {
+        EnemyArchetype.BOSS_KAEL -> AudioCue.KAEL_MUSIC
+        EnemyArchetype.BOSS_LILITH -> AudioCue.ROYAL_ARMY_MUSIC
+        EnemyArchetype.BOSS_SERAPHINA -> AudioCue.SERAPHINA_MUSIC
+        EnemyArchetype.ROYAL_CAPTAIN, EnemyArchetype.BOSS_SHADOW_DRAGON -> AudioCue.ROYAL_GENERAL_MUSIC
+        EnemyArchetype.BOSS_DARIUS -> AudioCue.DARIUS_MUSIC
+        else -> AudioCue.ROYAL_ARMY_MUSIC
+    }
+
+    private fun deathDurationFor(g: EnemyState): Float = when {
+        !g.isBoss -> 0.65f
+        g.archetype == EnemyArchetype.BOSS_DARIUS || g.archetype == EnemyArchetype.BOSS_SHADOW_DRAGON -> 3.6f
+        else -> 3.2f
     }
 
     fun triggerParry(current: WorldState): SimulationResult {
@@ -816,9 +886,12 @@ object GameSimulation {
                     remainingSeconds = 0.85f,
                     isCritical = isBehind || isPunish || isCrit || nextCombo == 2
                 )
+                val dDur = if (dead) deathDurationFor(g) else 0f
                 g.copy(
                     health = nh,
                     alive = !dead,
+                    deathTimer = if (dead) dDur else g.deathTimer,
+                    deathDuration = if (dead) dDur else g.deathDuration,
                     stunnedTimer = if (!g.isBoss) 1.35f else g.stunnedTimer,
                     alertState = if (!g.isBoss) AlertState.STUNNED else g.alertState
                 )
@@ -840,7 +913,7 @@ object GameSimulation {
         }
         if (bossJustDefeated) {
             events += AudioCue.SFX_SHADOW_MAGIC
-            events += AudioCue.ESCAPE_MUSIC
+            events += if ("boss_darius" in newlyDefeatedBosses) AudioCue.ENDING_MUSIC else AudioCue.RESTORE_EXPLORATION_MUSIC
         }
 
         val mainGateBossStillAlive = when (current.region) {
@@ -1367,9 +1440,12 @@ object GameSimulation {
                     remainingSeconds = 1.0f,
                     isCritical = true
                 )
+                val dDur = if (dead) deathDurationFor(g) else 0f
                 g.copy(
                     health = nh,
                     alive = !dead,
+                    deathTimer = if (dead) dDur else g.deathTimer,
+                    deathDuration = if (dead) dDur else g.deathDuration,
                     stunnedTimer = if (!g.isBoss) 1.8f else g.stunnedTimer,
                     alertState = if (!g.isBoss) AlertState.STUNNED else g.alertState
                 )
@@ -1392,6 +1468,9 @@ object GameSimulation {
         )
         val events = mutableListOf(if (cloneBonus) AudioCue.SFX_SHADOW_EXPLOSION else AudioCue.SFX_SHADOW_MAGIC)
         if (hitAny) events += AudioCue.SFX_HEAVY_SWORD_HIT
+        if (bossJustDefeated) {
+            events += if ("boss_darius" in newlyDefeatedBosses) AudioCue.ENDING_MUSIC else AudioCue.RESTORE_EXPLORATION_MUSIC
+        }
         val thronePortalOpen = current.gateOpened || ("boss_darius" in newlyDefeatedBosses && current.region == GameRegion.ROYAL_THRONE)
         val mainGateBossStillAlive = when (current.region) {
             GameRegion.BLOOD_GATE -> newGuards.any { it.alive && it.id == "boss_royal_general" }

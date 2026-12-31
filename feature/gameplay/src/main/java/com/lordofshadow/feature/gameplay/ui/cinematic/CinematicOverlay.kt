@@ -91,6 +91,7 @@ fun CinematicDialogueOverlay(
     lines: List<CinematicLine>,
     language: GameLanguage,
     canSkip: Boolean,
+    isMandatoryUnskippable: Boolean = false,
     cutoutPortraitContent: @Composable (speakerId: String, modifier: Modifier) -> Unit,
     onFinished: () -> Unit,
     onSkip: () -> Unit
@@ -99,6 +100,7 @@ fun CinematicDialogueOverlay(
         LaunchedEffect(Unit) { onFinished() }
         return
     }
+    val effectiveCanSkip = canSkip && !isMandatoryUnskippable
 
     val isAr = language == GameLanguage.AR
     var lineIndex by remember(lines) { mutableIntStateOf(0) }
@@ -146,6 +148,7 @@ fun CinematicDialogueOverlay(
                 )
             )
             .clickable(
+                enabled = !isMandatoryUnskippable,
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
                 onClick = advanceAction
@@ -187,7 +190,7 @@ fun CinematicDialogueOverlay(
                 }
             }
 
-            if (canSkip) {
+            if (effectiveCanSkip) {
                 OutlinedButton(
                     onClick = onSkip,
                     border = BorderStroke(1.dp, GameColors.RoyalGold.copy(alpha = 0.75f)),
@@ -355,6 +358,7 @@ fun CinematicDialogueOverlay(
                                 val label = when {
                                     revealedChars < fullText.length -> if (isAr) "إظهار" else "Reveal"
                                     lineIndex < lines.lastIndex -> if (isAr) "متابعة" else "Continue"
+                                    isMandatoryUnskippable -> if (isAr) "متابعة" else "Continue"
                                     else -> if (isAr) "ابدأ القتال" else "Proceed"
                                 }
                                 Text(text = label, fontWeight = FontWeight.Bold, fontSize = 13.sp)

@@ -29,6 +29,12 @@ class ShadowProceduralTextures {
         private set
     var fireGlow: Int = 0
         private set
+    var flameCore: Int = 0
+        private set
+    var smokePuff: Int = 0
+        private set
+    var shadowWisp: Int = 0
+        private set
 
     fun initialize() {
         cobblestone = uploadBitmap(createCobblestoneBitmap())
@@ -39,12 +45,16 @@ class ShadowProceduralTextures {
         cloak = uploadBitmap(createCloakBitmap(), repeat = false)
         shadowDisc = uploadBitmap(createShadowDiscBitmap(), repeat = false)
         fireGlow = uploadBitmap(createFireGlowBitmap(), repeat = false)
+        flameCore = uploadBitmap(createFlameBitmap(), repeat = false)
+        smokePuff = uploadBitmap(createSmokeBitmap(), repeat = false)
+        shadowWisp = uploadBitmap(createShadowWispBitmap(), repeat = false)
     }
 
     fun release() {
-        val ids = intArrayOf(cobblestone, stoneWall, wood, iron, banner, cloak, shadowDisc, fireGlow).filter { it != 0 }.toIntArray()
+        val ids = intArrayOf(cobblestone, stoneWall, wood, iron, banner, cloak, shadowDisc, fireGlow, flameCore, smokePuff, shadowWisp).filter { it != 0 }.toIntArray()
         if (ids.isNotEmpty()) GLES20.glDeleteTextures(ids.size, ids, 0)
         cobblestone = 0; stoneWall = 0; wood = 0; iron = 0; banner = 0; cloak = 0; shadowDisc = 0; fireGlow = 0
+        flameCore = 0; smokePuff = 0; shadowWisp = 0
     }
 
     private fun uploadBitmap(bmp: Bitmap, repeat: Boolean = true): Int {
@@ -239,27 +249,38 @@ class ShadowProceduralTextures {
     }
 
     private fun createCloakBitmap(): Bitmap {
-        val size = 128
-        val bmp = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+        val w = 128
+        val h = 256
+        val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bmp)
-        canvas.drawColor(Color.rgb(28, 18, 42))
         val p = Paint(Paint.ANTI_ALIAS_FLAG)
-        // Vertical cloth folds
-        for (i in 0 until 8) {
-            val x = i * 16f
-            p.color = if (i % 2 == 0) Color.rgb(20, 13, 32) else Color.rgb(40, 26, 58)
-            canvas.drawRect(x, 0f, x + 10f, size.toFloat(), p)
+        // Rich dark obsidian-indigo cloth fading softly toward the tattered hem
+        p.shader = android.graphics.LinearGradient(
+            0f, 0f, 0f, h.toFloat(),
+            intArrayOf(
+                Color.argb(245, 18, 15, 28),
+                Color.argb(235, 16, 12, 26),
+                Color.argb(190, 22, 14, 38),
+                Color.argb(40, 28, 14, 48),
+                Color.argb(0, 24, 10, 44)
+            ),
+            floatArrayOf(0f, 0.45f, 0.72f, 0.90f, 1f),
+            android.graphics.Shader.TileMode.CLAMP
+        )
+        canvas.drawRect(0f, 0f, w.toFloat(), h.toFloat(), p)
+        p.shader = null
+        // Subtle woven vertical shadow folds
+        for (i in 0 until 10) {
+            val x = i * (w / 10f)
+            p.color = if (i % 2 == 0) Color.argb(50, 6, 4, 12) else Color.argb(45, 42, 34, 68)
+            canvas.drawRect(x, 0f, x + 7f, h * 0.88f, p)
         }
-        // Glowing violet sigils matching Adam's reference cloak
+        // Fine edge violet trim near hem
         p.style = Paint.Style.STROKE
-        p.strokeWidth = 3f
-        p.color = Color.rgb(176, 86, 255)
-        canvas.drawLine(64f, 18f, 64f, 52f, p)
-        canvas.drawLine(48f, 32f, 80f, 32f, p)
-        canvas.drawLine(64f, 76f, 44f, 108f, p)
-        canvas.drawLine(64f, 76f, 84f, 108f, p)
-        canvas.drawLine(44f, 108f, 64f, 122f, p)
-        canvas.drawLine(84f, 108f, 64f, 122f, p)
+        p.strokeWidth = 2.5f
+        p.color = Color.argb(120, 118, 72, 188)
+        canvas.drawLine(4f, 0f, 4f, h * 0.86f, p)
+        canvas.drawLine(w - 4f, 0f, w - 4f, h * 0.86f, p)
         return bmp
     }
 
@@ -267,14 +288,21 @@ class ShadowProceduralTextures {
         val size = 128
         val bmp = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bmp)
+        canvas.drawColor(Color.TRANSPARENT)
         val p = Paint(Paint.ANTI_ALIAS_FLAG)
         p.shader = android.graphics.RadialGradient(
-            size * 0.5f, size * 0.5f, size * 0.5f,
-            intArrayOf(Color.argb(235, 0, 0, 0), Color.argb(175, 0, 0, 0), Color.argb(55, 0, 0, 0), Color.argb(0, 0, 0, 0)),
-            floatArrayOf(0f, 0.42f, 0.78f, 1f),
+            size * 0.5f, size * 0.5f, size * 0.49f,
+            intArrayOf(
+                Color.argb(215, 0, 0, 0),
+                Color.argb(150, 0, 0, 0),
+                Color.argb(55, 0, 0, 0),
+                Color.argb(12, 0, 0, 0),
+                Color.argb(0, 0, 0, 0)
+            ),
+            floatArrayOf(0f, 0.34f, 0.62f, 0.84f, 1f),
             android.graphics.Shader.TileMode.CLAMP
         )
-        canvas.drawCircle(size * 0.5f, size * 0.5f, size * 0.5f, p)
+        canvas.drawCircle(size * 0.5f, size * 0.5f, size * 0.49f, p)
         return bmp
     }
 
@@ -282,14 +310,138 @@ class ShadowProceduralTextures {
         val size = 128
         val bmp = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bmp)
+        canvas.drawColor(Color.TRANSPARENT)
         val p = Paint(Paint.ANTI_ALIAS_FLAG)
         p.shader = android.graphics.RadialGradient(
-            size * 0.5f, size * 0.5f, size * 0.5f,
-            intArrayOf(Color.argb(220, 255, 210, 130), Color.argb(120, 255, 118, 28), Color.argb(0, 255, 60, 0)),
-            floatArrayOf(0f, 0.45f, 1f),
+            size * 0.5f, size * 0.5f, size * 0.49f,
+            intArrayOf(
+                Color.argb(210, 255, 195, 110),
+                Color.argb(115, 255, 108, 22),
+                Color.argb(28, 200, 42, 8),
+                Color.argb(0, 140, 20, 0)
+            ),
+            floatArrayOf(0f, 0.38f, 0.72f, 1f),
             android.graphics.Shader.TileMode.CLAMP
         )
-        canvas.drawCircle(size * 0.5f, size * 0.5f, size * 0.5f, p)
+        canvas.drawCircle(size * 0.5f, size * 0.5f, size * 0.49f, p)
+        return bmp
+    }
+
+    /** Multi-tongue translucent dark-fantasy flame silhouette (white-hot core -> amber -> crimson edge). */
+    private fun createFlameBitmap(): Bitmap {
+        val w = 128
+        val h = 192
+        val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bmp)
+        canvas.drawColor(Color.TRANSPARENT)
+        val p = Paint(Paint.ANTI_ALIAS_FLAG)
+
+        // Outer crimson-orange ragged flame tongue
+        val outer = android.graphics.Path().apply {
+            moveTo(w * 0.5f, h * 0.96f)
+            cubicTo(w * 0.08f, h * 0.88f, w * 0.06f, h * 0.52f, w * 0.32f, h * 0.30f)
+            cubicTo(w * 0.24f, h * 0.42f, w * 0.44f, h * 0.16f, w * 0.50f, h * 0.04f)
+            cubicTo(w * 0.62f, h * 0.20f, w * 0.74f, h * 0.38f, w * 0.68f, h * 0.26f)
+            cubicTo(w * 0.92f, h * 0.48f, w * 0.90f, h * 0.88f, w * 0.50f, h * 0.96f)
+            close()
+        }
+        p.shader = android.graphics.LinearGradient(
+            0f, h * 0.96f, 0f, h * 0.04f,
+            intArrayOf(
+                Color.argb(235, 255, 165, 45),
+                Color.argb(215, 255, 88, 12),
+                Color.argb(120, 190, 26, 4),
+                Color.argb(0, 110, 8, 0)
+            ),
+            floatArrayOf(0f, 0.42f, 0.76f, 1f),
+            android.graphics.Shader.TileMode.CLAMP
+        )
+        canvas.drawPath(outer, p)
+
+        // Mid hot amber-gold flame core
+        val mid = android.graphics.Path().apply {
+            moveTo(w * 0.5f, h * 0.94f)
+            cubicTo(w * 0.22f, h * 0.86f, w * 0.22f, h * 0.56f, w * 0.42f, h * 0.32f)
+            cubicTo(w * 0.48f, h * 0.22f, w * 0.52f, h * 0.16f, w * 0.58f, h * 0.34f)
+            cubicTo(w * 0.76f, h * 0.56f, w * 0.78f, h * 0.86f, w * 0.5f, h * 0.94f)
+            close()
+        }
+        p.shader = android.graphics.LinearGradient(
+            0f, h * 0.94f, 0f, h * 0.18f,
+            intArrayOf(
+                Color.argb(255, 255, 248, 210),
+                Color.argb(235, 255, 200, 72),
+                Color.argb(95, 255, 120, 18),
+                Color.argb(0, 255, 80, 0)
+            ),
+            floatArrayOf(0f, 0.35f, 0.72f, 1f),
+            android.graphics.Shader.TileMode.CLAMP
+        )
+        canvas.drawPath(mid, p)
+
+        // Soft glowing base halo
+        p.shader = android.graphics.RadialGradient(
+            w * 0.5f, h * 0.80f, w * 0.42f,
+            intArrayOf(Color.argb(210, 255, 250, 225), Color.argb(0, 255, 140, 20)),
+            floatArrayOf(0f, 1f),
+            android.graphics.Shader.TileMode.CLAMP
+        )
+        canvas.drawCircle(w * 0.5f, h * 0.80f, w * 0.42f, p)
+        return bmp
+    }
+
+    /** Feathered translucent dark-ash smoke puff for brazier plumes and dark aura. */
+    private fun createSmokeBitmap(): Bitmap {
+        val size = 128
+        val bmp = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bmp)
+        canvas.drawColor(Color.TRANSPARENT)
+        val p = Paint(Paint.ANTI_ALIAS_FLAG)
+        val lobes = listOf(
+            Triple(0.50f, 0.52f, 0.38f),
+            Triple(0.36f, 0.44f, 0.28f),
+            Triple(0.64f, 0.46f, 0.28f),
+            Triple(0.48f, 0.34f, 0.24f)
+        )
+        for ((cx, cy, r) in lobes) {
+            p.shader = android.graphics.RadialGradient(
+                size * cx, size * cy, size * r,
+                intArrayOf(Color.argb(120, 48, 46, 56), Color.argb(55, 30, 28, 36), Color.argb(0, 18, 16, 22)),
+                floatArrayOf(0f, 0.55f, 1f),
+                android.graphics.Shader.TileMode.CLAMP
+            )
+            canvas.drawCircle(size * cx, size * cy, size * r, p)
+        }
+        return bmp
+    }
+
+    /** Flowing vertical shadow-energy wisp for Adam's Shadow Power aura. */
+    private fun createShadowWispBitmap(): Bitmap {
+        val w = 96
+        val h = 192
+        val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bmp)
+        canvas.drawColor(Color.TRANSPARENT)
+        val p = Paint(Paint.ANTI_ALIAS_FLAG)
+        val path = android.graphics.Path().apply {
+            moveTo(w * 0.5f, h * 0.96f)
+            cubicTo(w * 0.14f, h * 0.72f, w * 0.82f, h * 0.48f, w * 0.38f, h * 0.22f)
+            cubicTo(w * 0.58f, h * 0.14f, w * 0.72f, h * 0.08f, w * 0.52f, h * 0.03f)
+            cubicTo(w * 0.92f, h * 0.30f, w * 0.32f, h * 0.62f, w * 0.66f, h * 0.92f)
+            close()
+        }
+        p.shader = android.graphics.LinearGradient(
+            0f, h.toFloat(), 0f, 0f,
+            intArrayOf(
+                Color.argb(0, 40, 12, 72),
+                Color.argb(185, 108, 44, 188),
+                Color.argb(150, 18, 8, 30),
+                Color.argb(0, 10, 4, 18)
+            ),
+            floatArrayOf(0f, 0.30f, 0.72f, 1f),
+            android.graphics.Shader.TileMode.CLAMP
+        )
+        canvas.drawPath(path, p)
         return bmp
     }
 }

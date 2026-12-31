@@ -17,18 +17,18 @@ enum class GameRegion(
     val isForest: Boolean = false,
     val isEscapeStage: Boolean = false
 ) {
-    PRISON("prison", 1420f, 860f, 1, AudioCue.PRISON_MUSIC, AudioCue.AMBIENT_PRISON_DRONE, isEscapeStage = true),
-    SHROUDED_FOREST("shrouded_forest", 1620f, 980f, 2, AudioCue.CRYPT_MUSIC, AudioCue.AMBIENT_FOREST_NIGHT, isForest = true),
-    FROST_BRIDGE("frost_bridge", 1520f, 820f, 3, AudioCue.BOSS_MUSIC, AudioCue.AMBIENT_FROZEN_WIND),
-    ROAD_OF_BANNERS("road_of_banners", 1640f, 900f, 4, AudioCue.ESCAPE_MUSIC, AudioCue.AMBIENT_RAIN_STORM, isEscapeStage = true),
-    ROYAL_SIEGE("royal_siege", 1640f, 940f, 5, AudioCue.COMBAT_MUSIC, AudioCue.AMBIENT_FROZEN_WIND),
-    CRYPT("shadow_sanctum", 1320f, 860f, 6, AudioCue.CRYPT_MUSIC, AudioCue.AMBIENT_DARK_CRYPT),
-    BLOOD_GATE("blood_gate", 1580f, 880f, 7, AudioCue.COMBAT_MUSIC, AudioCue.AMBIENT_RAIN_STORM),
-    ROYAL_THRONE("royal_throne", 1560f, 920f, 8, AudioCue.BOSS_MUSIC, AudioCue.AMBIENT_DARK_CRYPT),
-    OATH_OF_FLAME("shadow_core_sanctuary", 1580f, 920f, 9, AudioCue.CLOAK_REVEAL_MUSIC, AudioCue.AMBIENT_DARK_CRYPT),
+    PRISON("prison", 1420f, 860f, 1, AudioCue.GAMEPLAY_MUSIC, AudioCue.AMBIENT_PRISON_DRONE, isEscapeStage = true),
+    SHROUDED_FOREST("shrouded_forest", 1620f, 980f, 2, AudioCue.GAMEPLAY_MUSIC, AudioCue.AMBIENT_FOREST_NIGHT, isForest = true),
+    FROST_BRIDGE("frost_bridge", 1520f, 820f, 3, AudioCue.KAEL_MUSIC, AudioCue.AMBIENT_FROZEN_WIND),
+    ROAD_OF_BANNERS("road_of_banners", 1640f, 900f, 4, AudioCue.ROYAL_ARMY_MUSIC, AudioCue.AMBIENT_RAIN_STORM, isEscapeStage = true),
+    ROYAL_SIEGE("royal_siege", 1640f, 940f, 5, AudioCue.SERAPHINA_MUSIC, AudioCue.AMBIENT_FROZEN_WIND),
+    CRYPT("shadow_sanctum", 1320f, 860f, 6, AudioCue.GAMEPLAY_MUSIC, AudioCue.AMBIENT_DARK_CRYPT),
+    BLOOD_GATE("blood_gate", 1580f, 880f, 7, AudioCue.ROYAL_GENERAL_MUSIC, AudioCue.AMBIENT_RAIN_STORM),
+    ROYAL_THRONE("royal_throne", 1560f, 920f, 8, AudioCue.DARIUS_MUSIC, AudioCue.AMBIENT_DARK_CRYPT),
+    OATH_OF_FLAME("shadow_core_sanctuary", 1580f, 920f, 9, AudioCue.ADAM_MUSIC, AudioCue.AMBIENT_DARK_CRYPT),
     // Open-World Side Zones
-    CITY_OF_ASH("city_of_ash", 1560f, 920f, 10, AudioCue.ESCAPE_MUSIC, AudioCue.AMBIENT_RAIN_STORM, isEscapeStage = true),
-    DROWNED_MINES("drowned_mines", 1540f, 900f, 11, AudioCue.STEALTH_MUSIC, AudioCue.AMBIENT_DROWNED_MINES);
+    CITY_OF_ASH("city_of_ash", 1560f, 920f, 10, AudioCue.ROYAL_ARMY_MUSIC, AudioCue.AMBIENT_RAIN_STORM, isEscapeStage = true),
+    DROWNED_MINES("drowned_mines", 1540f, 900f, 11, AudioCue.GAMEPLAY_MUSIC, AudioCue.AMBIENT_DROWNED_MINES);
 
     fun nextRegion(): GameRegion? = when (this) {
         PRISON -> SHROUDED_FOREST
@@ -134,8 +134,16 @@ data class BiomeProp(
 )
 
 enum class AudioCue {
-    // 8 Music themes
+    // Music themes (master MP3 soundtrack + legacy aliases)
     MENU_MUSIC,
+    ADAM_MUSIC,
+    ROYAL_ARMY_MUSIC,
+    KAEL_MUSIC,
+    ENDING_MUSIC,
+    DARIUS_MUSIC,
+    GAMEPLAY_MUSIC,
+    ROYAL_GENERAL_MUSIC,
+    SERAPHINA_MUSIC,
     PRISON_MUSIC,
     STEALTH_MUSIC,
     ESCAPE_MUSIC,
@@ -143,6 +151,7 @@ enum class AudioCue {
     BOSS_MUSIC,
     CRYPT_MUSIC,
     CLOAK_REVEAL_MUSIC,
+    RESTORE_EXPLORATION_MUSIC,
     STOP_MUSIC,
 
     // 6 Ambient & weather beds
@@ -263,6 +272,8 @@ data class PlayerState(
     val swordDrawProgress: Float = 0f, // 0 = sheathed on back, 1 = drawn in hand
     val swordDrawnTimer: Float = 0f,
     val swordDrawFlashTimer: Float = 0f,
+    val jumpCooldown: Float = 0f,
+    val landingSquash: Float = 0f,
     val animState: CharacterAnimState = CharacterAnimState.IDLE
 )
 
@@ -289,6 +300,8 @@ data class EnemyState(
     val bossPhase: BossAttackPhase = BossAttackPhase.IDLE,
     val bossPhaseTimer: Float = 0f,
     val bossPhaseTwo: Boolean = false,
+    val deathTimer: Float = 0f,
+    val deathDuration: Float = 0f,
     val archetype: EnemyArchetype = if (isBoss) EnemyArchetype.BOSS_WARDEN else EnemyArchetype.PRISON_GUARD
 )
 

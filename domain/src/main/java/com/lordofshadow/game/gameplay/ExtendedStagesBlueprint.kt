@@ -52,6 +52,18 @@ internal object ExtendedStagesBlueprint {
                 x = 1120f, y = 460f, facingAngle = Math.PI.toFloat(), health = 110f, maxHealth = 110f,
                 archetype = EnemyArchetype.ELITE_GUARD,
                 waypoints = listOf(Vec2(1130f, 350f), Vec2(1130f, 570f))
+            ),
+            EnemyState(
+                id = "ash_hound_01", name = if (isAr) "كلب الرماد" else "Ash Hound",
+                x = 600f, y = 140f, facingAngle = Math.PI.toFloat(), health = 68f, maxHealth = 68f,
+                archetype = EnemyArchetype.SHADOW_BEAST,
+                waypoints = listOf(Vec2(540f, 140f), Vec2(820f, 140f))
+            ),
+            EnemyState(
+                id = "ash_undead_01", name = if (isAr) "شبح الرماد" else "Ash Revenant",
+                x = 1160f, y = 240f, facingAngle = Math.PI.toFloat() * 0.5f, health = 82f, maxHealth = 82f,
+                archetype = EnemyArchetype.UNDEAD_SENTINEL,
+                waypoints = listOf(Vec2(1160f, 180f), Vec2(1160f, 700f))
             )
         )
         val torches = listOf(
@@ -139,6 +151,22 @@ internal object ExtendedStagesBlueprint {
                     x = 850f, y = 670f, facingAngle = -Math.PI.toFloat() * 0.7f, health = 66f, maxHealth = 66f,
                     archetype = EnemyArchetype.ARCHER,
                     waypoints = listOf(Vec2(850f, 690f), Vec2(960f, 650f))
+                )
+            )
+            add(
+                EnemyState(
+                    id = "bg_knight_01", name = if (isAr) "فارس السور" else "Rampart Knight",
+                    x = 1020f, y = 300f, facingAngle = Math.PI.toFloat(), health = 104f, maxHealth = 104f,
+                    archetype = EnemyArchetype.FROST_KNIGHT,
+                    waypoints = listOf(Vec2(980f, 250f), Vec2(1060f, 320f))
+                )
+            )
+            add(
+                EnemyState(
+                    id = "bg_undead_01", name = if (isAr) "حارس المذبح" else "Blood Sentinel",
+                    x = 1020f, y = 590f, facingAngle = Math.PI.toFloat(), health = 92f, maxHealth = 92f,
+                    archetype = EnemyArchetype.UNDEAD_SENTINEL,
+                    waypoints = listOf(Vec2(980f, 560f), Vec2(1060f, 620f))
                 )
             )
             if ("boss_shadow_dragon" !in (checkpoint?.defeatedBossIds ?: emptySet())) {
@@ -257,6 +285,22 @@ internal object ExtendedStagesBlueprint {
                     waypoints = listOf(Vec2(880f, 240f), Vec2(980f, 300f))
                 )
             )
+            add(
+                EnemyState(
+                    id = "forest_undead_01", name = if (isAr) "هائم الغابة" else "Fog Wraith",
+                    x = 760f, y = 700f, facingAngle = Math.PI.toFloat(), health = 82f, maxHealth = 82f,
+                    archetype = EnemyArchetype.UNDEAD_SENTINEL,
+                    waypoints = listOf(Vec2(690f, 700f), Vec2(880f, 700f))
+                )
+            )
+            add(
+                EnemyState(
+                    id = "forest_elite_01", name = if (isAr) "حارس الأطلال" else "Shrine Guard",
+                    x = 1200f, y = 260f, facingAngle = Math.PI.toFloat() * 0.5f, health = 96f, maxHealth = 96f,
+                    archetype = EnemyArchetype.ELITE_GUARD,
+                    waypoints = listOf(Vec2(1200f, 200f), Vec2(1200f, 740f))
+                )
+            )
             if (!bossDefeated) {
                 add(
                     EnemyState(
@@ -352,6 +396,18 @@ internal object ExtendedStagesBlueprint {
                 x = 1120f, y = 450f, facingAngle = Math.PI.toFloat(), health = 118f, maxHealth = 118f,
                 archetype = EnemyArchetype.ELITE_GUARD,
                 waypoints = listOf(Vec2(1120f, 360f), Vec2(1120f, 540f))
+            ),
+            EnemyState(
+                id = "mine_archer_01", name = if (isAr) "رامي النفق" else "Tunnel Marksman",
+                x = 500f, y = 700f, facingAngle = -Math.PI.toFloat() * 0.5f, health = 66f, maxHealth = 66f,
+                archetype = EnemyArchetype.ARCHER,
+                waypoints = listOf(Vec2(430f, 690f), Vec2(560f, 700f))
+            ),
+            EnemyState(
+                id = "mine_hound_01", name = if (isAr) "كلب الأعماق" else "Abyss Hound",
+                x = 1120f, y = 220f, facingAngle = Math.PI.toFloat(), health = 76f, maxHealth = 76f,
+                archetype = EnemyArchetype.SHADOW_BEAST,
+                waypoints = listOf(Vec2(1070f, 180f), Vec2(1160f, 300f))
             )
         )
         val torches = listOf(
@@ -416,6 +472,22 @@ internal object ExtendedStagesBlueprint {
                     x = 560f, y = 320f, facingAngle = Math.PI.toFloat(), health = 112f, maxHealth = 112f,
                     archetype = EnemyArchetype.FROST_KNIGHT,
                     waypoints = listOf(Vec2(500f, 260f), Vec2(620f, 540f))
+                )
+            )
+            add(
+                EnemyState(
+                    id = "frost_archer_01", name = if (isAr) "رامي الصقيع" else "Frost Archer",
+                    x = 820f, y = 220f, facingAngle = Math.PI.toFloat() * 0.7f, health = 70f, maxHealth = 70f,
+                    archetype = EnemyArchetype.ARCHER,
+                    waypoints = listOf(Vec2(760f, 190f), Vec2(900f, 240f))
+                )
+            )
+            add(
+                EnemyState(
+                    id = "frost_hound_01", name = if (isAr) "ذئب الجليد" else "Ice Hound",
+                    x = 780f, y = 600f, facingAngle = Math.PI.toFloat(), health = 78f, maxHealth = 78f,
+                    archetype = EnemyArchetype.SHADOW_BEAST,
+                    waypoints = listOf(Vec2(730f, 550f), Vec2(880f, 620f))
                 )
             )
             if (!bossDefeated) {
@@ -591,6 +663,22 @@ internal object ExtendedStagesBlueprint {
                     waypoints = listOf(Vec2(860f, 650f), Vec2(1020f, 700f))
                 )
             )
+            add(
+                EnemyState(
+                    id = "banner_frost_01", name = if (isAr) "فارس الراية" else "Banner Knight",
+                    x = 640f, y = 310f, facingAngle = Math.PI.toFloat() * 0.5f, health = 112f, maxHealth = 112f,
+                    archetype = EnemyArchetype.FROST_KNIGHT,
+                    waypoints = listOf(Vec2(640f, 260f), Vec2(640f, 640f))
+                )
+            )
+            add(
+                EnemyState(
+                    id = "banner_undead_01", name = if (isAr) "طيف العاصفة" else "Storm Revenant",
+                    x = 1020f, y = 450f, facingAngle = Math.PI.toFloat(), health = 92f, maxHealth = 92f,
+                    archetype = EnemyArchetype.UNDEAD_SENTINEL,
+                    waypoints = listOf(Vec2(960f, 340f), Vec2(1060f, 560f))
+                )
+            )
             if (!bossDefeated) {
                 add(
                     EnemyState(
@@ -688,6 +776,22 @@ internal object ExtendedStagesBlueprint {
                     waypoints = listOf(Vec2(920f, 180f), Vec2(1060f, 210f))
                 )
             )
+            add(
+                EnemyState(
+                    id = "siege_golem_01", name = if (isAr) "حارس الساحة الحجري" else "Court Golem",
+                    x = 980f, y = 520f, facingAngle = Math.PI.toFloat(), health = 158f, maxHealth = 158f,
+                    archetype = EnemyArchetype.STONE_GOLEM,
+                    waypoints = listOf(Vec2(940f, 380f), Vec2(1040f, 660f))
+                )
+            )
+            add(
+                EnemyState(
+                    id = "siege_undead_01", name = if (isAr) "حارس الطيف" else "Phantom Sentinel",
+                    x = 600f, y = 710f, facingAngle = Math.PI.toFloat(), health = 96f, maxHealth = 96f,
+                    archetype = EnemyArchetype.UNDEAD_SENTINEL,
+                    waypoints = listOf(Vec2(510f, 710f), Vec2(650f, 710f))
+                )
+            )
             if (!bossDefeated) {
                 add(
                     EnemyState(
@@ -774,6 +878,22 @@ internal object ExtendedStagesBlueprint {
                     x = 800f, y = 580f, facingAngle = Math.PI.toFloat(), health = 122f, maxHealth = 122f,
                     archetype = EnemyArchetype.FROST_KNIGHT,
                     waypoints = listOf(Vec2(800f, 280f), Vec2(800f, 640f))
+                )
+            )
+            add(
+                EnemyState(
+                    id = "throne_archer_01", name = if (isAr) "رامي القصر الأعلى" else "High Archer",
+                    x = 900f, y = 220f, facingAngle = Math.PI.toFloat() * 0.7f, health = 78f, maxHealth = 78f,
+                    archetype = EnemyArchetype.ARCHER,
+                    waypoints = listOf(Vec2(840f, 190f), Vec2(940f, 250f))
+                )
+            )
+            add(
+                EnemyState(
+                    id = "throne_archer_02", name = if (isAr) "رامي القصر الأسفل" else "South Archer",
+                    x = 900f, y = 700f, facingAngle = -Math.PI.toFloat() * 0.7f, health = 78f, maxHealth = 78f,
+                    archetype = EnemyArchetype.ARCHER,
+                    waypoints = listOf(Vec2(840f, 670f), Vec2(940f, 730f))
                 )
             )
             if (!bossDefeated) {

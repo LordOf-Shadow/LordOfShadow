@@ -331,6 +331,97 @@ object CinematicScripts {
         )
     }
 
+    /** Mandatory unskippable story scenes played once after each major boss falls. */
+    fun bossDeathCinematic(archetype: EnemyArchetype): List<CinematicLine> = when (archetype) {
+        EnemyArchetype.BOSS_DARIUS -> listOf(
+            CinematicLine(
+                CinematicSpeaker.DARIUS, DialogueSide.RIGHT, CinematicMood.FAMILY_EMOTION,
+                "The iron crown cracks at last… You bear more than my blood, Adam. You bear the night I feared.",
+                "تصدّع التاج الحديدي أخيراً… أنت لا تحمل دمي فحسب يا آدم، بل تحمل الليل الذي خشيته.",
+                "Defeated", "مهزوم"
+            ),
+            CinematicLine(
+                CinematicSpeaker.ADAM, DialogueSide.LEFT, CinematicMood.EPIC_FINALE,
+                "Your cage dies with your fear, Father. I will master the Shadow Core myself.",
+                "سيموت قفصك مع خوفك يا أبي. سأحكم نواة الظل بنفسي.",
+                "Solemn", "مهيب"
+            )
+        )
+        EnemyArchetype.BOSS_KAEL -> listOf(
+            CinematicLine(
+                CinematicSpeaker.KAEL, DialogueSide.RIGHT, CinematicMood.FAMILY_EMOTION,
+                "I kept the winter watch for Father… yet you fought without turning cruel. Take the Shadow Dash, little brother.",
+                "حرست جسر الصقيع لأجل أبي… لكنك قاتلت دون أن تقسو. خذ اندفاع الظل يا أخي الصغير.",
+                "Humbled", "خاضع"
+            ),
+            CinematicLine(
+                CinematicSpeaker.ADAM, DialogueSide.LEFT, CinematicMood.FAMILY_EMOTION,
+                "Rest, Kael. When this ends, our house will not rule through chains.",
+                "استرح يا كايل. حين ينتهي هذا، لن تحكم عائلتنا بالقيود.",
+                "Resolute", "مصمم"
+            )
+        )
+        EnemyArchetype.BOSS_LILITH -> listOf(
+            CinematicLine(
+                CinematicSpeaker.LILITH, DialogueSide.RIGHT, CinematicMood.MYSTERY,
+                "My mirrors shatter… only your true shadow remains. Keep my Clone power — you will need it against Darius.",
+                "تتحطم مراياي… ولم يبقَ سوى ظلك الحقيقي. خذ قوة نسخة الظل، فستحتاجها أمام داريوس.",
+                "Fading", "متلاشية"
+            ),
+            CinematicLine(
+                CinematicSpeaker.ADAM, DialogueSide.LEFT, CinematicMood.DARK_CONFRONTATION,
+                "No more illusions between us, Lilith.",
+                "لا مزيد من الأوهام بيننا يا ليليث.",
+                "Focused", "مركز"
+            )
+        )
+        EnemyArchetype.BOSS_SERAPHINA -> listOf(
+            CinematicLine(
+                CinematicSpeaker.SERAPHINA, DialogueSide.RIGHT, CinematicMood.FAMILY_EMOTION,
+                "You broke my oath without breaking my honor… Phantom Speed is yours. Free our kingdom, Adam.",
+                "كسرت عهدي دون أن تكسر شرفي… سرعة الطيف ملكك الآن. حرّر مملكتنا يا آدم.",
+                "Peaceful", "هادئة"
+            ),
+            CinematicLine(
+                CinematicSpeaker.ADAM, DialogueSide.LEFT, CinematicMood.FAMILY_EMOTION,
+                "I swear it by the blade we crossed.",
+                "أقسم بذلك النصل الذي تقاطع بيننا.",
+                "Devoted", "وفيّ"
+            )
+        )
+        EnemyArchetype.ROYAL_CAPTAIN -> listOf(
+            CinematicLine(
+                CinematicSpeaker.GUARD, DialogueSide.RIGHT, CinematicMood.DARK_CONFRONTATION,
+                "The Blood Gate falls… Open the bars. Let the Shadow King answer to his son.",
+                "سقطت بوابة الدم… افتحوا القضبان. دعوا ملك الظلال يواجه ابنه.",
+                "Fallen", "ساقط"
+            )
+        )
+        EnemyArchetype.BOSS_SHADOW_DRAGON -> listOf(
+            CinematicLine(
+                CinematicSpeaker.NARRATOR, DialogueSide.RIGHT, CinematicMood.EPIC_FINALE,
+                "Obsidian wings fold into silent ash above the battlements. A rare Shadow Dragon Scale settles before Adam's boots.",
+                "تنطوي أجنحة السبج رماداً صامتاً فوق الأسوار، وتسقط حرشفة تنين الظلال النادرة عند قدمي آدم.",
+                "Triumph", "نصر"
+            )
+        )
+        EnemyArchetype.BOSS_WARDEN -> listOf(
+            CinematicLine(
+                CinematicSpeaker.GUARD, DialogueSide.RIGHT, CinematicMood.SUSPENSE_ESCAPE,
+                "He never ordered your death, Prince… only that what sleeps in your blood never leave this stone.",
+                "لم يأمر الملك بموتك يا أمير… أمرنا فقط ألّا يغادر ما ينام في دمك هذه الحجارة.",
+                "Warning", "تحذير"
+            ),
+            CinematicLine(
+                CinematicSpeaker.ADAM, DialogueSide.LEFT, CinematicMood.DARK_CONFRONTATION,
+                "Then it is already too late.",
+                "إذن فقد فات الأوان بالفعل.",
+                "Cold", "بارد"
+            )
+        )
+        else -> emptyList()
+    }
+
     val endingSequelDialogue: List<CinematicLine> = listOf(
         CinematicLine(
             CinematicSpeaker.ADAM, DialogueSide.LEFT, CinematicMood.EPIC_FINALE,

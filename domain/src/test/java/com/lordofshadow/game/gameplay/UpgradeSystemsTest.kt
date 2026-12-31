@@ -210,4 +210,101 @@ class UpgradeSystemsTest {
         assertEquals("Unlock Gate", GameSimulation.resolveInteractPrompt(atGateAfterGeneral, GameLanguage.EN)?.label)
         assertTrue(GameSimulation.triggerInteract(atGateAfterGeneral, GameLanguage.EN).state.gateOpened)
     }
+
+    @Test
+    fun jumpAppliesImpulseGravityLandingSquashAndCooldown() {
+        val prison = WorldBlueprint.buildPrison(null, GameLanguage.EN)
+        val jumped = GameSimulation.triggerJump(prison)
+        assertTrue("Jump should apply upward velocity", jumped.state.player.verticalVelocity > 0f)
+        assertTrue("Jump should start cooldown", jumped.state.player.jumpCooldown > 0f)
+
+        // Second jump immediately blocked by cooldown
+        val doubleJump = GameSimulation.triggerJump(jumped.state)
+        assertEquals(jumped.state.player.verticalVelocity, doubleJump.state.player.verticalVelocity, 0.001f)
+
+        var state = jumped.state
+        var peakHeight = state.player.yHeight
+        var landedWithSquash = false
+        repeat(80) {
+            state = GameSimulation.step(state, 0f, 0f, 0.02f, GameLanguage.EN).state
+            if (state.player.yHeight > peakHeight) peakHeight = state.player.yHeight
+            if (state.player.landingSquash > 0f) landedWithSquash = true
+        }
+        assertTrue("Player should rise above ground during jump (peak=$peakHeight)", peakHeight > 1.0f)
+        assertTrue("Player should settle back to ground", state.player.yHeight <= 0.05f)
+        assertTrue("Landing should trigger squash feedback", landedWithSquash)
+    }
+
+    @Test
+    fun bossDefeatSetsDeathTimerAndEmitsRestoreOrEndingMusic() {
+        val kaelBridge = WorldBlueprint.buildRegion(GameRegion.FROST_BRIDGE, null, GameLanguage.EN)
+        val kael = kaelBridge.guards.first { it.id == "boss_kael" }
+        val nearKael = kaelBridge.copy(
+            player = kaelBridge.player.copy(x = kael.x - 36f, y = kael.y, facingAngle = 0f),
+            guards = kaelBridge.guards.map { if (it.id == kael.id) it.copy(health = 5f) else it }
+        )
+        val res = GameSimulation.triggerStrike(nearKael, GameLanguage.EN)
+        val fallenKael = res.state.guards.first { it.id == "boss_kael" }
+        assertFalse(fallenKael.alive)
+        assertTrue("Boss should keep deathTimer > 0 for collapse animation", fallenKael.deathTimer > 2.5f)
+        assertTrue("Non-final boss defeat should restore exploration music", AudioCue.RESTORE_EXPLORATION_MUSIC in res.events)
+
+        val stepped = GameSimulation.step(res.state, 0f, 0f, 0.5f, GameLanguage.EN).state
+        val tickingKael = stepped.guards.first { it.id == "boss_kael" }
+        assertTrue("deathTimer should decrement each simulation step", tickingKael.deathTimer < fallenKael.deathTimer)
+
+        val throne = WorldBlueprint.buildRegion(GameRegion.ROYAL_THRONE, null, GameLanguage.EN)
+        val darius = throne.guards.first { it.id == "boss_darius" }
+        val nearDarius = throne.copy(
+            player = throne.player.copy(x = darius.x - 36f, y = darius.y, facingAngle = 0f),
+            guards = throne.guards.map { if (it.id == darius.id) it.copy(health = 5f) else it }
+        )
+        val dariusRes = GameSimulation.triggerStrike(nearDarius, GameLanguage.EN)
+        assertTrue("Darius defeat should trigger ENDING_MUSIC", AudioCue.ENDING_MUSIC in dariusRes.events)
+    }
+
+    @Test
+    fun bossDeathCinematicsExistInBothArabicAndEnglishForMajorBosses() {
+        val majorBosses = listOf(
+            EnemyArchetype.BOSS_DARIUS,
+            EnemyArchetype.BOSS_KAEL,
+            EnemyArchetype.BOSS_LILITH,
+            EnemyArchetype.BOSS_SERAPHINA,
+            EnemyArchetype.ROYAL_CAPTAIN,
+            EnemyArchetype.BOSS_SHADOW_DRAGON,
+            EnemyArchetype.BOSS_WARDEN
+        )
+        for (boss in majorBosses) {
+            val lines = CinematicScripts.bossDeathCinematic(boss)
+            assertTrue("Missing death cinematic for $boss", lines.isNotEmpty())
+            for (line in lines) {
+                assertTrue("Empty EN line for $boss", line.text(GameLanguage.EN).isNotBlank())
+                assertTrue("Empty AR line for $boss", line.text(GameLanguage.AR).isNotBlank())
+            }
+        }
+    }
+
+    @Test
+    fun allExtendedStageEnemiesSpawnClearOfWallsAndWithinWorldBounds() {
+        val regions = listOf(
+            GameRegion.CITY_OF_ASH,
+            GameRegion.BLOOD_GATE,
+            GameRegion.SHROUDED_FOREST,
+            GameRegion.DROWNED_MINES,
+            GameRegion.FROST_BRIDGE,
+            GameRegion.ROAD_OF_BANNERS,
+            GameRegion.ROYAL_SIEGE,
+            GameRegion.ROYAL_THRONE
+        )
+        for (region in regions) {
+            val state = WorldBlueprint.buildRegion(region, null, GameLanguage.EN)
+            assertTrue("Stage $region should have rich enemy presence", state.guards.size >= 4)
+            for (g in state.guards) {
+                assertTrue("$region/${g.id} X out of bounds", g.x > 48f && g.x < region.worldWidth - 48f)
+                assertTrue("$region/${g.id} Y out of bounds", g.y > 48f && g.y < region.worldHeight - 48f)
+                val insideWall = state.walls.any { w -> g.x in w.left..w.right && g.y in w.top..w.bottom }
+                assertFalse("Enemy ${g.id} in $region spawned inside a wall (${g.x}, ${g.y})", insideWall)
+            }
+        }
+    }
 }

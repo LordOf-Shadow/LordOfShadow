@@ -130,8 +130,10 @@ fun LordOfShadowGameRoot(
     var showAboutScreen by remember { mutableStateOf(false) }
     var unconfiguredSocial by remember { mutableStateOf(SocialPlatform.INSTAGRAM) }
     var activeChapterIntroLines by remember { mutableStateOf<List<CinematicLine>>(emptyList()) }
+    var activeDialogueUnskippable by remember { mutableStateOf(false) }
     var shownIntroRegions by remember { mutableStateOf<Set<GameRegion>>(emptySet()) }
     var shownBossIntros by remember { mutableStateOf<Set<String>>(emptySet()) }
+    var shownBossDeaths by remember { mutableStateOf<Set<String>>(emptySet()) }
     var openingWatchedSession by remember { mutableStateOf(savedCheckpoint.openingCinematicWatched) }
 
     LaunchedEffect(savedCheckpoint.openingCinematicWatched) {
@@ -150,7 +152,9 @@ fun LordOfShadowGameRoot(
         onResetCheckpoint()
         shownIntroRegions = emptySet()
         shownBossIntros = emptySet()
+        shownBossDeaths = emptySet()
         activeChapterIntroLines = emptyList()
+        activeDialogueUnskippable = false
         world = WorldBlueprint.buildPrison(
             savedCheckpoint.copy(
                 region = GameRegion.PRISON,
@@ -215,6 +219,7 @@ fun LordOfShadowGameRoot(
 
     BackHandler(enabled = true) {
         when {
+            activeDialogueUnskippable && activeChapterIntroLines.isNotEmpty() -> Unit
             activeDialog != MenuDialog.NONE -> activeDialog = MenuDialog.NONE
             showAboutScreen -> {
                 showAboutScreen = false
@@ -237,12 +242,12 @@ fun LordOfShadowGameRoot(
                 onAudioCue(AudioCue.AMBIENT_PRISON_DRONE)
             }
             GameScreenMode.OPENING_CINEMATIC -> {
-                onAudioCue(AudioCue.PRISON_MUSIC)
+                onAudioCue(AudioCue.DARIUS_MUSIC)
                 onAudioCue(AudioCue.AMBIENT_PRISON_DRONE)
             }
             GameScreenMode.AUTO_ESCAPE -> {
                 frameClock.reset()
-                onAudioCue(AudioCue.STEALTH_MUSIC)
+                onAudioCue(AudioCue.ROYAL_ARMY_MUSIC)
                 onAudioCue(AudioCue.AMBIENT_PRISON_DRONE)
                 while (true) {
                     withFrameNanos { now ->
@@ -281,6 +286,9 @@ fun LordOfShadowGameRoot(
                     }
                 }
             }
+            GameScreenMode.VICTORY -> {
+                onAudioCue(AudioCue.ENDING_MUSIC)
+            }
             else -> Unit
         }
     }
@@ -302,8 +310,34 @@ fun LordOfShadowGameRoot(
                 val lines = CinematicScripts.bossEncounterIntro(boss.archetype)
                 if (lines.isNotEmpty()) {
                     shownBossIntros = shownBossIntros + boss.id
+                    activeDialogueUnskippable = false
                     activeChapterIntroLines = lines
                 }
+            }
+        }
+    }
+
+    val pendingDeathBoss = world.guards.firstOrNull {
+        it.isBoss && !it.alive && it.deathTimer > 0f && it.id !in shownBossDeaths
+    }
+    val pendingDeathBossId = pendingDeathBoss?.id
+    val pendingDeathBossArchetype = pendingDeathBoss?.archetype
+    LaunchedEffect(pendingDeathBossId, world.screenMode, activeChapterIntroLines.isEmpty()) {
+        if (world.screenMode == GameScreenMode.PLAYING &&
+            activeChapterIntroLines.isEmpty() &&
+            pendingDeathBossId != null &&
+            pendingDeathBossArchetype != null
+        ) {
+            val deathLines = CinematicScripts.bossDeathCinematic(pendingDeathBossArchetype)
+            if (deathLines.isNotEmpty()) {
+                kotlinx.coroutines.delay(900L)
+                if (pendingDeathBossId !in shownBossDeaths) {
+                    shownBossDeaths = shownBossDeaths + pendingDeathBossId
+                    activeDialogueUnskippable = true
+                    activeChapterIntroLines = deathLines
+                }
+            } else {
+                shownBossDeaths = shownBossDeaths + pendingDeathBossId
             }
         }
     }
@@ -473,6 +507,7 @@ fun LordOfShadowGameRoot(
                         showBlockBtn = settings.showBlockBtn,
                         showShadowBtn = settings.showShadowBtn,
                         showInteractBtn = settings.showInteractBtn,
+                        showJumpBtn = settings.showJumpBtn,
                         portraitContent = portraitContent,
                         onMoveInput = { moveInput = it },
                         onInteract = {
@@ -520,6 +555,11 @@ fun LordOfShadowGameRoot(
                         },
                         onToggleStealth = {
                             val res = GameSimulation.toggleStealth(world)
+                            world = res.state
+                            res.events.forEach(onAudioCue)
+                        },
+                        onJump = {
+                            val res = GameSimulation.triggerJump(world)
                             world = res.state
                             res.events.forEach(onAudioCue)
                         },
@@ -616,15 +656,27 @@ fun LordOfShadowGameRoot(
                     }
                 }
 
-                // Chapter-intro cinematic dialogue overlay (Kael, Lilith, Seraphina, Darius, Sanctuary)
+                // Chapter-intro & mandatory unskippable boss death cinematic overlay
                 if (activeChapterIntroLines.isNotEmpty()) {
                     CinematicDialogueOverlay(
                         lines = activeChapterIntroLines,
                         language = settings.language,
-                        canSkip = true,
+                        canSkip = !activeDialogueUnskippable,
+                        isMandatoryUnskippable = activeDialogueUnskippable,
                         cutoutPortraitContent = cutoutPortraitContent,
-                        onFinished = { activeChapterIntroLines = emptyList() },
-                        onSkip = { activeChapterIntroLines = emptyList() }
+                        onFinished = {
+                            val wasDeathScene = activeDialogueUnskippable
+                            activeChapterIntroLines = emptyList()
+                            activeDialogueUnskippable = false
+                            if (wasDeathScene && settings.autoSaveEnabled) {
+                                onSaveCheckpoint(GameSimulation.snapshot(world))
+                            }
+                        },
+                        onSkip = {
+                            if (!activeDialogueUnskippable) {
+                                activeChapterIntroLines = emptyList()
+                            }
+                        }
                     )
                 }
 

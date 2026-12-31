@@ -4,10 +4,22 @@ import android.content.Context
 import android.media.AudioAttributes
 import android.media.MediaPlayer
 import android.media.SoundPool
+import android.os.Handler
+import android.os.Looper
 import android.util.Log
 
 enum class MusicTrack {
     MENU,
+    // New master soundtrack MP3 tracks
+    ADAM,
+    ROYAL_ARMY,
+    KAEL,
+    ENDING,
+    DARIUS,
+    GAMEPLAY,
+    ROYAL_GENERAL,
+    SERAPHINA,
+    // Legacy enum aliases preserved for full backward compatibility
     PRISON,
     STEALTH,
     ESCAPE,
@@ -15,6 +27,13 @@ enum class MusicTrack {
     BOSS,
     CRYPT,
     CLOAK_REVEAL
+}
+
+enum class MusicPriority(val level: Int) {
+    EXPLORATION(1),
+    DIALOGUE(2),
+    BOSS(3),
+    CINEMATIC(4)
 }
 
 enum class AmbientTrack {
@@ -51,14 +70,32 @@ data class SoundCatalog(
     val sfxRes: Map<SfxEffect, Int>
 )
 
+/**
+ * Centralized priority-aware MusicManager + SFX engine.
+ * - Strict single active target track (never restarts when the same track is re-requested).
+ * - Smooth dual-MediaPlayer crossfades and fade-in / fade-out transitions.
+ * - Per-track gain normalization (e.g. Father's Music trimmed by -2.6 dB to match other masters).
+ * - Priority stack: CINEMATIC (4) > BOSS (3) > DIALOGUE (2) > EXPLORATION (1).
+ * - Restores the underlying exploration music seamlessly when higher-priority scenes end.
+ */
 class ShadowAudioController(
     private val context: Context,
     private val catalog: SoundCatalog
 ) {
-    private var musicPlayer: MediaPlayer? = null
+    private val mainHandler = Handler(Looper.getMainLooper())
+    private var activePlayer: MediaPlayer? = null
+    private var outgoingPlayer: MediaPlayer? = null
     private var ambientPlayer: MediaPlayer? = null
+
     private var currentMusic: MusicTrack? = null
+    private var currentPriority: MusicPriority = MusicPriority.EXPLORATION
+    private var baseExplorationMusic: MusicTrack? = null
     private var currentAmbient: AmbientTrack? = null
+
+    private var activeFadeRatio: Float = 1f
+    private var outgoingFadeRatio: Float = 0f
+    private var fadeRunnable: Runnable? = null
+
     private var soundPool: SoundPool? = null
     private val loadedSfx = mutableMapOf<SfxEffect, Int>()
 
@@ -151,34 +188,67 @@ class ShadowAudioController(
     var dialogueVolume: Float = 0.90f
         set(value) { field = value.coerceIn(0f, 1f) }
 
+    /**
+     * Per-track normalization gains measured via ffmpeg volumedetect:
+     * - Father's Music: -13.2 dB mean -> 0.74f (2.6 dB louder than average!)
+     * - Royal General:  -14.7 dB mean -> 0.85f
+     * - Play In Game:   -14.8 dB mean -> 0.86f
+     * - Seraphina:      -14.9 dB mean -> 0.86f
+     * - Brother's:      -15.0 dB mean -> 0.88f
+     * - Adam:           -15.5 dB mean -> 0.92f
+     * - EndPlay:        -15.8 dB mean -> 0.94f
+     * - Black Standard: -15.8 dB mean -> 0.94f
+     * - Menu:           -17.7 dB mean -> 1.00f
+     */
+    private fun trackNormalizationGain(track: MusicTrack?): Float = when (track) {
+        MusicTrack.DARIUS -> 0.74f
+        MusicTrack.ROYAL_GENERAL -> 0.85f
+        MusicTrack.GAMEPLAY, MusicTrack.CRYPT, MusicTrack.COMBAT -> 0.86f
+        MusicTrack.SERAPHINA -> 0.86f
+        MusicTrack.KAEL, MusicTrack.BOSS -> 0.88f
+        MusicTrack.ADAM, MusicTrack.CLOAK_REVEAL -> 0.92f
+        MusicTrack.ENDING -> 0.94f
+        MusicTrack.ROYAL_ARMY, MusicTrack.ESCAPE, MusicTrack.PRISON, MusicTrack.STEALTH -> 0.94f
+        MusicTrack.MENU -> 1.00f
+        null -> 1.00f
+    }
+
     private fun isAdaptiveTrack(track: MusicTrack?): Boolean =
         track != null && track != MusicTrack.MENU
 
     private fun activeMusicChannelEnabled(track: MusicTrack?): Boolean =
         if (isAdaptiveTrack(track)) adaptiveMusicEnabled && musicEnabled else musicEnabled
 
+    private fun targetGainFor(track: MusicTrack?): Float {
+        if (muteAll || !activeMusicChannelEnabled(track)) return 0f
+        val chVol = if (isAdaptiveTrack(track)) adaptiveMusicVolume else musicVolume
+        val duck = if (dialogueDucking && currentPriority.level < MusicPriority.BOSS.level) 0.45f else if (dialogueDucking) 0.68f else 1.0f
+        return (chVol * masterVolume * 0.74f * duck * trackNormalizationGain(track)).coerceIn(0f, 1f)
+    }
+
     private fun refreshMusicPlayback() {
         val enabled = activeMusicChannelEnabled(currentMusic)
         if (!enabled) {
-            runCatching { musicPlayer?.pause() }.onFailure { Log.w("ShadowAudio", "${it.message}") }
-        } else if (musicPlayer != null) {
-            runCatching { musicPlayer?.start() }.onFailure { Log.w("ShadowAudio", "${it.message}") }
+            runCatching { activePlayer?.pause() }.onFailure { Log.w("ShadowAudio", "${it.message}") }
+            releaseOutgoing()
+        } else if (activePlayer != null) {
+            runCatching { activePlayer?.start() }.onFailure { Log.w("ShadowAudio", "${it.message}") }
             applyMusicGain()
         } else {
-            currentMusic?.let { playMusic(it) }
+            currentMusic?.let { playMusic(it, currentPriority, forceRestart = true) }
         }
     }
 
     private fun applyMusicGain() {
-        val chVol = if (isAdaptiveTrack(currentMusic)) adaptiveMusicVolume else musicVolume
-        val duck = if (dialogueDucking) 0.42f else 1.0f
-        val gain = if (muteAll || !activeMusicChannelEnabled(currentMusic)) 0f else chVol * masterVolume * 0.70f * duck
-        runCatching { musicPlayer?.setVolume(gain, gain) }.onFailure { Log.w("ShadowAudio", "${it.message}") }
+        val activeGain = targetGainFor(currentMusic) * activeFadeRatio
+        runCatching { activePlayer?.setVolume(activeGain, activeGain) }.onFailure { Log.w("ShadowAudio", "${it.message}") }
+        val outGain = targetGainFor(currentMusic) * outgoingFadeRatio * 0.85f
+        runCatching { outgoingPlayer?.setVolume(outGain, outGain) }.onFailure { Log.w("ShadowAudio", "${it.message}") }
     }
 
     private fun applyAmbientGain() {
         val duck = if (dialogueDucking) 0.55f else 1.0f
-        val gain = if (muteAll || !ambienceEnabled) 0f else ambienceVolume * masterVolume * 0.55f * duck
+        val gain = if (muteAll || !ambienceEnabled) 0f else (ambienceVolume * masterVolume * 0.52f * duck).coerceIn(0f, 1f)
         runCatching { ambientPlayer?.setVolume(gain, gain) }.onFailure { Log.w("ShadowAudio", "${it.message}") }
     }
 
@@ -202,39 +272,136 @@ class ShadowAudioController(
             }
     }
 
-    fun playMusic(track: MusicTrack) {
-        if (currentMusic == track && musicPlayer?.isPlaying == true) {
+    /**
+     * Plays [track] with smooth crossfade and priority enforcement.
+     * - If the same track is already active and playing, it continues uninterrupted.
+     * - Exploration tracks are remembered so clearing a BOSS/CINEMATIC restores them cleanly.
+     */
+    fun playMusic(
+        track: MusicTrack,
+        priority: MusicPriority = MusicPriority.EXPLORATION,
+        crossfadeMs: Long = 650L,
+        forceRestart: Boolean = false
+    ) {
+        if (priority == MusicPriority.EXPLORATION && track != MusicTrack.MENU) {
+            baseExplorationMusic = track
+        }
+        // Prevent lower-priority updates from interrupting an active higher-priority cinematic/boss cue
+        if (!forceRestart && activePlayer?.isPlaying == true && priority.level < currentPriority.level) {
+            return
+        }
+        // Never restart the exact same song on dialogue transitions or repeated triggers
+        if (!forceRestart && currentMusic == track && activePlayer?.isPlaying == true) {
+            currentPriority = maxOf(currentPriority, priority)
             applyMusicGain()
             return
         }
+
+        val resId = catalog.musicRes[track]
+        if (resId == null || resId == 0) {
+            Log.w("ShadowAudio", "Missing music resource for $track")
+            return
+        }
+
         currentMusic = track
+        currentPriority = priority
         if (!activeMusicChannelEnabled(track)) return
-        val resId = catalog.musicRes[track] ?: return
-        runCatching {
-            musicPlayer?.release()
-            musicPlayer = MediaPlayer.create(context, resId)?.apply {
+
+        cancelFade()
+        releaseOutgoing()
+        outgoingPlayer = activePlayer
+        outgoingFadeRatio = if (outgoingPlayer != null) 1f else 0f
+
+        val newPlayer = runCatching {
+            MediaPlayer.create(context, resId)?.apply {
                 isLooping = track != MusicTrack.CLOAK_REVEAL
-                val chVol = if (isAdaptiveTrack(track)) adaptiveMusicVolume else musicVolume
-                val gain = if (muteAll) 0f else chVol * masterVolume * 0.70f
-                setVolume(gain, gain)
+                setVolume(0f, 0f)
                 start()
             }
         }.onFailure {
             Log.w("ShadowAudio", "Failed to start music $track: ${it.message}")
+        }.getOrNull()
+
+        if (newPlayer == null) {
+            // Safe fallback: keep outgoing player alive rather than leaving dead silence
+            activePlayer = outgoingPlayer
+            outgoingPlayer = null
+            activeFadeRatio = 1f
+            outgoingFadeRatio = 0f
+            applyMusicGain()
+            return
         }
+
+        activePlayer = newPlayer
+        activeFadeRatio = if (crossfadeMs <= 0L) 1f else 0f
+
+        if (crossfadeMs <= 0L) {
+            releaseOutgoing()
+            applyMusicGain()
+            return
+        }
+
+        val steps = 16
+        val stepDelay = (crossfadeMs / steps).coerceAtLeast(16L)
+        var step = 0
+        val runnable = object : Runnable {
+            override fun run() {
+                step += 1
+                val t = (step.toFloat() / steps.toFloat()).coerceIn(0f, 1f)
+                // Equal-power-like curve for seamless transition
+                activeFadeRatio = t
+                outgoingFadeRatio = 1f - t
+                applyMusicGain()
+                if (t < 1f) {
+                    mainHandler.postDelayed(this, stepDelay)
+                } else {
+                    releaseOutgoing()
+                    fadeRunnable = null
+                }
+            }
+        }
+        fadeRunnable = runnable
+        mainHandler.post(runnable)
     }
 
-    fun stopMusic() {
+    /** Clears high-priority music override (boss/cinematic) and smoothly restores base exploration music. */
+    fun restoreExplorationMusic(crossfadeMs: Long = 750L) {
+        currentPriority = MusicPriority.EXPLORATION
+        val target = baseExplorationMusic ?: MusicTrack.GAMEPLAY
+        playMusic(target, MusicPriority.EXPLORATION, crossfadeMs = crossfadeMs)
+    }
+
+    fun stopMusic(fadeOutMs: Long = 300L) {
         currentMusic = null
-        runCatching {
-            musicPlayer?.let { mp ->
-                if (mp.isPlaying) mp.stop()
-                mp.release()
-            }
-            musicPlayer = null
-        }.onFailure {
-            Log.w("ShadowAudio", "Failed to stop music: ${it.message}")
+        currentPriority = MusicPriority.EXPLORATION
+        cancelFade()
+        if (fadeOutMs <= 0L || activePlayer == null) {
+            releaseOutgoing()
+            releaseActive()
+            return
         }
+        releaseOutgoing()
+        outgoingPlayer = activePlayer
+        activePlayer = null
+        val startVol = targetGainFor(baseExplorationMusic)
+        val steps = 8
+        val delay = (fadeOutMs / steps).coerceAtLeast(16L)
+        var step = 0
+        val runnable = object : Runnable {
+            override fun run() {
+                step += 1
+                val remain = (1f - step.toFloat() / steps).coerceAtLeast(0f)
+                runCatching { outgoingPlayer?.setVolume(startVol * remain, startVol * remain) }
+                if (remain > 0f) {
+                    mainHandler.postDelayed(this, delay)
+                } else {
+                    releaseOutgoing()
+                    fadeRunnable = null
+                }
+            }
+        }
+        fadeRunnable = runnable
+        mainHandler.post(runnable)
     }
 
     fun playAmbient(track: AmbientTrack) {
@@ -249,7 +416,7 @@ class ShadowAudioController(
             ambientPlayer?.release()
             ambientPlayer = MediaPlayer.create(context, resId)?.apply {
                 isLooping = true
-                val gain = if (muteAll) 0f else ambienceVolume * masterVolume * 0.55f
+                val gain = if (muteAll) 0f else ambienceVolume * masterVolume * 0.52f
                 setVolume(gain, gain)
                 start()
             }
@@ -279,9 +446,37 @@ class ShadowAudioController(
         }
     }
 
+    private fun cancelFade() {
+        fadeRunnable?.let { mainHandler.removeCallbacks(it) }
+        fadeRunnable = null
+    }
+
+    private fun releaseOutgoing() {
+        runCatching {
+            outgoingPlayer?.let { mp ->
+                if (mp.isPlaying) mp.stop()
+                mp.release()
+            }
+        }.onFailure { Log.w("ShadowAudio", "${it.message}") }
+        outgoingPlayer = null
+        outgoingFadeRatio = 0f
+    }
+
+    private fun releaseActive() {
+        runCatching {
+            activePlayer?.let { mp ->
+                if (mp.isPlaying) mp.stop()
+                mp.release()
+            }
+        }.onFailure { Log.w("ShadowAudio", "${it.message}") }
+        activePlayer = null
+        activeFadeRatio = 0f
+    }
+
     fun onPause() {
         runCatching {
-            if (musicPlayer?.isPlaying == true) musicPlayer?.pause()
+            if (activePlayer?.isPlaying == true) activePlayer?.pause()
+            if (outgoingPlayer?.isPlaying == true) outgoingPlayer?.pause()
             if (ambientPlayer?.isPlaying == true) ambientPlayer?.pause()
             soundPool?.autoPause()
         }.onFailure { Log.w("ShadowAudio", "${it.message}") }
@@ -290,7 +485,7 @@ class ShadowAudioController(
     fun onResume() {
         runCatching {
             if (activeMusicChannelEnabled(currentMusic)) {
-                musicPlayer?.start()
+                activePlayer?.start()
                 applyMusicGain()
             }
             if (ambienceEnabled) {
@@ -302,9 +497,10 @@ class ShadowAudioController(
     }
 
     fun release() {
+        cancelFade()
+        releaseOutgoing()
+        releaseActive()
         runCatching {
-            musicPlayer?.release()
-            musicPlayer = null
             ambientPlayer?.release()
             ambientPlayer = null
             soundPool?.release()

@@ -22,6 +22,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import com.lordofshadow.feature.gameplay.LordOfShadowGameRoot
 import com.lordofshadow.game.audio.AmbientTrack
+import com.lordofshadow.game.audio.MusicPriority
 import com.lordofshadow.game.audio.MusicTrack
 import com.lordofshadow.game.audio.SfxEffect
 import com.lordofshadow.game.audio.ShadowAudioController
@@ -49,13 +50,22 @@ class MainActivity : ComponentActivity() {
             catalog = SoundCatalog(
                 musicRes = mapOf(
                     MusicTrack.MENU to R.raw.crown_of_fallen_kings,
-                    MusicTrack.PRISON to R.raw.prison_theme,
-                    MusicTrack.STEALTH to R.raw.stealth_theme,
-                    MusicTrack.ESCAPE to R.raw.escape_theme,
-                    MusicTrack.COMBAT to R.raw.combat_theme,
-                    MusicTrack.BOSS to R.raw.boss_theme,
-                    MusicTrack.CRYPT to R.raw.exploration_theme,
-                    MusicTrack.CLOAK_REVEAL to R.raw.cloak_reveal_theme
+                    MusicTrack.ADAM to R.raw.adim,
+                    MusicTrack.ROYAL_ARMY to R.raw.beneath_the_black_standard,
+                    MusicTrack.KAEL to R.raw.brothers_music,
+                    MusicTrack.ENDING to R.raw.end_play,
+                    MusicTrack.DARIUS to R.raw.fathers_music,
+                    MusicTrack.GAMEPLAY to R.raw.play_in_game,
+                    MusicTrack.ROYAL_GENERAL to R.raw.royal_general,
+                    MusicTrack.SERAPHINA to R.raw.seraphina_sister,
+                    // Legacy cues seamlessly routed to the new master MP3 tracks
+                    MusicTrack.PRISON to R.raw.beneath_the_black_standard,
+                    MusicTrack.STEALTH to R.raw.play_in_game,
+                    MusicTrack.ESCAPE to R.raw.beneath_the_black_standard,
+                    MusicTrack.COMBAT to R.raw.play_in_game,
+                    MusicTrack.BOSS to R.raw.fathers_music,
+                    MusicTrack.CRYPT to R.raw.play_in_game,
+                    MusicTrack.CLOAK_REVEAL to R.raw.adim
                 ),
                 ambientRes = mapOf(
                     AmbientTrack.PRISON_DRONE to R.raw.prison_drone,
@@ -216,14 +226,23 @@ class MainActivity : ComponentActivity() {
 
     private fun dispatchAudio(cue: AudioCue) {
         when (cue) {
-            AudioCue.MENU_MUSIC -> audioController.playMusic(MusicTrack.MENU)
-            AudioCue.PRISON_MUSIC -> audioController.playMusic(MusicTrack.PRISON)
-            AudioCue.STEALTH_MUSIC -> audioController.playMusic(MusicTrack.STEALTH)
-            AudioCue.ESCAPE_MUSIC -> audioController.playMusic(MusicTrack.ESCAPE)
-            AudioCue.COMBAT_MUSIC -> audioController.playMusic(MusicTrack.COMBAT)
-            AudioCue.BOSS_MUSIC -> audioController.playMusic(MusicTrack.BOSS)
-            AudioCue.CRYPT_MUSIC -> audioController.playMusic(MusicTrack.CRYPT)
-            AudioCue.CLOAK_REVEAL_MUSIC -> audioController.playMusic(MusicTrack.CLOAK_REVEAL)
+            AudioCue.MENU_MUSIC -> audioController.playMusic(MusicTrack.MENU, MusicPriority.EXPLORATION)
+            AudioCue.ADAM_MUSIC -> audioController.playMusic(MusicTrack.ADAM, MusicPriority.EXPLORATION)
+            AudioCue.ROYAL_ARMY_MUSIC -> audioController.playMusic(MusicTrack.ROYAL_ARMY, MusicPriority.EXPLORATION)
+            AudioCue.KAEL_MUSIC -> audioController.playMusic(MusicTrack.KAEL, MusicPriority.BOSS)
+            AudioCue.ENDING_MUSIC -> audioController.playMusic(MusicTrack.ENDING, MusicPriority.CINEMATIC)
+            AudioCue.DARIUS_MUSIC -> audioController.playMusic(MusicTrack.DARIUS, MusicPriority.BOSS)
+            AudioCue.GAMEPLAY_MUSIC -> audioController.playMusic(MusicTrack.GAMEPLAY, MusicPriority.EXPLORATION)
+            AudioCue.ROYAL_GENERAL_MUSIC -> audioController.playMusic(MusicTrack.ROYAL_GENERAL, MusicPriority.BOSS)
+            AudioCue.SERAPHINA_MUSIC -> audioController.playMusic(MusicTrack.SERAPHINA, MusicPriority.BOSS)
+            AudioCue.PRISON_MUSIC -> audioController.playMusic(MusicTrack.PRISON, MusicPriority.EXPLORATION)
+            AudioCue.STEALTH_MUSIC -> audioController.playMusic(MusicTrack.STEALTH, MusicPriority.EXPLORATION)
+            AudioCue.ESCAPE_MUSIC -> audioController.playMusic(MusicTrack.ESCAPE, MusicPriority.EXPLORATION)
+            AudioCue.COMBAT_MUSIC -> audioController.playMusic(MusicTrack.COMBAT, MusicPriority.EXPLORATION)
+            AudioCue.BOSS_MUSIC -> audioController.playMusic(MusicTrack.BOSS, MusicPriority.BOSS)
+            AudioCue.CRYPT_MUSIC -> audioController.playMusic(MusicTrack.CRYPT, MusicPriority.EXPLORATION)
+            AudioCue.CLOAK_REVEAL_MUSIC -> audioController.playMusic(MusicTrack.CLOAK_REVEAL, MusicPriority.CINEMATIC)
+            AudioCue.RESTORE_EXPLORATION_MUSIC -> audioController.restoreExplorationMusic()
             AudioCue.STOP_MUSIC -> audioController.stopMusic()
 
             AudioCue.AMBIENT_PRISON_DRONE -> audioController.playAmbient(AmbientTrack.PRISON_DRONE)

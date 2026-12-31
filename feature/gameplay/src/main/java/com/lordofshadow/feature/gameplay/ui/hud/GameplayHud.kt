@@ -99,6 +99,7 @@ fun GameplayHud(
     onShadowSense: () -> Unit,
     onUsePotion: () -> Unit,
     onToggleStealth: () -> Unit,
+    onJump: () -> Unit = {},
     onPause: () -> Unit,
     hudButtonScale: Float = 1f,
     hudButtonOpacity: Float = 1f,
@@ -110,7 +111,8 @@ fun GameplayHud(
     showDodgeBtn: Boolean = true,
     showBlockBtn: Boolean = true,
     showShadowBtn: Boolean = true,
-    showInteractBtn: Boolean = true
+    showInteractBtn: Boolean = true,
+    showJumpBtn: Boolean = true
 ) {
     val haptics = LocalHapticFeedback.current
     val safeScale = hudButtonScale.coerceIn(0.75f, 1.3f)
@@ -507,11 +509,26 @@ fun GameplayHud(
                     }
                 }
 
-                // Upper tactical arc: Potion + Shadow Dash + Shadow Sense/Distract
+                // Upper tactical arc: Jump + Shadow Sense + Shadow Dash + Potion
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
+                    if (showJumpBtn) {
+                        HudCircleButton(
+                            iconRes = R.drawable.ic_set_jump,
+                            label = if (isArabic) "قفز" else "Jump",
+                            active = world.player.jumpCooldown <= 0f,
+                            cooldownRatio = (world.player.jumpCooldown / 0.58f).coerceIn(0f, 1f),
+                            ringColor = GameColors.AntiqueGold,
+                            size = 48.dp,
+                            testTag = "jump_button",
+                            onClick = {
+                                triggerHaptic(HapticFeedbackType.TextHandleMove)
+                                onJump()
+                            }
+                        )
+                    }
                     HudCircleButton(
                         iconRes = R.drawable.ic_compass,
                         label = if (isArabic) "كشف" else "Sense",
