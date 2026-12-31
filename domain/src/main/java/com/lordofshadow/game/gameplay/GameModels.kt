@@ -102,6 +102,8 @@ enum class EnemyArchetype(
     UNDEAD_SENTINEL(0.90f, 24f, 54f, 1.04f),
     STONE_GOLEM(0.76f, 34f, 66f, 1.32f, isHeavy = true),
     FROST_KNIGHT(1.12f, 27f, 60f, 1.14f, isHeavy = true),
+    THREE_HEADED_HOUND(1.42f, 26f, 56f, 1.08f),
+    LICH_SORCERER(0.88f, 28f, 210f, 1.10f, isRanged = true),
     ROYAL_CAPTAIN(1.05f, 28f, 96f, 1.36f, isHeavy = true),
     BOSS_WARDEN(1.0f, 24f, 104f, 1.48f, isHeavy = true),
     BOSS_FOREST_ALPHA(1.22f, 26f, 102f, 1.45f, isHeavy = true),
@@ -182,7 +184,9 @@ enum class AudioCue {
     // New dedicated user-uploaded audio cues
     ADAM_DEATH_MUSIC,
     SFX_FOOTSTEP_WATER,
-    SFX_SWORD_CLASH_IMPACT
+    SFX_SWORD_CLASH_IMPACT,
+    SFX_OWL_HOOT,
+    SFX_WOLF_HOWL
 }
 
 enum class GameScreenMode {
@@ -478,6 +482,7 @@ data class WorldState(
     val evidencePosition: Vec2? = null,
     val evidenceRead: Boolean = false,
     val gateOpened: Boolean = false,
+    val gateOpenProgress: Float = 0f,
     val bossEncounterActive: Boolean = false,
     val bossDefeated: Boolean = false,
     val bossTriggerX: Float = 815f,

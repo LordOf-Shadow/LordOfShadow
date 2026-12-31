@@ -490,20 +490,45 @@ fun GameplayHud(
                 if (showInteractBtn) {
                     AnimatedVisibility(visible = world.interactPrompt != null, enter = fadeIn(), exit = fadeOut()) {
                         world.interactPrompt?.let { prompt ->
-                            Button(
-                                onClick = {
-                                    triggerHaptic(HapticFeedbackType.LongPress)
-                                    onInteract()
-                                },
-                                colors = ButtonDefaults.buttonColors(
-                                    containerColor = GameColors.AntiqueGold,
-                                    contentColor = GameColors.Obsidian
-                                ),
-                                modifier = Modifier
-                                    .height(48.dp)
-                                    .testTag("interact_button")
+                            val lblLower = prompt.label.lowercase()
+                            val shrineResId = when {
+                                "root" in lblLower || "الجذور" in prompt.label ->
+                                    androidx.compose.ui.platform.LocalContext.current.resources.getIdentifier("img_shrine_root", "drawable", androidx.compose.ui.platform.LocalContext.current.packageName)
+                                "mist" in lblLower || "الضباب" in prompt.label ->
+                                    androidx.compose.ui.platform.LocalContext.current.resources.getIdentifier("img_shrine_mist", "drawable", androidx.compose.ui.platform.LocalContext.current.packageName)
+                                "moon" in lblLower || "القمر" in prompt.label ->
+                                    androidx.compose.ui.platform.LocalContext.current.resources.getIdentifier("img_shrine_moon", "drawable", androidx.compose.ui.platform.LocalContext.current.packageName)
+                                else -> 0
+                            }
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
-                                Text(prompt.label, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                                if (shrineResId != 0) {
+                                    androidx.compose.foundation.Image(
+                                        painter = painterResource(id = shrineResId),
+                                        contentDescription = prompt.label,
+                                        modifier = Modifier
+                                            .size(56.dp)
+                                            .clip(RoundedCornerShape(10.dp))
+                                            .border(1.dp, GameColors.AntiqueGold.copy(alpha = 0.8f), RoundedCornerShape(10.dp))
+                                    )
+                                }
+                                Button(
+                                    onClick = {
+                                        triggerHaptic(HapticFeedbackType.LongPress)
+                                        onInteract()
+                                    },
+                                    colors = ButtonDefaults.buttonColors(
+                                        containerColor = GameColors.AntiqueGold,
+                                        contentColor = GameColors.Obsidian
+                                    ),
+                                    modifier = Modifier
+                                        .height(48.dp)
+                                        .testTag("interact_button")
+                                ) {
+                                    Text(prompt.label, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                                }
                             }
                         }
                     }

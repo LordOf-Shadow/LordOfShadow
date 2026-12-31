@@ -271,9 +271,9 @@ internal object ExtendedStagesBlueprint {
             )
             add(
                 EnemyState(
-                    id = "forest_beast_02", name = if (isAr) "وحش الغابة" else "Corrupted Stalker",
-                    x = 620f, y = 700f, facingAngle = -0.6f, health = 78f, maxHealth = 78f,
-                    archetype = EnemyArchetype.SHADOW_BEAST,
+                    id = "forest_beast_02", name = if (isAr) "الكلب ذو الرؤوس الثلاثة" else "Three-Headed Hound",
+                    x = 620f, y = 700f, facingAngle = -0.6f, health = 96f, maxHealth = 96f,
+                    archetype = EnemyArchetype.THREE_HEADED_HOUND,
                     waypoints = listOf(Vec2(520f, 750f), Vec2(850f, 670f))
                 )
             )
@@ -866,44 +866,68 @@ internal object ExtendedStagesBlueprint {
         val guards = buildList {
             add(
                 EnemyState(
-                    id = "throne_elite_01", name = if (isAr) "حرس العرش" else "Royal Guard",
-                    x = 520f, y = 340f, facingAngle = Math.PI.toFloat(), health = 115f, maxHealth = 115f,
+                    id = "throne_elite_01", name = if (isAr) "حرس العرش الملكي" else "Royal Throne Guard",
+                    x = 500f, y = 310f, facingAngle = Math.PI.toFloat(), health = 128f, maxHealth = 128f,
                     archetype = EnemyArchetype.ELITE_GUARD,
-                    waypoints = listOf(Vec2(520f, 290f), Vec2(520f, 630f))
+                    waypoints = listOf(Vec2(500f, 250f), Vec2(500f, 650f))
                 )
             )
             add(
                 EnemyState(
-                    id = "throne_frost_01", name = if (isAr) "فارس الكسوف" else "Eclipse Knight",
-                    x = 800f, y = 580f, facingAngle = Math.PI.toFloat(), health = 122f, maxHealth = 122f,
+                    id = "throne_hound_01", name = if (isAr) "الكلب الجهنمي" else "Three-Headed Hound",
+                    x = 590f, y = 620f, facingAngle = Math.PI.toFloat(), health = 112f, maxHealth = 112f,
+                    archetype = EnemyArchetype.THREE_HEADED_HOUND,
+                    waypoints = listOf(Vec2(540f, 520f), Vec2(700f, 650f))
+                )
+            )
+            add(
+                EnemyState(
+                    id = "throne_frost_01", name = if (isAr) "فارس الظلام" else "Dark Fantasy Knight",
+                    x = 800f, y = 580f, facingAngle = Math.PI.toFloat(), health = 148f, maxHealth = 148f,
                     archetype = EnemyArchetype.FROST_KNIGHT,
                     waypoints = listOf(Vec2(800f, 280f), Vec2(800f, 640f))
                 )
             )
             add(
                 EnemyState(
-                    id = "throne_archer_01", name = if (isAr) "رامي القصر الأعلى" else "High Archer",
-                    x = 900f, y = 220f, facingAngle = Math.PI.toFloat() * 0.7f, health = 78f, maxHealth = 78f,
-                    archetype = EnemyArchetype.ARCHER,
-                    waypoints = listOf(Vec2(840f, 190f), Vec2(940f, 250f))
+                    id = "throne_lich_01", name = if (isAr) "الساحر الميت الليتش" else "Lich Undead Sorcerer",
+                    x = 960f, y = 260f, facingAngle = Math.PI.toFloat() * 0.75f, health = 124f, maxHealth = 124f,
+                    archetype = EnemyArchetype.LICH_SORCERER,
+                    waypoints = listOf(Vec2(910f, 220f), Vec2(1010f, 300f))
                 )
             )
             add(
                 EnemyState(
-                    id = "throne_archer_02", name = if (isAr) "رامي القصر الأسفل" else "South Archer",
-                    x = 900f, y = 700f, facingAngle = -Math.PI.toFloat() * 0.7f, health = 78f, maxHealth = 78f,
+                    id = "throne_archer_01", name = if (isAr) "رامي القصر الأعلى" else "High Sorceress",
+                    x = 880f, y = 190f, facingAngle = Math.PI.toFloat() * 0.7f, health = 84f, maxHealth = 84f,
                     archetype = EnemyArchetype.ARCHER,
-                    waypoints = listOf(Vec2(840f, 670f), Vec2(940f, 730f))
+                    waypoints = listOf(Vec2(830f, 180f), Vec2(930f, 240f))
+                )
+            )
+            add(
+                EnemyState(
+                    id = "throne_hound_02", name = if (isAr) "حارس داريوس ذو الرؤوس الثلاثة" else "Royal Three-Headed Hound",
+                    x = 980f, y = 660f, facingAngle = -Math.PI.toFloat() * 0.75f, health = 118f, maxHealth = 118f,
+                    archetype = EnemyArchetype.THREE_HEADED_HOUND,
+                    waypoints = listOf(Vec2(900f, 610f), Vec2(1040f, 700f))
+                )
+            )
+            add(
+                EnemyState(
+                    id = "throne_undead_01", name = if (isAr) "حاصد الأرواح" else "Soul Reaper",
+                    x = 1120f, y = 320f, facingAngle = Math.PI.toFloat(), health = 112f, maxHealth = 112f,
+                    archetype = EnemyArchetype.UNDEAD_SENTINEL,
+                    waypoints = listOf(Vec2(1080f, 270f), Vec2(1140f, 400f))
                 )
             )
             if (!bossDefeated) {
                 add(
                     EnemyState(
                         id = "boss_darius", name = if (isAr) "الملك داريوس — ملك الظلال" else "Darius — The Shadow King",
-                        x = 1220f, y = 460f, facingAngle = Math.PI.toFloat(), health = 420f, maxHealth = 420f,
+                        x = 1230f, y = 460f, facingAngle = Math.PI.toFloat(), health = 580f, maxHealth = 580f,
                         archetype = EnemyArchetype.BOSS_DARIUS,
                         isBoss = true,
-                        waypoints = listOf(Vec2(1220f, 320f), Vec2(1220f, 600f))
+                        waypoints = listOf(Vec2(1230f, 310f), Vec2(1230f, 610f))
                     )
                 )
             }

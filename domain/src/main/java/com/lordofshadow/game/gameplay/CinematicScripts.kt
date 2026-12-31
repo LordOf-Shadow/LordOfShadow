@@ -13,8 +13,8 @@ enum class CinematicSpeaker(
     KAEL("kael", "KAEL — THE ROYAL HEIR", "كايل — الوريث الملكي", true),
     LILITH("lilith", "LILITH — THE DARK SISTER", "ليليث — الأخت المظلمة", true),
     SERAPHINA("seraphina", "SERAPHINA — THE LOST SISTER", "سيرافينا — الأخت المفقودة", true),
-    GUARD("guard", "PRISON GUARD", "حارس السجن", false),
-    NARRATOR("narrator", "ECHO OF SHADOW", "صدى الظل", false);
+    GUARD("guard", "PRISON GUARD", "حارس السجن", true),
+    NARRATOR("narrator", "ECHO OF SHADOW", "صدى الظل", true);
 
     fun displayName(language: GameLanguage): String = if (language == GameLanguage.AR) nameAr else nameEn
 }

@@ -66,14 +66,20 @@ enum class SfxEffect {
     KEY_PICKUP,
     LOCK_UNLOCK,
     DOOR_IRON_OPEN,
-    DRAGON_ROAR
+    DRAGON_ROAR,
+    OWL_HOOT,
+    WOLF_HOWL
 }
 
 data class SoundCatalog(
     val musicRes: Map<MusicTrack, Int>,
     val ambientRes: Map<AmbientTrack, Int>,
     val sfxRes: Map<SfxEffect, Int>,
-    val fireLoopResId: Int = 0
+    val fireLoopResId: Int = 0,
+    val fountainLoopResId: Int = 0,
+    val enemyFootstepsLoopResId: Int = 0,
+    val windLoopResId: Int = 0,
+    val nightLoopResId: Int = 0
 )
 
 /**
@@ -93,7 +99,15 @@ class ShadowAudioController(
     private var outgoingPlayer: MediaPlayer? = null
     private var ambientPlayer: MediaPlayer? = null
     private var fireLoopPlayer: MediaPlayer? = null
+    private var fountainLoopPlayer: MediaPlayer? = null
+    private var enemyFootstepsPlayer: MediaPlayer? = null
+    private var windLoopPlayer: MediaPlayer? = null
+    private var nightLoopPlayer: MediaPlayer? = null
     private var fireProximityIntensity: Float = 0f
+    private var fountainProximityIntensity: Float = 0f
+    private var enemyFootstepsIntensity: Float = 0f
+    private var windAmbienceIntensity: Float = 0f
+    private var nightAmbienceIntensity: Float = 0f
 
     private var currentMusic: MusicTrack? = null
     private var currentPriority: MusicPriority = MusicPriority.MENU
@@ -112,7 +126,7 @@ class ShadowAudioController(
             field = value
             applyMusicGain()
             applyAmbientGain()
-            applyFireGain()
+            applyAllLoopGains()
         }
 
     var dialogueDucking: Boolean = false
@@ -120,6 +134,7 @@ class ShadowAudioController(
             field = value
             applyMusicGain()
             applyAmbientGain()
+            applyAllLoopGains()
         }
 
     var musicEnabled: Boolean = true
@@ -139,14 +154,14 @@ class ShadowAudioController(
             field = value
             if (!value) {
                 runCatching { ambientPlayer?.pause() }.onFailure { Log.w("ShadowAudio", "${it.message}") }
-                runCatching { fireLoopPlayer?.pause() }.onFailure { Log.w("ShadowAudio", "${it.message}") }
+                pauseAllEnvLoops()
             } else if (ambientPlayer != null) {
                 runCatching { ambientPlayer?.start() }.onFailure { Log.w("ShadowAudio", "${it.message}") }
                 applyAmbientGain()
-                applyFireGain()
+                applyAllLoopGains()
             } else {
                 currentAmbient?.let { playAmbient(it) }
-                applyFireGain()
+                applyAllLoopGains()
             }
         }
 
@@ -180,7 +195,7 @@ class ShadowAudioController(
         set(value) {
             field = value.coerceIn(0f, 1f)
             applyAmbientGain()
-            applyFireGain()
+            applyAllLoopGains()
         }
 
     var sfxVolume: Float = 0.85f
@@ -236,8 +251,16 @@ class ShadowAudioController(
     private fun targetGainFor(track: MusicTrack?): Float {
         if (muteAll || !activeMusicChannelEnabled(track)) return 0f
         val chVol = if (isAdaptiveTrack(track)) adaptiveMusicVolume else musicVolume
-        val duck = if (dialogueDucking && currentPriority.level < MusicPriority.BOSS.level) 0.45f else if (dialogueDucking) 0.68f else 1.0f
-        return (chVol * masterVolume * 0.74f * duck * trackNormalizationGain(track)).coerceIn(0f, 1f)
+        // Priority mixing: keep active gameplay music subtle (0.48) so dialogue, ambience, combat & footsteps shine
+        val modeMix = when {
+            track == MusicTrack.MENU -> 0.72f
+            currentPriority.level >= MusicPriority.CINEMATIC.level -> 0.66f
+            currentPriority.level >= MusicPriority.BOSS.level -> 0.60f
+            currentPriority.level >= MusicPriority.COMBAT.level -> 0.54f
+            else -> 0.46f
+        }
+        val duck = if (dialogueDucking && currentPriority.level < MusicPriority.BOSS.level) 0.34f else if (dialogueDucking) 0.56f else 1.0f
+        return (chVol * masterVolume * modeMix * duck * trackNormalizationGain(track)).coerceIn(0f, 1f)
     }
 
     private fun refreshMusicPlayback() {
@@ -296,12 +319,106 @@ class ShadowAudioController(
             runCatching { if (player.isPlaying) player.pause() }.onFailure { Log.w("ShadowAudio", "${it.message}") }
             return
         }
+        val duck = if (dialogueDucking) 0.50f else 1.0f
         // sound_of_fire.wav measures -36.1 dB mean -> boost normalized before proximity curve
-        val gain = (fireProximityIntensity * ambienceVolume * masterVolume * 0.95f).coerceIn(0f, 1f)
+        val gain = (fireProximityIntensity * ambienceVolume * masterVolume * 0.90f * duck).coerceIn(0f, 1f)
         runCatching {
             player.setVolume(gain, gain)
             if (!player.isPlaying) player.start()
         }.onFailure { Log.w("ShadowAudio", "${it.message}") }
+    }
+
+    fun updateFountainProximity(intensity: Float) {
+        val clamped = intensity.coerceIn(0f, 1f)
+        if (kotlin.math.abs(clamped - fountainProximityIntensity) < 0.01f && (fountainLoopPlayer?.isPlaying == true) == (clamped > 0.02f && ambienceEnabled && !muteAll)) return
+        fountainProximityIntensity = clamped
+        if (clamped > 0.02f && fountainLoopPlayer == null && catalog.fountainLoopResId != 0) {
+            fountainLoopPlayer = createLoopPlayer(catalog.fountainLoopResId, "fountain")
+        }
+        applyLoopPlayerGain(fountainLoopPlayer, clamped, boost = 1.0f, duckFactor = 0.45f, enabled = ambienceEnabled)
+    }
+
+    fun updateEnemyFootstepsProximity(intensity: Float) {
+        val clamped = intensity.coerceIn(0f, 1f)
+        if (kotlin.math.abs(clamped - enemyFootstepsIntensity) < 0.01f && (enemyFootstepsPlayer?.isPlaying == true) == (clamped > 0.02f && enemySfxEnabled && !muteAll)) return
+        enemyFootstepsIntensity = clamped
+        if (clamped > 0.02f && enemyFootstepsPlayer == null && catalog.enemyFootstepsLoopResId != 0) {
+            enemyFootstepsPlayer = createLoopPlayer(catalog.enemyFootstepsLoopResId, "enemy_footsteps")
+        }
+        applyEnemyFootstepsGain()
+    }
+
+    private fun applyEnemyFootstepsGain() {
+        val player = enemyFootstepsPlayer ?: return
+        val active = !muteAll && sfxEnabled && enemySfxEnabled && enemyFootstepsIntensity > 0.02f
+        if (!active) {
+            runCatching { if (player.isPlaying) player.pause() }.onFailure { Log.w("ShadowAudio", "${it.message}") }
+            return
+        }
+        val duck = if (dialogueDucking) 0.45f else 1.0f
+        // enemy_footsteps.mp3 measures -39.8 dB mean -> boosted cleanly before attenuation
+        val gain = (enemyFootstepsIntensity * enemySfxVolume * sfxVolume * masterVolume * 0.95f * duck).coerceIn(0f, 1f)
+        runCatching {
+            player.setVolume(gain, gain)
+            if (!player.isPlaying) player.start()
+        }.onFailure { Log.w("ShadowAudio", "${it.message}") }
+    }
+
+    fun updateWindNightAmbience(windIntensity: Float, nightIntensity: Float) {
+        val cw = windIntensity.coerceIn(0f, 1f)
+        val cn = nightIntensity.coerceIn(0f, 1f)
+        if (kotlin.math.abs(cw - windAmbienceIntensity) >= 0.01f || (windLoopPlayer?.isPlaying == true) != (cw > 0.02f && ambienceEnabled && !muteAll)) {
+            windAmbienceIntensity = cw
+            if (cw > 0.02f && windLoopPlayer == null && catalog.windLoopResId != 0) {
+                windLoopPlayer = createLoopPlayer(catalog.windLoopResId, "wind")
+            }
+            applyLoopPlayerGain(windLoopPlayer, cw, boost = 0.48f, duckFactor = 0.45f, enabled = ambienceEnabled)
+        }
+        if (kotlin.math.abs(cn - nightAmbienceIntensity) >= 0.01f || (nightLoopPlayer?.isPlaying == true) != (cn > 0.02f && ambienceEnabled && !muteAll)) {
+            nightAmbienceIntensity = cn
+            if (cn > 0.02f && nightLoopPlayer == null && catalog.nightLoopResId != 0) {
+                nightLoopPlayer = createLoopPlayer(catalog.nightLoopResId, "night")
+            }
+            applyLoopPlayerGain(nightLoopPlayer, cn, boost = 0.92f, duckFactor = 0.42f, enabled = ambienceEnabled)
+        }
+    }
+
+    private fun createLoopPlayer(resId: Int, label: String): MediaPlayer? = runCatching {
+        MediaPlayer.create(context, resId)?.apply {
+            isLooping = true
+            setVolume(0f, 0f)
+        }
+    }.onFailure {
+        Log.w("ShadowAudio", "Failed to init $label loop: ${it.message}")
+    }.getOrNull()
+
+    private fun applyLoopPlayerGain(player: MediaPlayer?, intensity: Float, boost: Float, duckFactor: Float, enabled: Boolean) {
+        player ?: return
+        val active = !muteAll && enabled && intensity > 0.02f
+        if (!active) {
+            runCatching { if (player.isPlaying) player.pause() }.onFailure { Log.w("ShadowAudio", "${it.message}") }
+            return
+        }
+        val duck = if (dialogueDucking) duckFactor else 1.0f
+        val gain = (intensity * ambienceVolume * masterVolume * boost * duck).coerceIn(0f, 1f)
+        runCatching {
+            player.setVolume(gain, gain)
+            if (!player.isPlaying) player.start()
+        }.onFailure { Log.w("ShadowAudio", "${it.message}") }
+    }
+
+    private fun applyAllLoopGains() {
+        applyFireGain()
+        applyLoopPlayerGain(fountainLoopPlayer, fountainProximityIntensity, boost = 1.0f, duckFactor = 0.45f, enabled = ambienceEnabled)
+        applyEnemyFootstepsGain()
+        applyLoopPlayerGain(windLoopPlayer, windAmbienceIntensity, boost = 0.48f, duckFactor = 0.45f, enabled = ambienceEnabled)
+        applyLoopPlayerGain(nightLoopPlayer, nightAmbienceIntensity, boost = 0.92f, duckFactor = 0.42f, enabled = ambienceEnabled)
+    }
+
+    private fun pauseAllEnvLoops() {
+        listOf(fireLoopPlayer, fountainLoopPlayer, enemyFootstepsPlayer, windLoopPlayer, nightLoopPlayer).forEach { mp ->
+            runCatching { if (mp?.isPlaying == true) mp.pause() }.onFailure { Log.w("ShadowAudio", "${it.message}") }
+        }
     }
 
     init {
@@ -485,7 +602,9 @@ class ShadowAudioController(
             SfxEffect.SWORD_CLASH_IMPACT -> swordSfxEnabled to (swordSfxVolume * 1.0f).coerceAtMost(1f)
             SfxEffect.SHADOW_MAGIC, SfxEffect.SHADOW_EXPLOSION -> combatSfxEnabled to combatSfxVolume * 0.94f
             SfxEffect.ARMOR_HIT, SfxEffect.DRAGON_ROAR -> enemySfxEnabled to enemySfxVolume * 0.92f
-            SfxEffect.LOCK_UNLOCK, SfxEffect.DOOR_IRON_OPEN -> sfxEnabled to sfxVolume * 0.85f
+            SfxEffect.LOCK_UNLOCK, SfxEffect.DOOR_IRON_OPEN -> sfxEnabled to sfxVolume * 0.90f
+            SfxEffect.OWL_HOOT -> ambienceEnabled to (ambienceVolume * 0.95f).coerceAtMost(1f)
+            SfxEffect.WOLF_HOWL -> ambienceEnabled to (ambienceVolume * 0.78f).coerceAtMost(1f)
             SfxEffect.FOOTSTEP, SfxEffect.FOOTSTEP_STONE, SfxEffect.FOOTSTEP_GRASS, SfxEffect.FOOTSTEP_WATER -> enemySfxEnabled to enemySfxVolume * 0.62f
         }
         if (!channelPair.first) return
@@ -531,7 +650,7 @@ class ShadowAudioController(
             if (activePlayer?.isPlaying == true) activePlayer?.pause()
             if (outgoingPlayer?.isPlaying == true) outgoingPlayer?.pause()
             if (ambientPlayer?.isPlaying == true) ambientPlayer?.pause()
-            if (fireLoopPlayer?.isPlaying == true) fireLoopPlayer?.pause()
+            pauseAllEnvLoops()
             soundPool?.autoPause()
         }.onFailure { Log.w("ShadowAudio", "${it.message}") }
     }
@@ -545,7 +664,7 @@ class ShadowAudioController(
             if (ambienceEnabled) {
                 ambientPlayer?.start()
                 applyAmbientGain()
-                applyFireGain()
+                applyAllLoopGains()
             }
             soundPool?.autoResume()
         }.onFailure { Log.w("ShadowAudio", "${it.message}") }
@@ -560,6 +679,14 @@ class ShadowAudioController(
             ambientPlayer = null
             fireLoopPlayer?.release()
             fireLoopPlayer = null
+            fountainLoopPlayer?.release()
+            fountainLoopPlayer = null
+            enemyFootstepsPlayer?.release()
+            enemyFootstepsPlayer = null
+            windLoopPlayer?.release()
+            windLoopPlayer = null
+            nightLoopPlayer?.release()
+            nightLoopPlayer = null
             soundPool?.release()
             soundPool = null
         }.onFailure { Log.w("ShadowAudio", "${it.message}") }

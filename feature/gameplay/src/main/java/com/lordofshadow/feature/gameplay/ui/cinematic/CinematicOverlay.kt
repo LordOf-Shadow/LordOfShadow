@@ -141,9 +141,9 @@ fun CinematicDialogueOverlay(
             .background(
                 Brush.verticalGradient(
                     colors = listOf(
-                        Color(0x98040208),
-                        Color(0x28090612),
-                        Color(0xD8050308)
+                        Color(0x52040208),
+                        Color(0x10090612),
+                        Color(0xB8050308)
                     )
                 )
             )
@@ -155,16 +155,23 @@ fun CinematicDialogueOverlay(
             )
     ) {
         val isWide = maxWidth >= 600.dp
-        val portraitWidth = if (isWide) 92.dp else 74.dp
-        val portraitHeight = if (isWide) 108.dp else 88.dp
+        val portraitSizeW = if (isWide) 156.dp else 118.dp
+        val portraitSizeH = if (isWide) 172.dp else 134.dp
+        val portraitOnEnd = currentLine.side == DialogueSide.RIGHT
+        val textEndReserve = if (currentLine.speaker.hasCutoutPortrait && portraitOnEnd) {
+            if (isWide) 128.dp else 90.dp
+        } else 0.dp
+        val textStartReserve = if (currentLine.speaker.hasCutoutPortrait && !portraitOnEnd) {
+            if (isWide) 128.dp else 90.dp
+        } else 0.dp
 
-        // Subtle atmospheric letterbox top bar
+        // Subtle atmospheric top letterbox bar
         Box(
             modifier = Modifier
                 .align(Alignment.TopCenter)
                 .fillMaxWidth()
-                .height(if (isWide) 24.dp else 30.dp)
-                .background(Color.Black.copy(alpha = 0.72f))
+                .height(if (isWide) 18.dp else 22.dp)
+                .background(Color.Black.copy(alpha = 0.62f))
         )
 
         // Top controls row (scene indicator + optional Skip)
@@ -173,15 +180,15 @@ fun CinematicDialogueOverlay(
                 .align(Alignment.TopCenter)
                 .fillMaxWidth()
                 .windowInsetsPadding(WindowInsets.safeDrawing)
-                .padding(horizontal = 16.dp, vertical = 6.dp),
+                .padding(horizontal = 14.dp, vertical = 4.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
                 lines.forEachIndexed { idx, _ ->
                     Box(
                         modifier = Modifier
-                            .size(width = if (idx == lineIndex) 20.dp else 6.dp, height = 6.dp)
+                            .size(width = if (idx == lineIndex) 18.dp else 5.dp, height = 5.dp)
                             .clip(CircleShape)
                             .background(
                                 if (idx <= lineIndex) accentColor else GameColors.Muted.copy(alpha = 0.35f)
@@ -193,7 +200,7 @@ fun CinematicDialogueOverlay(
             if (effectiveCanSkip) {
                 OutlinedButton(
                     onClick = onSkip,
-                    border = BorderStroke(1.dp, GameColors.RoyalGold.copy(alpha = 0.75f)),
+                    border = BorderStroke(1.dp, GameColors.RoyalGold.copy(alpha = 0.72f)),
                     modifier = Modifier
                         .height(48.dp)
                         .testTag("cinematic_skip_button")
@@ -202,168 +209,150 @@ fun CinematicDialogueOverlay(
                         text = if (isAr) "تخطي" else "Skip",
                         color = GameColors.BrightGold,
                         fontWeight = FontWeight.SemiBold,
-                        fontSize = 12.5.sp
+                        fontSize = 12.sp
                     )
                 }
             }
         }
 
-        // Sleek, compact bottom dialogue bar with integrated framed character portrait
-        Column(
+        // Layered bottom cinematic area: character portrait stands OUTSIDE the dialogue rectangle
+        Box(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .fillMaxWidth()
+                .widthIn(max = if (isWide) 740.dp else 560.dp)
                 .navigationBarsPadding()
-                .padding(horizontal = if (isWide) 28.dp else 12.dp, vertical = 10.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
+                .padding(horizontal = if (isWide) 22.dp else 10.dp, vertical = 8.dp)
         ) {
+            // Compact sleek dialogue rectangle sitting at bottom-center
             Surface(
-                color = Color(0xE80A0712),
+                color = Color(0xDC080510),
                 shape = RoundedCornerShape(14.dp),
-                border = BorderStroke(1.2.dp, accentColor.copy(alpha = 0.70f)),
+                border = BorderStroke(1.1.dp, accentColor.copy(alpha = 0.68f)),
                 modifier = Modifier
+                    .align(Alignment.BottomCenter)
                     .fillMaxWidth()
-                    .widthIn(max = 760.dp)
             ) {
-                Row(
+                Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 12.dp, vertical = 10.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        .padding(
+                            start = 14.dp + textStartReserve,
+                            end = 14.dp + textEndReserve,
+                            top = 10.dp,
+                            bottom = 8.dp
+                        ),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
-                    // Compact framed bust portrait — never blocks or crowds the 3D scene
-                    AnimatedContent(
-                        targetState = currentLine,
-                        transitionSpec = {
-                            (fadeIn(tween(240)) + scaleIn(tween(260), initialScale = 0.90f)) togetherWith
-                                fadeOut(tween(180))
-                        },
-                        label = "compact_portrait_anim"
-                    ) { line ->
-                        if (line.speaker.hasCutoutPortrait) {
-                            Box(
-                                modifier = Modifier
-                                    .size(width = portraitWidth, height = portraitHeight)
-                                    .clip(RoundedCornerShape(10.dp))
-                                    .background(
-                                        Brush.verticalGradient(
-                                            colors = listOf(
-                                                accentColor.copy(alpha = 0.24f),
-                                                Color(0xF00B0814)
-                                            )
-                                        )
-                                    )
-                                    .border(1.2.dp, accentColor.copy(alpha = 0.72f), RoundedCornerShape(10.dp))
-                                    .padding(top = 4.dp, start = 2.dp, end = 2.dp),
-                                contentAlignment = Alignment.BottomCenter
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(7.dp)
+                                .clip(CircleShape)
+                                .background(accentColor)
+                        )
+                        Text(
+                            text = currentLine.speaker.displayName(language),
+                            fontSize = 12.5.sp,
+                            color = accentColor,
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f)
+                        )
+                        val emo = currentLine.emotion(language)
+                        if (emo.isNotBlank()) {
+                            Surface(
+                                color = accentColor.copy(alpha = 0.14f),
+                                shape = RoundedCornerShape(99.dp),
+                                border = BorderStroke(0.6.dp, accentColor.copy(alpha = 0.38f))
                             ) {
-                                cutoutPortraitContent(
-                                    line.speaker.id,
-                                    Modifier.fillMaxSize()
-                                )
-                            }
-                        } else {
-                            Box(
-                                modifier = Modifier
-                                    .size(width = 44.dp, height = portraitHeight)
-                                    .clip(RoundedCornerShape(10.dp))
-                                    .background(accentColor.copy(alpha = 0.14f))
-                                    .border(1.dp, accentColor.copy(alpha = 0.45f), RoundedCornerShape(10.dp)),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Icon(
-                                    painter = painterResource(id = R.drawable.ic_crystal_emblem),
-                                    contentDescription = null,
-                                    tint = Color.Unspecified,
-                                    modifier = Modifier.size(26.dp)
+                                Text(
+                                    text = emo,
+                                    color = GameColors.Ivory.copy(alpha = 0.88f),
+                                    fontSize = 9.5.sp,
+                                    maxLines = 1,
+                                    modifier = Modifier.padding(horizontal = 7.dp, vertical = 1.dp)
                                 )
                             }
                         }
                     }
 
-                    // Speaker header + compact subtitle + action button
-                    Column(
-                        modifier = Modifier.weight(1f),
-                        verticalArrangement = Arrangement.spacedBy(5.dp)
+                    AnimatedContent(
+                        targetState = lineIndex,
+                        transitionSpec = {
+                            fadeIn(tween(200)) togetherWith fadeOut(tween(140))
+                        },
+                        label = "dialogue_text_anim"
                     ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(7.dp),
-                                modifier = Modifier.weight(1f)
-                            ) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(7.dp)
-                                        .clip(CircleShape)
-                                        .background(accentColor)
-                                )
-                                Text(
-                                    text = currentLine.speaker.displayName(language),
-                                    fontSize = 13.5.sp,
-                                    color = accentColor,
-                                    fontWeight = FontWeight.Bold,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                            }
-                            val emo = currentLine.emotion(language)
-                            if (emo.isNotBlank()) {
-                                Surface(
-                                    color = accentColor.copy(alpha = 0.16f),
-                                    shape = RoundedCornerShape(99.dp),
-                                    border = BorderStroke(0.7.dp, accentColor.copy(alpha = 0.42f))
-                                ) {
-                                    Text(
-                                        text = emo,
-                                        color = GameColors.Ivory.copy(alpha = 0.90f),
-                                        fontSize = 10.sp,
-                                        maxLines = 1,
-                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
-                                    )
-                                }
-                            }
-                        }
-
                         Text(
                             text = fullText.take(revealedChars),
-                            fontSize = if (isWide) 14.5.sp else 13.sp,
-                            lineHeight = if (isWide) 21.sp else 19.sp,
+                            fontSize = if (isWide) 13.5.sp else 12.5.sp,
+                            lineHeight = if (isWide) 19.sp else 18.sp,
                             color = GameColors.TextWhite,
                             maxLines = 3,
                             overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.fillMaxWidth()
                         )
+                    }
 
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.End
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.End,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Button(
+                            onClick = advanceAction,
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = GameColors.RoyalGold,
+                                contentColor = GameColors.DeepBlack
+                            ),
+                            shape = RoundedCornerShape(8.dp),
+                            contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 16.dp, vertical = 4.dp),
+                            modifier = Modifier
+                                .height(48.dp)
+                                .testTag("cinematic_continue_button")
                         ) {
-                            Button(
-                                onClick = advanceAction,
-                                colors = ButtonDefaults.buttonColors(
-                                    containerColor = GameColors.RoyalGold,
-                                    contentColor = GameColors.DeepBlack
-                                ),
-                                shape = RoundedCornerShape(8.dp),
-                                modifier = Modifier
-                                    .height(48.dp)
-                                    .testTag("cinematic_continue_button")
-                            ) {
-                                val label = when {
-                                    revealedChars < fullText.length -> if (isAr) "إظهار" else "Reveal"
-                                    lineIndex < lines.lastIndex -> if (isAr) "متابعة" else "Continue"
-                                    isMandatoryUnskippable -> if (isAr) "متابعة" else "Continue"
-                                    else -> if (isAr) "ابدأ القتال" else "Proceed"
-                                }
-                                Text(text = label, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                            val label = when {
+                                revealedChars < fullText.length -> if (isAr) "إظهار" else "Reveal"
+                                lineIndex < lines.lastIndex -> if (isAr) "متابعة" else "Continue"
+                                isMandatoryUnskippable -> if (isAr) "متابعة" else "Continue"
+                                else -> if (isAr) "ابدأ" else "Proceed"
                             }
+                            Text(text = label, fontWeight = FontWeight.Bold, fontSize = 12.sp)
                         }
+                    }
+                }
+            }
+
+            // Transparent cutout character portrait positioned OUTSIDE the rectangle, subtly overlapping the corner
+            if (currentLine.speaker.hasCutoutPortrait) {
+                AnimatedContent(
+                    targetState = currentLine.speaker,
+                    transitionSpec = {
+                        val slideDir = if (portraitOnEnd) 48 else -48
+                        (fadeIn(tween(260)) + slideInHorizontally(tween(280)) { slideDir }) togetherWith
+                            (fadeOut(tween(180)) + slideOutHorizontally(tween(200)) { slideDir })
+                    },
+                    modifier = Modifier
+                        .align(if (portraitOnEnd) Alignment.BottomEnd else Alignment.BottomStart)
+                        .graphicsLayer {
+                            translationY = -12f
+                        },
+                    label = "outside_cutout_portrait"
+                ) { speaker ->
+                    Box(
+                        modifier = Modifier.size(width = portraitSizeW, height = portraitSizeH),
+                        contentAlignment = Alignment.BottomCenter
+                    ) {
+                        cutoutPortraitContent(
+                            speaker.id,
+                            Modifier.fillMaxSize()
+                        )
                     }
                 }
             }

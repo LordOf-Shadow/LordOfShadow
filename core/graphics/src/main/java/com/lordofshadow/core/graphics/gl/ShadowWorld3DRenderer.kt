@@ -217,9 +217,11 @@ class ShadowWorld3DRenderer(
         val palette = biomePalette(world.region)
         val isCrypt = world.region == GameRegion.CRYPT
 
-        // Smooth animated iron door/portcullis lift
-        val targetGateLift = if (world.lockedGateBounds == null) 3.8f else 0f
-        portcullisLiftAnim += (targetGateLift - portcullisLiftAnim) * (dt * 3.8f).coerceAtMost(1f)
+        // Smooth animated iron door/portcullis lift synchronized with simulation gateOpenProgress
+        val targetGateLift = (if (world.lockedGateBounds == null) 3.8f else 0f) * world.gateOpenProgress.coerceIn(0f, 1f).let {
+            if (world.gateOpened && it <= 0.01f) 1f else it
+        }
+        portcullisLiftAnim += (targetGateLift - portcullisLiftAnim) * (dt * 4.2f).coerceAtMost(1f)
 
         // Animation blend tracking
         if (world.player.animState != prevAnimState) {
@@ -741,6 +743,24 @@ class ShadowWorld3DRenderer(
             emG = if (isLocked) 0.12f else 0.82f * pulse,
             emB = if (isLocked) 0.16f else 0.60f * pulse
         )
+        val gateSwing = (portcullisLiftAnim / 3.8f).coerceIn(0f, 1f) * 86f
+        for (side in listOf(-1f, 1f)) {
+            val hingeZ = gateZ + side * 1.72f
+            val leafYaw = side * gateSwing
+            val leafRad = (leafYaw * PI / 180.0).toFloat()
+            val leafOffsetX = sin(leafRad) * 0.85f * side
+            val leafOffsetZ = -cos(leafRad) * 0.85f * side
+            drawMesh(
+                mesh = boxMesh,
+                tx = gateX - 0.18f + leafOffsetX, ty = 2.45f, tz = hingeZ + leafOffsetZ,
+                sx = 0.16f, sy = 4.6f, sz = 1.66f,
+                rotY = leafYaw,
+                texId = textures.iron,
+                r = 0.34f, g = 0.32f, b = 0.40f,
+                metallic = 0.90f, roughness = 0.30f,
+                rimStrength = 0.36f, rimColor = if (isLocked) CRIMSON_RIM else GOLD_RIM
+            )
+        }
         for (i in -3..3) {
             drawMesh(
                 mesh = cylMesh,
@@ -1096,10 +1116,48 @@ class ShadowWorld3DRenderer(
         for (seal in world.seals) {
             val sx = seal.x * S
             val sz = seal.y * S
-            val bob = sin(world.elapsedTime * 2.5f + sx) * 0.15f
-            val em = if (seal.activated) 1.3f else 0.45f
-            drawMesh(mesh = cylMesh, tx = sx, ty = 0.12f, tz = sz, sx = 1.6f, sy = 0.24f, sz = 1.6f, r = 0.28f, g = 0.18f, b = 0.42f, emR = 0.4f * em, emG = 0.12f * em, emB = 0.9f * em)
-            drawMesh(mesh = boxMesh, tx = sx, ty = 1.35f + bob, tz = sz, sx = 0.46f, sy = 0.86f, sz = 0.46f, rotY = world.elapsedTime * 48f, r = 0.65f, g = 0.32f, b = 1.0f, emR = 0.72f * em, emG = 0.20f * em, emB = 1.25f * em)
+            val bob = sin(world.elapsedTime * 2.5f + sx) * 0.10f
+            val em = if (seal.activated) 1.35f else 0.55f
+            val sLower = seal.name.lowercase()
+            val (shrineKey, sRim, glowR, glowG, glowB) = when {
+                "root" in sLower || "الجذور" in seal.name -> ShrineVisual("root_shrine", FOREST_RIM, 0.28f, 0.92f, 0.48f)
+                "mist" in sLower || "الضباب" in seal.name -> ShrineVisual("mist_shrine", ICE_RIM, 0.38f, 0.72f, 1.0f)
+                "moon" in sLower || "القمر" in seal.name -> ShrineVisual("moon_shrine", VIOLET_RIM, 0.76f, 0.42f, 1.0f)
+                else -> ShrineVisual("moon_shrine", VIOLET_RIM, 0.72f, 0.34f, 1.0f)
+            }
+            drawStaticShadow(sx, sz, 1.65f, 1.65f, 0.65f)
+            // Soft magical floor aura ring beneath each shrine
+            drawMesh(
+                mesh = groundMesh,
+                tx = sx, ty = 0.03f, tz = sz,
+                sx = 3.2f, sy = 1f, sz = 3.2f,
+                texId = textures.fireGlow,
+                r = glowR, g = glowG, b = glowB, a = if (seal.activated) 0.55f else 0.32f,
+                emR = glowR * em * 0.65f, emG = glowG * em * 0.65f, emB = glowB * em * 0.65f,
+                depthWrite = false,
+                additive = true
+            )
+            val shrineGlb = loadedGlbMeshes[shrineKey]
+            if (shrineGlb != null) {
+                drawGlbNormalized(
+                    mesh = shrineGlb,
+                    tx = sx, baseY = 0f, tz = sz,
+                    targetHeight = 3.15f,
+                    yawDeg = if (seal.activated) world.elapsedTime * 10f else 0f,
+                    r = 0.78f + glowR * 0.18f,
+                    g = 0.78f + glowG * 0.18f,
+                    b = 0.84f + glowB * 0.16f,
+                    emR = glowR * em * 0.25f,
+                    emG = glowG * em * 0.25f,
+                    emB = glowB * em * 0.25f,
+                    metallic = 0.38f, roughness = 0.48f,
+                    rimStrength = if (seal.activated) 0.88f else 0.52f,
+                    rimColor = sRim
+                )
+            } else {
+                drawMesh(mesh = cylMesh, tx = sx, ty = 0.12f, tz = sz, sx = 1.6f, sy = 0.24f, sz = 1.6f, r = 0.28f, g = 0.18f, b = 0.42f, emR = 0.4f * em, emG = 0.12f * em, emB = 0.9f * em)
+                drawMesh(mesh = boxMesh, tx = sx, ty = 1.35f + bob, tz = sz, sx = 0.46f, sy = 0.86f, sz = 0.46f, rotY = world.elapsedTime * 48f, r = 0.65f, g = 0.32f, b = 1.0f, emR = 0.72f * em, emG = 0.20f * em, emB = 1.25f * em)
+            }
         }
         world.cloakPedestalPosition?.let { altar ->
             val ax = altar.x * S
@@ -1637,6 +1695,8 @@ class ShadowWorld3DRenderer(
             EnemyArchetype.UNDEAD_SENTINEL -> Triple("grim_reaper", ICE_RIM, 2.08f)
             EnemyArchetype.STONE_GOLEM -> Triple("roman_legionary", GOLD_RIM, 2.38f)
             EnemyArchetype.FROST_KNIGHT -> Triple("dark_fantasy_knight", ICE_RIM, 2.14f)
+            EnemyArchetype.THREE_HEADED_HOUND -> Triple("three_headed_hound", CRIMSON_RIM, 1.56f)
+            EnemyArchetype.LICH_SORCERER -> Triple("lich_sorcerer", VIOLET_RIM, 2.28f)
             EnemyArchetype.ROYAL_CAPTAIN -> Triple("ancient_warrior", GOLD_RIM, 2.32f)
             else -> Triple("prison_guard_hd", MOON_RIM, 2.02f)
         }
@@ -2064,6 +2124,10 @@ class ShadowWorld3DRenderer(
             "female_sorceress" to "models/characters/enemies/dark_mage/model/female_sorceress.glb",
             "blind_stalker" to "models/characters/enemies/blind_stalker/model/blind_stalker.glb",
             "grim_reaper" to "models/characters/enemies/grim_reaper/model/grim_reaper.glb",
+            "three_headed_hound" to "models/characters/enemies/three_headed_hound/model/three_headed_hound.glb",
+            "mist_shrine" to "models/props/shrines/mist_shrine.glb",
+            "moon_shrine" to "models/props/shrines/moon_shrine.glb",
+            "root_shrine" to "models/props/shrines/root_shrine.glb",
             "brazier" to "models/props/brazier/model/brazier.glb",
             "iron_cage" to "models/props/iron_cage/model/iron_cage.glb",
             "knight_statue" to "models/props/knight_statue/model/knight_statue.glb",
@@ -2261,6 +2325,14 @@ class ShadowWorld3DRenderer(
             rim = GOLD_RIM
         )
     }
+
+    private data class ShrineVisual(
+        val glbKey: String,
+        val rimColor: FloatArray,
+        val r: Float,
+        val g: Float,
+        val b: Float
+    )
 
     companion object {
         private const val TAG = "ShadowWorld3D"

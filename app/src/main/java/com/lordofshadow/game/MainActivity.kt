@@ -93,10 +93,16 @@ class MainActivity : ComponentActivity() {
                     SfxEffect.SHADOW_EXPLOSION to R.raw.shadow_explosion,
                     SfxEffect.KEY_PICKUP to R.raw.key_pickup,
                     SfxEffect.LOCK_UNLOCK to R.raw.lock_unlock,
-                    SfxEffect.DOOR_IRON_OPEN to R.raw.door_iron_open,
-                    SfxEffect.DRAGON_ROAR to R.raw.dragon_roar
+                    SfxEffect.DOOR_IRON_OPEN to R.raw.opening_a_prison_door,
+                    SfxEffect.DRAGON_ROAR to R.raw.dragon_roar,
+                    SfxEffect.OWL_HOOT to R.raw.owl_ambience,
+                    SfxEffect.WOLF_HOWL to R.raw.wolf_sound
                 ),
-                fireLoopResId = R.raw.sound_of_fire
+                fireLoopResId = R.raw.sound_of_fire,
+                fountainLoopResId = R.raw.sound_of_a_fountain,
+                enemyFootstepsLoopResId = R.raw.enemy_footsteps,
+                windLoopResId = R.raw.sound_of_the_wind,
+                nightLoopResId = R.raw.voice_of_the_night
             )
         )
 
@@ -137,6 +143,9 @@ class MainActivity : ComponentActivity() {
                 onAudioCue = { cue -> dispatchAudio(cue) },
                 onDialogueDuckingChanged = { duck -> audioController.dialogueDucking = duck },
                 onFireProximityChanged = { intensity -> audioController.updateFireProximity(intensity) },
+                onFountainProximityChanged = { intensity -> audioController.updateFountainProximity(intensity) },
+                onEnemyFootstepsProximityChanged = { intensity -> audioController.updateEnemyFootstepsProximity(intensity) },
+                onWindNightAmbienceChanged = { wind, night -> audioController.updateWindNightAmbience(wind, night) },
                 backgroundContent = { bgModifier ->
                     Image(
                         painter = painterResource(id = R.drawable.img_main_menu_bg),
@@ -190,6 +199,8 @@ class MainActivity : ComponentActivity() {
                         "lilith" -> R.drawable.img_cutout_lilith
                         "seraphina" -> R.drawable.img_cutout_seraphina
                         "kael" -> R.drawable.img_cutout_kael
+                        "guard" -> R.drawable.img_cutout_prison_guard
+                        "narrator" -> R.drawable.img_cutout_echo_shadow
                         else -> null
                     }
                     if (resId != null) {
@@ -276,6 +287,8 @@ class MainActivity : ComponentActivity() {
             AudioCue.SFX_LOCK_UNLOCK -> audioController.playSfx(SfxEffect.LOCK_UNLOCK)
             AudioCue.SFX_DOOR_IRON_OPEN -> audioController.playSfx(SfxEffect.DOOR_IRON_OPEN)
             AudioCue.SFX_DRAGON_ROAR -> audioController.playSfx(SfxEffect.DRAGON_ROAR)
+            AudioCue.SFX_OWL_HOOT -> audioController.playSfx(SfxEffect.OWL_HOOT)
+            AudioCue.SFX_WOLF_HOWL -> audioController.playSfx(SfxEffect.WOLF_HOWL)
         }
     }
 

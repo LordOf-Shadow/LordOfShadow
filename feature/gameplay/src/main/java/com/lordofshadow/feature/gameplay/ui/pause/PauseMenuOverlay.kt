@@ -140,7 +140,10 @@ fun PauseMenuOverlay(
             .fillMaxSize()
             .background(
                 Brush.radialGradient(
-                    colors = listOf(GameColors.PauseScrimCenter, GameColors.PauseScrimEdge),
+                    colors = listOf(
+                        GameColors.PauseScrimCenter.copy(alpha = 0.56f),
+                        GameColors.PauseScrimEdge.copy(alpha = 0.72f)
+                    ),
                     radius = 1200f
                 )
             )
@@ -151,12 +154,12 @@ fun PauseMenuOverlay(
             modifier = Modifier
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 18.dp, vertical = 12.dp),
+                .padding(horizontal = 16.dp, vertical = 10.dp),
             contentAlignment = Alignment.Center
         ) {
             Box(
                 modifier = Modifier
-                    .widthIn(max = 396.dp)
+                    .widthIn(max = 312.dp)
                     .fillMaxWidth()
                     .graphicsLayer {
                         scaleX = cardScale
@@ -175,7 +178,7 @@ fun PauseMenuOverlay(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(start = 34.dp, end = 34.dp, top = 26.dp, bottom = 38.dp),
+                        .padding(start = 24.dp, end = 24.dp, top = 16.dp, bottom = 22.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     // Region plaque label sitting inside the top gothic arch crest
@@ -183,8 +186,8 @@ fun PauseMenuOverlay(
                         text = regionLabel,
                         style = MaterialTheme.typography.labelLarge.copy(
                             fontWeight = FontWeight.SemiBold,
-                            fontSize = 14.sp,
-                            letterSpacing = 0.6.sp,
+                            fontSize = 11.5.sp,
+                            letterSpacing = 0.5.sp,
                             shadow = androidx.compose.ui.graphics.Shadow(
                                 color = GameColors.PauseTitleShadow,
                                 offset = Offset(0f, 2f),
@@ -192,29 +195,29 @@ fun PauseMenuOverlay(
                             ),
                             textDirection = TextDirection.ContentOrRtl
                         ),
-                        color = GameColors.Ivory.copy(alpha = 0.92f),
+                        color = GameColors.Ivory.copy(alpha = 0.90f),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         textAlign = TextAlign.Center,
                         modifier = Modifier
-                            .offset(y = (-4).dp)
+                            .offset(y = (-2).dp)
                             .testTag("pause_region_label")
                     )
 
-                    Spacer(Modifier.height(14.dp))
+                    Spacer(Modifier.height(6.dp))
 
-                    // Bold luminous "إيقاف مؤقت" title
+                    // Compact luminous "إيقاف مؤقت" title
                     Text(
                         text = strings.paused,
                         style = MaterialTheme.typography.headlineMedium.copy(
                             fontWeight = FontWeight.Bold,
-                            fontSize = 30.sp,
-                            lineHeight = 36.sp,
-                            letterSpacing = 0.5.sp,
+                            fontSize = 22.sp,
+                            lineHeight = 26.sp,
+                            letterSpacing = 0.4.sp,
                             shadow = androidx.compose.ui.graphics.Shadow(
                                 color = GameColors.PauseTitleShadow,
-                                offset = Offset(0f, 4f),
-                                blurRadius = 12f
+                                offset = Offset(0f, 3f),
+                                blurRadius = 10f
                             ),
                             textDirection = TextDirection.ContentOrRtl
                         ),
@@ -225,23 +228,23 @@ fun PauseMenuOverlay(
                         modifier = Modifier.testTag("pause_title")
                     )
 
-                    Spacer(Modifier.height(6.dp))
+                    Spacer(Modifier.height(4.dp))
 
                     // Glowing violet diamond divider
                     Canvas(
                         modifier = Modifier
-                            .fillMaxWidth(0.86f)
-                            .height(18.dp)
+                            .fillMaxWidth(0.84f)
+                            .height(12.dp)
                     ) {
                         drawGlowingVioletDivider(activePulse)
                     }
 
-                    Spacer(Modifier.height(12.dp))
+                    Spacer(Modifier.height(8.dp))
 
-                    // 5 ornate pointed gothic ribbon buttons matching reference order & colors
+                    // Compact ornate pointed gothic ribbon buttons (48dp min touch height)
                     Column(
                         modifier = Modifier.fillMaxWidth(),
-                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         PauseRibbonButton(
@@ -355,7 +358,7 @@ private fun PauseRibbonButton(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = if (isPrimary) 0.dp else 4.dp)
-            .height(if (isPrimary) 54.dp else 50.dp)
+            .height(48.dp)
             .graphicsLayer {
                 scaleX = scale
                 scaleY = scale
@@ -375,7 +378,7 @@ private fun PauseRibbonButton(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(horizontal = if (isPrimary) 10.dp else 6.dp, vertical = 1.dp)
+                .padding(horizontal = if (isPrimary) 8.dp else 5.dp, vertical = 1.dp)
                 .clip(ribbonShape)
                 .clickable(
                     interactionSource = interactionSource,
@@ -390,7 +393,7 @@ private fun PauseRibbonButton(
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
-                        .padding(horizontal = 24.dp),
+                        .padding(horizontal = 18.dp),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
@@ -399,15 +402,15 @@ private fun PauseRibbonButton(
                         tint = iconTint,
                         modifier = Modifier
                             .align(Alignment.CenterStart)
-                            .offset(x = if (isPrimary) 6.dp else 10.dp)
-                            .size(if (isPrimary) 24.dp else 22.dp)
+                            .offset(x = if (isPrimary) 4.dp else 6.dp)
+                            .size(if (isPrimary) 20.dp else 18.dp)
                     )
                     Text(
                         text = label,
                         style = MaterialTheme.typography.titleMedium.copy(
                             fontWeight = if (isPrimary) FontWeight.Bold else FontWeight.SemiBold,
-                            fontSize = if (isPrimary) 19.sp else 17.sp,
-                            letterSpacing = 0.25.sp,
+                            fontSize = if (isPrimary) 15.sp else 14.sp,
+                            letterSpacing = 0.2.sp,
                             shadow = androidx.compose.ui.graphics.Shadow(
                                 color = if (isDanger) GameColors.PauseCrimsonBottom else GameColors.PauseTitleShadow,
                                 offset = Offset(0f, 2f),

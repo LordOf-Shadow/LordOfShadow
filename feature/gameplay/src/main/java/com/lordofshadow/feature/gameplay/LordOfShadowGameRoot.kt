@@ -103,6 +103,9 @@ fun LordOfShadowGameRoot(
     onAudioCue: (AudioCue) -> Unit,
     onDialogueDuckingChanged: (Boolean) -> Unit = {},
     onFireProximityChanged: (Float) -> Unit = {},
+    onFountainProximityChanged: (Float) -> Unit = {},
+    onEnemyFootstepsProximityChanged: (Float) -> Unit = {},
+    onWindNightAmbienceChanged: (Float, Float) -> Unit = { _, _ -> },
     backgroundContent: @Composable (Modifier) -> Unit = { Box(it.background(ShadowColors.Obsidian)) },
     emblemContent: @Composable () -> Unit,
     logoContent: (@Composable (Modifier) -> Unit)? = null,
@@ -169,6 +172,77 @@ fun LordOfShadowGameRoot(
             }
         } else 0f
         onFireProximityChanged(fireIntensity)
+
+        val fountainIntensity = if (world.screenMode == GameScreenMode.PLAYING || world.screenMode == GameScreenMode.AUTO_ESCAPE) {
+            var nearestF = Float.MAX_VALUE
+            for (prop in world.biomeProps) {
+                if (prop.kind == com.lordofshadow.game.gameplay.BiomePropKind.FOUNTAIN) {
+                    val dx = world.player.x - prop.x
+                    val dy = world.player.y - prop.y
+                    val d = kotlin.math.sqrt(dx * dx + dy * dy)
+                    if (d < nearestF) nearestF = d
+                }
+            }
+            if (nearestF == Float.MAX_VALUE) 0f else {
+                val n = (1f - (nearestF / 360f)).coerceIn(0f, 1f)
+                n * n
+            }
+        } else 0f
+        onFountainProximityChanged(fountainIntensity)
+
+        // Enemy footsteps: active ONLY while a living enemy near Adam is moving (patrolling/chasing/investigating)
+        val enemyStepIntensity = if (world.screenMode == GameScreenMode.PLAYING) {
+            var nearestMoving = Float.MAX_VALUE
+            for (g in world.guards) {
+                if (!g.alive) continue
+                val moving = g.alertState == com.lordofshadow.game.ai.AlertState.PATROL ||
+                    g.alertState == com.lordofshadow.game.ai.AlertState.CHASING ||
+                    g.alertState == com.lordofshadow.game.ai.AlertState.INVESTIGATING
+                if (!moving) continue
+                val dx = world.player.x - g.x
+                val dy = world.player.y - g.y
+                val d = kotlin.math.sqrt(dx * dx + dy * dy)
+                if (d < nearestMoving) nearestMoving = d
+            }
+            if (nearestMoving == Float.MAX_VALUE) 0f else {
+                val n = (1f - (nearestMoving / 340f)).coerceIn(0f, 1f)
+                n * n
+            }
+        } else 0f
+        onEnemyFootstepsProximityChanged(enemyStepIntensity)
+
+        // Subtle wind & night ambience after escaping prison or in outdoor/palace zones
+        val isPostEscapeOutdoor = world.region != GameRegion.CRYPT && world.region != GameRegion.DROWNED_MINES &&
+            (world.region != GameRegion.PRISON || world.gateOpened || world.player.x > 650f)
+        val activeEnv = world.screenMode == GameScreenMode.PLAYING && isPostEscapeOutdoor
+        onWindNightAmbienceChanged(
+            if (activeEnv) 0.55f else 0f,
+            if (activeEnv) 0.52f else 0f
+        )
+    }
+
+    // Strategic occasional Owl hoot in nighttime outdoor/courtyard scenes (NEVER looping continuously!)
+    LaunchedEffect(world.screenMode, world.region) {
+        if (world.screenMode == GameScreenMode.PLAYING &&
+            world.region in setOf(GameRegion.PRISON, GameRegion.SHROUDED_FOREST, GameRegion.ROYAL_SIEGE, GameRegion.CITY_OF_ASH)
+        ) {
+            while (true) {
+                kotlinx.coroutines.delay(18_500L)
+                if (world.screenMode == GameScreenMode.PLAYING && (world.region != GameRegion.PRISON || world.player.x > 620f)) {
+                    onAudioCue(AudioCue.SFX_OWL_HOOT)
+                }
+            }
+        }
+    }
+
+    // Strategic Wolf howl tension cue upon entering Royal Throne (Father Confrontation) or Shrouded Forest
+    LaunchedEffect(world.region, world.screenMode) {
+        if (world.screenMode == GameScreenMode.PLAYING &&
+            (world.region == GameRegion.ROYAL_THRONE || world.region == GameRegion.SHROUDED_FOREST)
+        ) {
+            kotlinx.coroutines.delay(1400L)
+            onAudioCue(AudioCue.SFX_WOLF_HOWL)
+        }
     }
 
     val startNewGameWithIntro: () -> Unit = {

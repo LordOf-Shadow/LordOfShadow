@@ -429,4 +429,53 @@ class UpgradeSystemsTest {
         val after = GameSimulation.step(walled, 0f, 0f, 0.1f, GameLanguage.EN)
         assertEquals("Enemy must not damage Adam through a solid wall", 100f, after.state.player.health, 0.01f)
     }
+
+    @Test
+    fun prisonGateAnimatesOpenSmoothlyAndTriggersDoorAudioOnce() {
+        val base = WorldBlueprint.buildPrison(null, GameLanguage.EN)
+        val gate = base.gatePosition!!
+        val readyToOpen = base.copy(
+            player = base.player.copy(x = gate.x - 24f, y = gate.y, hasKey = true),
+            guards = emptyList(),
+            bossDefeated = true
+        )
+        val unlocked = GameSimulation.triggerInteract(readyToOpen, GameLanguage.EN)
+        assertTrue(unlocked.state.gateOpened)
+        assertTrue(AudioCue.SFX_DOOR_IRON_OPEN in unlocked.events)
+        assertTrue("gateOpenProgress must start slightly ajar rather than instant jump", unlocked.state.gateOpenProgress in 0.01f..0.25f)
+
+        var cur = unlocked.state
+        repeat(45) {
+            cur = GameSimulation.step(cur, 0f, 0f, 0.05f, GameLanguage.EN).state
+        }
+        assertTrue("gateOpenProgress must smoothly reach open state", cur.gateOpenProgress > 0.95f)
+    }
+
+    @Test
+    fun dialoguePortraitsEnabledForPrisonGuardAndEchoOfShadow() {
+        assertTrue("GUARD must have cutout portrait enabled", CinematicSpeaker.GUARD.hasCutoutPortrait)
+        assertTrue("NARRATOR (Echo of Shadow) must have cutout portrait enabled", CinematicSpeaker.NARRATOR.hasCutoutPortrait)
+    }
+
+    @Test
+    fun shroudedForestContainsAllThreeNamedShrinesAndThreeHeadedHound() {
+        val forest = WorldBlueprint.buildRegion(GameRegion.SHROUDED_FOREST, null, GameLanguage.EN)
+        val names = forest.seals.map { it.name }
+        assertTrue("Root Shrine must exist in Shrouded Forest", names.any { "Root" in it })
+        assertTrue("Mist Shrine must exist in Shrouded Forest", names.any { "Mist" in it })
+        assertTrue("Moon Shrine must exist in Shrouded Forest", names.any { "Moon" in it })
+        assertTrue("Three-Headed Hound must patrol Shrouded Forest", forest.guards.any { it.archetype == EnemyArchetype.THREE_HEADED_HOUND })
+    }
+
+    @Test
+    fun royalThroneSpawnsDefensiveFormationAndEscalatedDarius() {
+        val throne = WorldBlueprint.buildRegion(GameRegion.ROYAL_THRONE, null, GameLanguage.EN)
+        val archetypes = throne.guards.map { it.archetype }.toSet()
+        assertTrue("ROYAL_THRONE must include Dark Fantasy Knight (FROST_KNIGHT)", EnemyArchetype.FROST_KNIGHT in archetypes)
+        assertTrue("ROYAL_THRONE must include Lich Undead Sorcerer", EnemyArchetype.LICH_SORCERER in archetypes)
+        assertTrue("ROYAL_THRONE must include Three-Headed Hound", EnemyArchetype.THREE_HEADED_HOUND in archetypes)
+        val darius = throne.guards.firstOrNull { it.archetype == EnemyArchetype.BOSS_DARIUS }
+        assertTrue("King Darius must guard the Royal Throne", darius != null)
+        assertTrue("Escalated King Darius HP must exceed previous 420f", (darius?.maxHealth ?: 0f) >= 550f)
+    }
 }

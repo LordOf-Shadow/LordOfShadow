@@ -393,7 +393,12 @@ object GameSimulation {
                                         isParry = true
                                     )
                                 } else if (p.invulnTimer <= 0f) {
-                                    hitDamage += if (phaseTwo) g.archetype.baseDamage * 1.25f else g.archetype.baseDamage
+                                    val phaseMult = when {
+                                        g.archetype == EnemyArchetype.BOSS_DARIUS && g.health < g.maxHealth * 0.25f -> 1.40f
+                                        phaseTwo -> 1.25f
+                                        else -> 1.0f
+                                    }
+                                    hitDamage += g.archetype.baseDamage * phaseMult
                                     events += AudioCue.SFX_SWORD_HIT
                                 }
                             }
@@ -402,7 +407,8 @@ object GameSimulation {
                     BossAttackPhase.STRIKE_CLEAVE -> {
                         if (bTimer <= 0f) {
                             bPhase = BossAttackPhase.RECOVER
-                            bTimer = if (phaseTwo) 0.85f else 1.25f
+                            val enraged = g.archetype == EnemyArchetype.BOSS_DARIUS && g.health < g.maxHealth * 0.25f
+                            bTimer = if (enraged) 0.62f else if (phaseTwo) 0.85f else 1.25f
                         }
                     }
                     BossAttackPhase.TELEGRAPH_SLAM -> {
@@ -750,10 +756,15 @@ object GameSimulation {
                 }
             }
 
+        val targetGateProgress = if (current.gateOpened) 1f else 0f
+        val nextGateProgress = current.gateOpenProgress + (targetGateProgress - current.gateOpenProgress) * (dt * 1.85f).coerceAtMost(1f)
+        val clampedGateProgress = if (kotlin.math.abs(targetGateProgress - nextGateProgress) < 0.005f) targetGateProgress else nextGateProgress.coerceIn(0f, 1f)
+
         val next = current.copy(
             screenMode = screenMode,
             player = p,
             guards = updatedGuards,
+            gateOpenProgress = clampedGateProgress,
             bossEncounterActive = bossActive,
             distractStonePosition = distractPos,
             afterimages = afterimages,
@@ -1294,6 +1305,7 @@ object GameSimulation {
                 p.hasKey -> {
                     val next = current.copy(
                         gateOpened = true,
+                        gateOpenProgress = 0.08f,
                         lockedGateBounds = null,
                         checkpointFlashTimer = 2.2f,
                         objectiveText = WorldBlueprint.regionObjective(
