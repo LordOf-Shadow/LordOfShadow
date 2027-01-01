@@ -1,0 +1,1394 @@
+MASTER GAME DEVELOPMENT, VISUAL OVERHAUL & ASSET CREATION PROMPT
+
+ALSTATH DEVE – DARK FANTASY RPG
+
+Developer: ALSTATH DEVE
+Producer, Game Designer & Graphics: MOHAMMED ALBAQER
+
+Project Type: 3D Dark Fantasy Action-Adventure RPG
+Target Platform: Android and supported platforms
+Asset Formats: GLB, GLTF, SVG, ICO, PNG, WebP
+Development Approach: Improve and expand the existing game without rebuilding it from scratch.
+
+---
+
+PART 1 — GENERAL DEVELOPMENT INSTRUCTIONS
+
+Perform a comprehensive improvement of the existing game, including:
+
+- Gameplay mechanics and mission progression.
+- Storytelling and cinematic dialogue.
+- Character models and animations.
+- Enemy AI and combat systems.
+- Weapons, shields, armor, and daggers.
+- 3D environments and castle architecture.
+- Game physics and collision detection.
+- Audio, music, and voice acting.
+- User interface and control customization.
+- GPU performance and Android optimization.
+- Game assets and visual identity.
+
+The objective is to transform the existing project into a polished, immersive, cinematic 3D Dark Fantasy RPG.
+
+Critical Development Rules
+
+1. Preserve the existing project architecture and working systems.
+2. Inspect all existing source files before making modifications.
+3. Do not rebuild the project from scratch.
+4. Do not delete existing story chapters, characters, or missions unless explicitly requested.
+5. Do not replace real functionality with visual placeholders.
+6. Preserve existing player progress and game data.
+7. Maintain compatibility with existing GLB models, textures, animations, audio, and scripts.
+8. Use reusable and modular code.
+9. Avoid unnecessary dependencies.
+10. Optimize for Android devices and different screen sizes.
+11. Create backups before major modifications.
+12. Test each implemented feature before proceeding.
+
+---
+
+PART 2 — STORY PROGRESSION & SAVE SYSTEM
+
+Implement a complete story progression and save system.
+
+Story Locking
+
+- Story chapters must remain locked until the required progression stage is reached.
+- Future missions must not be playable before unlocking.
+- Unlock chapters progressively after completing their required objectives.
+- Display locked missions using a visually distinct locked state.
+- Show completed, current, and upcoming missions clearly.
+- Prevent players from accessing future story content through unauthorized UI interactions.
+
+Automatic Save System
+
+Implement automatic saving for:
+
+- Current chapter.
+- Current mission.
+- Last checkpoint.
+- Player position when appropriate.
+- Player health and progression.
+- Completed objectives.
+- Collected coins.
+- Inventory.
+- Owned and equipped weapons.
+- Owned and equipped shields.
+- Unlocked items.
+- Story progression.
+
+Continue Game
+
+- Add a Continue Game button to the main menu.
+- Resume from the last valid checkpoint.
+- Restore the correct mission and objectives.
+- Prevent saved progression from resetting when the application closes.
+- Implement safe save handling to avoid corrupted progress.
+- Add a New Game option without accidentally overwriting an existing save.
+
+---
+
+PART 3 — CHARACTER DIALOGUE & VOICE AUDIO
+
+Improve all character dialogue and voice recordings.
+
+Audio Quality
+
+- Make dialogue loud, clear, natural, and professionally mixed.
+- Adam's voice must be clearly audible and prominent.
+- Maintain consistent voice volume across all characters.
+- Prevent background music from overpowering dialogue.
+- Apply suitable equalization, compression, and volume normalization.
+- Reduce unnecessary background noise.
+- Add subtle environmental reverb where appropriate.
+- Avoid clipping, distortion, and excessively loud audio.
+
+Voice Synchronization
+
+- Synchronize dialogue text with voice playback.
+- Match facial expressions and character animations to dialogue.
+- Prevent overlapping voice recordings.
+- Use actual audio playback completion events.
+- Support proper Arabic voice playback and text rendering.
+
+---
+
+PART 4 — CUSTOMIZABLE GAME CONTROLS & HUD
+
+Completely improve the mobile control system.
+
+Allow players to customize the in-game controls.
+
+Required Features
+
+- Move individual buttons freely.
+- Increase and decrease button sizes.
+- Adjust button transparency.
+- Enable or disable individual controls.
+- Save custom control layouts.
+- Restore default controls.
+- Support different screen resolutions.
+- Support different aspect ratios.
+- Prevent buttons from overlapping.
+- Maintain responsive positioning.
+
+HUD Customization Screen
+
+Create a dedicated control customization interface.
+
+The player should be able to:
+
+1. Enter HUD editing mode.
+2. Select a control button.
+3. Drag it to a new position.
+4. Resize it.
+5. Change transparency.
+6. Preview the new layout.
+7. Save or cancel changes.
+
+Ensure all controls remain functional after customization.
+
+---
+
+PART 5 — BACKGROUND MUSIC & DYNAMIC AUDIO SYSTEM
+
+A. Main Menu Music
+
+- Add dedicated cinematic background music to the main menu.
+- Start music automatically when entering the main menu.
+- Keep menu music separate from gameplay music.
+- Fade out menu music smoothly when gameplay begins.
+- Prevent multiple music tracks from playing simultaneously.
+
+B. Gameplay Music
+
+- Use atmospheric cinematic music.
+- Keep gameplay music at a moderate volume.
+- Ensure music does not overpower dialogue or combat.
+- Play music during designated gameplay sections.
+- Do not force continuous music throughout every mission.
+- Implement dynamic music transitions.
+- Use gradual fade-in and fade-out.
+- Stop designated music sections at appropriate gameplay events.
+- Introduce the next soundtrack gradually.
+- Allow combat music to become more intense during important encounters.
+
+C. Audio Mixing
+
+Use separate audio mixer groups for:
+
+- Dialogue.
+- Background music.
+- Combat.
+- Environmental sounds.
+- UI sounds.
+- Character movement.
+- Enemy sounds.
+
+Provide suitable volume settings for each group.
+
+D. Ending Music
+
+When the player completes the game:
+
+- Transition to the main musical theme.
+- Use a cinematic ending arrangement.
+- Play dedicated end credits music.
+- Fade out the ending soundtrack smoothly.
+
+---
+
+PART 6 — STORY & MISSION CONFIGURATION
+
+Review the current story and mission configuration.
+
+- Remove the Shadow Power gameplay system.
+- Remove unnecessary character-power mechanics that are no longer needed.
+- Remove related obsolete UI elements.
+- Remove obsolete mission references and unused gameplay dependencies.
+- Preserve essential story characters and narrative events.
+- Keep existing dialogue and story progression functional.
+- Update all related mission configurations.
+
+Important: Removing the Shadow Power gameplay system must not accidentally delete essential story characters or the Shadow Echo voice role if they are still used in the existing narrative.
+
+---
+
+PART 7 — ENVIRONMENTAL OBSTACLES & INTERACTIVE GAMEPLAY
+
+Expand the world with interactive environmental obstacles.
+
+Add New Obstacles
+
+- Flowing rivers.
+- Fire obstacles.
+- Lava and dangerous ground.
+- Jumpable platforms.
+- Broken bridges.
+- Rocks and barriers.
+- Environmental traps.
+- Elevated platforms.
+- Gaps between platforms.
+- Collapsing structures.
+- Ancient mechanisms.
+- Dangerous environmental zones.
+
+Gameplay Requirements
+
+- Allow the player to jump over appropriate obstacles.
+- Add accurate jumping and landing physics.
+- Introduce enemies near environmental obstacles.
+- Allow players to defeat enemies using the existing combat system.
+- Add environmental damage where appropriate.
+- Prevent characters from passing through solid objects.
+- Ensure realistic interactions between characters and obstacles.
+
+Shield GLB Improvements
+
+- Improve the existing shield model.
+- Create realistic metallic materials.
+- Add detailed surface textures.
+- Improve shield proportions.
+- Improve the equipping animation.
+- Add blocking and defensive animations.
+- Attach the shield correctly to the player's arm or hand.
+- Prevent clipping during combat and movement.
+- Support different shield models with different visual appearances.
+
+---
+
+PART 8 — GRAVESTONES & ENVIRONMENTAL OBJECTS
+
+Improve all gravestones and related environmental objects.
+
+- Reduce gravestone sizes.
+- Use colors inspired by the supplied reference images.
+- Improve materials and surface details.
+- Add variations between gravestone designs.
+- Maintain realistic proportions relative to the player.
+- Avoid oversized objects.
+- Prevent environmental objects from obstructing the camera or player movement.
+
+---
+
+PART 9 — LONGER MISSIONS & GAMEPLAY DURATION
+
+The game must not end too quickly.
+
+Expand the existing mission system with meaningful gameplay.
+
+Add
+
+- Additional mission objectives.
+- More enemy encounters.
+- Exploration sections.
+- Environmental puzzles.
+- Hidden areas.
+- Optional challenges.
+- Checkpoints.
+- Secret rewards.
+- Longer combat encounters.
+- Story-driven exploration.
+
+Difficulty Progression
+
+- Increase difficulty gradually.
+- Introduce stronger enemies in later missions.
+- Balance enemy health and damage.
+- Make each mission different.
+- Avoid unnecessary repetitive objectives.
+- Ensure each stage has meaningful progression.
+
+The story must develop gradually and provide a satisfying adventure experience.
+
+---
+
+PART 10 — ADVANCED ENEMY AI & COMBAT BEHAVIOR
+
+Completely improve enemy artificial intelligence.
+
+Enemies must actively pursue and attack the player.
+
+Enemy Detection
+
+- Detect the player within a configurable detection range.
+- Use suitable field-of-view and distance detection.
+- Detect nearby combat activity where appropriate.
+- Allow enemies to respond to the player's presence.
+
+Enemy Pursuit
+
+- Follow the player intelligently.
+- Use navigation and pathfinding.
+- Chase the player through suitable routes.
+- Allow enemies to approach from behind.
+- Prevent enemies from remaining inactive.
+- Prevent enemies from becoming stuck.
+- Recalculate paths when obstacles block movement.
+
+Enemy Combat
+
+- Attack when within the correct range.
+- Use appropriate attack animations.
+- Add attack cooldowns.
+- Add defensive behavior.
+- Add different attack patterns.
+- Implement hit reactions.
+- Add damage calculations.
+- Add death animations.
+- Add appropriate combat effects.
+- Improve weapon collision and hit detection.
+
+Enemy Variety
+
+Introduce different enemy types with distinct behaviors:
+
+- Basic sword guards.
+- Heavy armored guards.
+- Fast dagger attackers.
+- Shield-bearing enemies.
+- Axe warriors.
+- Elite royal soldiers.
+- Powerful stage bosses.
+
+Each enemy type must have appropriate animations, attack patterns, health, and combat difficulty.
+
+Enemies should feel aggressive, responsive, and intelligent.
+
+---
+
+PART 11 — COLLISION, WALL DETECTION & GPU OPTIMIZATION
+
+A. Collision Improvements
+
+- Prevent the player from entering walls.
+- Prevent characters from passing through solid objects.
+- Fix incorrect collision boundaries.
+- Improve wall detection.
+- Prevent characters from becoming stuck inside objects.
+- Improve weapon and shield collision.
+- Ensure collision meshes match visible geometry.
+- Improve movement around corners.
+- Prevent characters from passing through prison bars.
+- Fix incorrect collision during jumping and landing.
+- Prevent invisible barriers in open doorways.
+
+B. GPU & Rendering Optimization
+
+- Optimize GPU utilization.
+- Reduce unnecessary draw calls.
+- Improve rendering performance.
+- Optimize polygon counts.
+- Use Level of Detail (LOD).
+- Optimize shadows and lighting.
+- Improve texture memory management.
+- Optimize shaders and materials.
+- Use occlusion culling.
+- Reduce unnecessary real-time calculations.
+- Optimize particle effects.
+- Reduce memory allocations during gameplay.
+- Maintain stable frame rates.
+- Reduce overheating on Android devices.
+
+Do not sacrifice visual quality unnecessarily. Use performance profiling before and after changes.
+
+---
+
+PART 12 — STORY DIALOGUE SEQUENCING & SKIP RESTRICTIONS
+
+Implement a controlled cinematic dialogue sequence.
+
+Requirements
+
+- The player must not be able to skip important story dialogue.
+- Disable skip controls during designated story scenes.
+- Each dialogue line must finish its voice playback before the next line begins.
+- Automatically hide the current dialogue after its voice recording finishes.
+- Display the next dialogue immediately after the previous line completes.
+- Synchronize dialogue text, voice, and character animation.
+- Prevent audio overlap.
+- Preserve the exact story sequence.
+- Handle missing or failed audio files safely.
+
+Use audio playback completion events rather than arbitrary fixed delays.
+
+The system must also support scene transitions without interrupting important story dialogue.
+
+---
+
+PART 13 — AUTOMATIC GATE SYSTEM & ENVIRONMENTAL PUZZLES
+
+A. Automatic Gate Opening
+
+- Gates remain locked while required enemies are alive.
+- The player must defeat all required enemies.
+- Once all enemies are defeated, the gate opens automatically.
+- Do not display a manual gate-opening button.
+- Use a smooth gate-opening animation.
+- Remove physical collision barriers when the gate is fully open.
+- Prevent invisible walls from blocking the player.
+
+B. Automatic Gate Closing
+
+- Gates may close automatically after the player passes through.
+- Ensure the player is not trapped during closing.
+- Use appropriate collision timing.
+- Prevent the gate from closing through characters or objects.
+
+C. Environmental Puzzles
+
+Add puzzles such as:
+
+- Hidden switches.
+- Ancient symbols.
+- Pressure plates.
+- Locked mechanisms.
+- Movable objects.
+- Secret passages.
+- Puzzle doors.
+- Rotating mechanisms.
+- Hidden keys.
+
+Some gates should require solving puzzles rather than simply defeating enemies.
+
+---
+
+PART 14 — CINEMATIC ENDING & PROFESSIONAL END CREDITS
+
+Create a professional cinematic ending when the game is completed.
+
+Ending Sequence
+
+1. Play the final cinematic scene.
+2. Transition smoothly from gameplay.
+3. Introduce the main musical theme.
+4. Display a dark cinematic background.
+5. Start professional scrolling credits.
+6. Make credits appear from the bottom and move toward the top.
+7. Use elegant readable typography.
+8. Apply smooth fade-in and fade-out transitions.
+9. Display the final completion screen.
+
+END CREDITS – VOICE CAST
+
+Adam
+Fahad – Saudi Professional & Warm
+
+Shadow Echo
+Mansour – Saudi, Natural & Expressive
+
+Prison Guard
+Faisal Ali – Sharp and Confident
+
+Royal Heir Brother
+Sami – Saudi Narrator
+
+Lilith
+Lina – Saudi
+
+Darius
+Fahad Al-Rashidi
+
+Serafina
+Hala – Adult Female, Native Arabic
+
+PRODUCTION CREDITS
+
+Developer
+ALSTATH DEVE
+
+Producer, Game Designer & Graphics
+MOHAMMED ALBAQER
+
+Credits Presentation
+
+- Present character names and voice performers in an organized sequence.
+- Separate production roles from voice cast.
+- Use cinematic scrolling animations.
+- Use appropriate spacing and alignment.
+- Keep the typography readable on mobile devices.
+- Do not overcrowd the screen.
+
+After the credits finish, display the final game completion screen.
+
+---
+
+PART 15 — ENEMY QUANTITY, COMBAT PHYSICS & CASTLE ENVIRONMENT
+
+A. Enemy Improvements
+
+- Increase enemy quantity in appropriate mission sections.
+- Introduce different enemy classes.
+- Improve enemy attack animations.
+- Improve combat responsiveness.
+- Improve movement and reactions.
+- Improve hit detection.
+- Improve attack timing.
+- Add coordinated enemy encounters.
+- Balance difficulty according to mission progression.
+
+Avoid spawning too many enemies simultaneously if it causes performance problems.
+
+B. Game Physics
+
+Improve:
+
+- Character movement.
+- Jumping and landing.
+- Weapon collision.
+- Shield blocking.
+- Enemy knockback.
+- Hit reactions.
+- Environmental interactions.
+- Combat contact.
+- Character movement around objects.
+
+C. Royal Castle Environment
+
+Improve the castle architecture.
+
+- Create a detailed royal fortress.
+- Improve walls and towers.
+- Improve gates and corridors.
+- Improve prison areas.
+- Add realistic architectural proportions.
+- Improve materials and lighting.
+- Improve geometric quality.
+- Optimize meshes and triangle counts.
+
+The castle must have a consistent Dark Fantasy royal identity.
+
+D. Professional Prisoner GLB Character
+
+Create or improve a professional 3D GLB prisoner character.
+
+Appearance
+
+- The prisoner must sit inside the prison cell.
+- Use a believable seated pose.
+- Add detailed clothing and realistic materials.
+- Add appropriate facial expressions.
+- Ensure the model fits the cell proportions.
+
+Animation
+
+- Add subtle idle movement.
+- Make the prisoner occasionally attempt to strike or shake the prison bars.
+- Add realistic arm and body movement.
+- Add appropriate reactions and facial expressions.
+
+Collision
+
+- The prisoner must remain physically inside the cell.
+- The prisoner must never pass through the bars.
+- The player must not enter the prisoner's physical space through the bars.
+- Use accurate collision meshes for the prisoner and bars.
+- Prevent animation clipping.
+- Ensure the prisoner cannot be rescued or moved through the cell barriers.
+
+---
+
+PART 16 — COIN COLLECTION & STAGE-BASED REWARDS
+
+Improve the currency collection system.
+
+Requirements
+
+- Distribute coins according to individual stages.
+- Give every stage its own reward configuration.
+- Balance rewards according to difficulty.
+- Add collectible coins throughout the environment.
+- Add collection animations.
+- Update currency immediately after collection.
+- Save collected currency.
+- Prevent duplicate rewards from completed objectives unless explicitly configured.
+- Synchronize the currency system with the royal shop.
+
+Ensure that coins collected in one mission are correctly preserved when moving to another mission.
+
+---
+
+PART 17 — GLOBAL GRAPHICS & GEOMETRY IMPROVEMENTS
+
+Perform a comprehensive visual quality review.
+
+- Improve all 3D models.
+- Improve mesh topology.
+- Fix incorrect triangles.
+- Fix mesh intersections.
+- Improve normals and surface shading.
+- Improve PBR materials.
+- Improve lighting and shadows.
+- Improve texture quality.
+- Improve environmental details.
+- Maintain realistic proportions.
+- Remove unnecessary geometry.
+- Optimize polygon counts.
+- Improve animations.
+- Improve transitions.
+- Maintain a consistent visual identity.
+
+Use the supplied screenshots as visual references for the existing game's color palette and artistic direction.
+
+---
+
+PART 18 — ROYAL WEAPONS, ARMOR & EQUIPMENT ASSET LIBRARY
+
+Create a complete professional game asset library for all weapons and equipment.
+
+The library must contain original designs, not merely recolored versions of existing generic icons.
+
+Artistic Direction
+
+Use a consistent Dark Fantasy Royal identity:
+
+- Dark purple.
+- Black.
+- Metallic gold.
+- Silver.
+- Dark steel.
+- Magical purple glow.
+- Subtle red and blue accents where appropriate.
+
+All assets must look like genuine equipment from a high-quality medieval fantasy RPG.
+
+18.1 SWORDS – السيوف
+
+Create a separate original design for each sword.
+
+1. Prisoner's Iron Blade – نصل السجين الحديدي
+
+- Old and heavy iron sword.
+- Dark iron blade.
+- Scratches and signs of use.
+- Rough metal texture.
+- Prison-inspired handle design.
+- Realistic worn appearance.
+
+2. Black Steel Sword – سيف الفولاذ الأسود
+
+- Dark polished metallic blade.
+- Sharp silver edges.
+- Royal decorated handle.
+- Detailed metallic craftsmanship.
+- Elegant but intimidating design.
+
+3. Shadow Sword – سيف الظلام
+
+- Black and deep purple blade.
+- Subtle magical purple energy.
+- Glowing runic engravings.
+- Dark fantasy design.
+- Controlled magical particles.
+
+4. Dragon Sword – سيف التنين
+
+- Design inspired by dragon teeth and claws.
+- Red and black blade.
+- Dragon engravings on the handle.
+- Fire-inspired glow.
+- Distinctive legendary appearance.
+
+Every sword must have its own silhouette, proportions, handle, blade shape, materials, and visual identity.
+
+18.2 SHIELDS – الدروع
+
+Create these original shield designs:
+
+1. Royal Guardian Shield – درع الحارس الملكي.
+2. Black Steel Shield – درع الفولاذ الأسود.
+3. Fire Dragon Shield – درع التنين الناري.
+4. Purple Shadow Shield – درع الظلال البنفسجية.
+5. Legendary Knight Shield – درع الفارس الأسطوري.
+6. King's Castle Shield – درع قلعة الملوك.
+7. Throne Guardian Shield – درع حارس العرش.
+8. Ancient Spirit Shield – درع الروح القديمة.
+
+Shield Design Requirements
+
+- Circular, triangular, and rectangular silhouettes.
+- Metallic borders.
+- Gold or silver decorations.
+- Royal symbols.
+- Dragon and lion engravings.
+- Realistic scratches and wear.
+- Detailed back-side handles and straps.
+- Proper dimensions for character attachment.
+- Distinctive designs rather than repeated templates.
+
+18.3 ARMOR – الدروع الواقية
+
+Create a separate armor collection:
+
+1. Royal Guard Armor – درع الحرس الملكي.
+2. Black Steel Armor – الدرع الفولاذي الأسود.
+3. Dragon Knight Armor – درع فارس التنين.
+4. Shadow Knight Armor – درع فارس الظلال.
+5. Ancient King's Armor – درع الملك القديم.
+6. Silver Fortress Armor – درع الحصن الفضي.
+7. Cursed Warrior Armor – درع المحارب الملعون.
+8. Imperial Armor – الدرع الإمبراطوري.
+
+Armor models must include appropriate chest, shoulder, arm, and leg components according to the existing equipment system.
+
+18.4 DAGGERS – الخناجر
+
+Create a dedicated dagger collection.
+
+Original Designs
+
+1. Silent Shadow Dagger – خنجر الظل الصامت.
+2. Serpent Fang Dagger – خنجر أنياب الأفعى.
+3. Royal Blood Dagger – خنجر الدم الملكي.
+4. Black Dragon Dagger – خنجر التنين الأسود.
+5. Purple Moon Dagger – خنجر القمر البنفسجي.
+6. King Slayer Dagger – خنجر قاتل الملوك.
+7. Cursed Spirit Dagger – خنجر الروح الملعونة.
+8. Blue Steel Dagger – خنجر الفولاذ الأزرق.
+
+Dagger Requirements
+
+- Short and distinctive blades.
+- Unique handle shapes.
+- Metallic ornaments.
+- Magical gemstones where appropriate.
+- Distinctive visual effects according to rarity.
+- Realistic blade thickness.
+- Proper hand grip positioning.
+- Independent dagger silhouettes.
+
+Do not simply create miniature versions of existing swords.
+
+18.5 AXES – الفؤوس
+
+Add a dedicated axe collection:
+
+1. Iron Executioner Axe – فأس الجلاد الحديدي.
+2. Black Steel War Axe – فأس الحرب الفولاذي الأسود.
+3. Dragon Fury Axe – فأس غضب التنين.
+4. Royal King's Axe – فأس الملك الملكي.
+5. Shadow Cleaver Axe – فأس شق الظلال.
+6. Ancient Battle Axe – فأس المعركة القديم.
+
+Each axe must have a unique blade design, handle, weight appearance, and material finish.
+
+---
+
+PART 19 — SVG, ICO & ICON DESIGN SYSTEM
+
+Create an independent professional icon for every sword, shield, armor item, dagger, and axe.
+
+SVG REQUIREMENTS
+
+- Genuine vector graphics.
+- Transparent background.
+- Clean and organized paths.
+- Scalable without losing quality.
+- Metallic gradients.
+- Consistent visual proportions.
+- Clear silhouettes at small sizes.
+- No unnecessary square backgrounds.
+- No generic Unicode symbols or emoji.
+- No repeated generic sword icons.
+
+Icons should be optimized for the existing shop interface.
+
+ICO REQUIREMENTS
+
+Create ICO files for assets that require application or operating-system icon usage.
+
+Support appropriate resolutions:
+
+- 16 × 16.
+- 32 × 32.
+- 48 × 48.
+- 256 × 256.
+
+Preserve transparency and clarity.
+
+Do not use ICO as the primary in-game asset format when SVG, PNG, or WebP is more appropriate.
+
+---
+
+PART 20 — PROFESSIONAL GLB 3D MODELS
+
+Create a separate real 3D GLB model for every weapon, shield, and armor item.
+
+Technical Requirements
+
+- Genuine 3D geometry, not flat images.
+- PBR materials.
+- Balanced metallic and roughness values.
+- Detailed metal, leather, and gemstone materials.
+- Proper UV mapping.
+- Correct normals.
+- Clean topology.
+- Optimized polygon counts.
+- Consistent scale.
+- Correct origin and pivot.
+- Proper attachment points.
+- No broken geometry.
+- No inverted faces.
+- No unnecessary hidden meshes.
+- Support rotation and inspection in the game shop.
+
+Performance
+
+Create suitable versions when needed:
+
+- High-detail source model.
+- Medium-detail game model.
+- Low-detail LOD model.
+
+Optimize textures and geometry for Android.
+
+Animation Compatibility
+
+Prepare weapon models for:
+
+- Equipping.
+- Unequipping.
+- Attacking.
+- Blocking.
+- Idle display.
+- 360-degree shop inspection.
+
+Do not create unnecessary animations for static equipment unless required.
+
+---
+
+PART 21 — PNG & WEBP PREVIEW IMAGE GENERATION
+
+Create an independent preview image for every item.
+
+Image Requirements
+
+- High-resolution PNG.
+- Optimized WebP version.
+- Transparent background for standalone inventory icons.
+- Cinematic product lighting for shop previews.
+- Complete object visible without cropping.
+- 3/4 viewing angle for 3D-inspired previews.
+- Realistic material details.
+- Subtle shadows where appropriate.
+- No text or numbers embedded in the artwork.
+- No duplicate designs.
+
+Use a consistent presentation style across all weapons and equipment.
+
+---
+
+PART 22 — ITEM RARITY & VISUAL COLOR SYSTEM
+
+Implement a unified rarity system.
+
+Rarity| Color
+Common| Metallic Gray
+Uncommon| Green
+Rare| Blue
+Epic| Purple
+Legendary| Gold
+Royal| Royal Red and Gold
+
+Rarity Rules
+
+- Rarity colors should appear in the item card border and visual effects.
+- Do not randomly recolor the actual weapon design.
+- Legendary items may have subtle glow effects.
+- Royal items may have premium gold and red visual accents.
+- Avoid excessive glow that reduces image clarity.
+
+---
+
+PART 23 — ROYAL WEAPON SHOP UI/UX REDESIGN
+
+Improve the existing Royal Weapons Shop while preserving its functionality.
+
+Main Interface
+
+Create organized categories:
+
+1. Swords.
+2. Axes.
+3. Daggers.
+4. Shields.
+5. Armor.
+6. Legendary Equipment.
+7. Special Items.
+8. Potions and Consumables.
+
+Preserve existing valid categories and connect them to the correct item data.
+
+Shop Layout
+
+- Improve the Arabic right-to-left layout.
+- Use consistent item cards.
+- Standardize preview image sizes.
+- Improve category navigation.
+- Improve scrolling behavior.
+- Prevent overlapping content.
+- Improve spacing and typography.
+- Support Android screen sizes.
+- Maintain the existing dark purple and gold identity.
+
+Item Cards
+
+Display:
+
+- Item name.
+- Rarity.
+- Price.
+- Damage.
+- Defense.
+- Special attributes.
+- Ownership status.
+- Equipped status.
+- Locked status.
+
+Item Preview
+
+When selecting an item:
+
+- Display its full 3D GLB model.
+- Allow 360-degree rotation.
+- Allow zooming in and out.
+- Show item statistics.
+- Display purchase or equip options.
+- Show a clear ownership state.
+- Use subtle animations for legendary and royal equipment.
+
+Functional Integration
+
+- Preserve the existing purchase system.
+- Connect items to existing currency.
+- Ensure purchased items appear in inventory.
+- Ensure equipped weapons are used by the character.
+- Ensure shield and armor equipment updates character appearance where supported.
+- Prevent duplicate purchases.
+- Save inventory correctly.
+
+---
+
+PART 24 — GAME ASSET LIBRARY & FOLDER STRUCTURE
+
+Organize all assets into a clear reusable structure.
+
+Assets/
+│
+├── Weapons/
+│   ├── Swords/
+│   ├── Daggers/
+│   └── Axes/
+│
+├── Shields/
+│
+├── Armor/
+│
+├── Icons/
+│   ├── SVG/
+│   ├── ICO/
+│   ├── PNG/
+│   └── WebP/
+│
+├── Models/
+│   └── GLB/
+│
+├── Textures/
+│
+├── Materials/
+│
+├── Animations/
+│
+├── Previews/
+│
+└── Documentation/
+
+Naming Convention
+
+Use clear and consistent English file names.
+
+Examples:
+
+prisoner_iron_blade.svg
+prisoner_iron_blade.glb
+prisoner_iron_blade.png
+
+black_steel_sword.svg
+black_steel_sword.glb
+black_steel_sword.webp
+
+shadow_sword.glb
+dragon_sword.glb
+
+royal_guard_shield.svg
+royal_guard_shield.glb
+
+silent_shadow_dagger.glb
+dragon_fury_axe.glb
+royal_guard_armor.glb
+
+Maintain a centralized item database linking:
+
+- Item ID.
+- Display name.
+- Description.
+- Category.
+- Rarity.
+- Price.
+- Damage.
+- Defense.
+- SVG icon path.
+- Preview image path.
+- GLB model path.
+- Animation references.
+- Ownership and equipment state.
+
+Use stable IDs so that adding new assets does not break existing inventory or saved progress.
+
+---
+
+PART 25 — GITHUB OPEN-SOURCE LIBRARIES & DEVELOPMENT TOOLS
+
+Use appropriate open-source GitHub libraries to improve the existing project.
+
+Do not blindly install every library.
+
+First inspect the actual game engine, programming language, project version, architecture, and existing dependencies.
+
+Only integrate libraries that are compatible with the current project.
+
+25.1 GLB / GLTF MODEL IMPORTING
+
+UnityGLTF
+
+Repository:
+https://github.com/KhronosGroup/UnityGLTF
+
+Purpose:
+
+- Import GLB and GLTF models.
+- Export GLB and GLTF models.
+- Support animation and skinned meshes.
+- Handle supported PBR materials.
+- Support model asset pipelines.
+
+Use only if the project uses Unity and the library is compatible with the project's version.
+
+glTFast
+
+Repository:
+https://github.com/atteneder/glTFast
+
+Evaluate as an alternative for efficient GLTF/GLB loading in Unity.
+
+Do not install multiple importers unnecessarily. Benchmark them using the actual game assets before choosing.
+
+25.2 ADVANCED ENEMY AI
+
+GOAP for Unity
+
+Repository:
+https://github.com/crashkonijn/GOAP
+
+Purpose:
+
+- Goal-oriented enemy decision-making.
+- Intelligent pursuit.
+- Combat planning.
+- Enemy action selection.
+- Multi-threaded planning support.
+- AI debugging and visualization.
+
+Use it to develop more intelligent enemy behavior when compatible with the project.
+
+ReGoap
+
+Repository:
+https://github.com/luxkun/ReGoap
+
+Evaluate as an alternative GOAP solution for C# projects with Unity or Godot adapters.
+
+Do not integrate both GOAP systems into the same enemy AI without a clear technical reason.
+
+25.3 STORY DIALOGUE MANAGEMENT
+
+Ibralogue
+
+Repository:
+https://github.com/Ibralogue/Ibralogue
+
+Purpose:
+
+- Dialogue management.
+- Branching conversations.
+- Dialogue conditions.
+- Runtime variables.
+- Localization.
+- Audio and portrait integration.
+
+Use it only if compatible with the existing engine and dialogue architecture.
+
+The dialogue system must still follow the custom non-skippable story sequence and audio completion requirements.
+
+25.4 GAME DEVELOPMENT FRAMEWORK REFERENCE
+
+CommonCore
+
+Repository:
+https://github.com/XCVG/commoncore
+
+Evaluate its reusable concepts for:
+
+- RPG mechanics.
+- Inventory.
+- Quests.
+- Save and load.
+- NPC behavior.
+- Player controllers.
+- Input systems.
+- Dialogue.
+- Game state management.
+
+Use it as a technical reference or selectively reuse compatible components.
+
+Do not replace the existing game architecture with an entire framework.
+
+25.5 ENGINE-SPECIFIC ALTERNATIVES
+
+If the existing project uses Godot:
+
+Godot Dialogue Manager
+
+https://github.com/nathanhoad/godot_dialogue_manager
+
+Evaluate suitable native Godot systems for navigation, character physics, animation, and audio.
+
+If the existing project uses Three.js:
+
+Three.js
+
+https://github.com/mrdoob/three.js
+
+Evaluate:
+
+- GLTFLoader.
+- AnimationMixer.
+- WebGLRenderer.
+- InstancedMesh.
+- Appropriate collision and navigation integrations.
+
+Do not use Unity packages in a Three.js or Godot project.
+
+25.6 OTHER REQUIRED DEVELOPMENT CAPABILITIES
+
+Use appropriate existing engine tools or compatible open-source libraries for:
+
+Animation
+
+- Animation state machines.
+- Character animation blending.
+- Inverse kinematics.
+- Weapon attachment.
+- Shield blocking.
+
+Physics
+
+- Collision detection.
+- Character controllers.
+- Jumping and landing.
+- Weapon hit detection.
+- Environmental interactions.
+
+Navigation
+
+- NavMesh or equivalent navigation.
+- Pathfinding.
+- Obstacle avoidance.
+- Enemy pursuit.
+
+Audio
+
+- Audio mixer groups.
+- Dialogue synchronization.
+- Music transitions.
+- Audio pooling.
+- Spatial audio.
+
+Rendering
+
+- LOD.
+- Occlusion culling.
+- Texture compression.
+- Shader optimization.
+- GPU profiling.
+
+Data
+
+- Save and load.
+- Inventory serialization.
+- Mission progression.
+- Currency persistence.
+
+25.7 GITHUB SECURITY & LICENSE REQUIREMENTS
+
+Before using any repository:
+
+1. Read its README and documentation.
+2. Verify the official repository.
+3. Check supported engine versions.
+4. Inspect recent releases and maintenance.
+5. Review its license.
+6. Confirm commercial-use permissions.
+7. Inspect dependencies.
+8. Check known issues and security risks.
+9. Test Android compatibility.
+10. Use a specific stable release or commit where appropriate.
+
+Do not use abandoned or incompatible libraries in production.
+
+Maintain a dependency document containing the library name, repository, version, license, purpose, and integration status.
+
+---
+
+PART 26 — FINAL QUALITY ASSURANCE & TESTING
+
+Before declaring the development complete, perform comprehensive testing.
+
+Story & Progression
+
+- Story locking and unlocking.
+- Mission progression.
+- Automatic save.
+- Continue Game.
+- Checkpoint restoration.
+- Completed mission persistence.
+
+Audio
+
+- Dialogue volume.
+- Voice synchronization.
+- Dialogue sequence.
+- Main menu music.
+- Gameplay music.
+- Music fade-in and fade-out.
+- Ending music.
+
+Controls
+
+- Button movement.
+- Button resizing.
+- Transparency.
+- Layout saving.
+- Default layout restoration.
+- Android screen compatibility.
+
+Combat
+
+- Enemy detection.
+- Enemy pursuit.
+- Enemy attack behavior.
+- Hit detection.
+- Weapon damage.
+- Shield blocking.
+- Enemy death animations.
+- Combat physics.
+
+Environment
+
+- Jumping and landing.
+- Fire and river obstacles.
+- Collision.
+- Wall detection.
+- Castle navigation.
+- Prisoner collision.
+- Gate opening and closing.
+- Environmental puzzles.
+
+Equipment & Shop
+
+- Sword GLB loading.
+- Dagger GLB loading.
+- Axe GLB loading.
+- Shield GLB loading.
+- Armor assets.
+- SVG icons.
+- ICO files.
+- PNG and WebP previews.
+- Item purchasing.
+- Item equipping.
+- Currency updates.
+- Inventory saving.
+
+Performance
+
+- GPU utilization.
+- CPU usage.
+- Memory consumption.
+- Rendering performance.
+- Draw calls.
+- Loading times.
+- Android thermal behavior.
+- Frame-rate stability.
+
+Ending
+
+- Final cinematic.
+- Ending soundtrack.
+- Voice cast credits.
+- Production credits.
+- Scrolling animation.
+- Final completion screen.
+
+Do not mark a feature as completed until it has been implemented and tested.
+
+---
+
+PART 27 — FINAL DEVELOPMENT DELIVERABLES
+
+At the end of development, provide:
+
+1. Updated project source files.
+2. Improved gameplay systems.
+3. Updated character and enemy AI.
+4. Improved GLB models.
+5. New weapons and equipment assets.
+6. SVG icons.
+7. ICO files where required.
+8. PNG and WebP previews.
+9. Updated shop interface.
+10. Improved audio and dialogue systems.
+11. Improved castle and environmental assets.
+12. Updated save system.
+13. GitHub dependency and license documentation.
+14. Testing report.
+15. Performance comparison.
+16. List of modified and newly created files.
+
+Do not claim that assets or features were created if they are only planned or represented by placeholders.
+
+---
+
+FINAL DEVELOPMENT OBJECTIVE
+
+Deliver a professional, immersive, cinematic 3D Dark Fantasy RPG with:
+
+- Deep and engaging storytelling.
+- High-quality Arabic voice acting.
+- Intelligent and aggressive enemies.
+- Realistic sword combat and physics.
+- Beautiful royal castle environments.
+- Professional prisoner and character GLB models.
+- Unique swords, daggers, axes, shields, and armor.
+- A complete professional asset library.
+- High-quality SVG, ICO, PNG, WebP, and GLB files.
+- A redesigned royal weapons shop.
+- Longer and more engaging missions.
+- Dynamic cinematic music.
+- Professional ending credits.
+- Optimized GPU and Android performance.
+- Stable saving and mission progression.
+
+The result must be a real, playable, fully integrated game improvement — not merely a visual redesign or a collection of demonstration assets.
+
+ALSTATH DEVE – PROFESSIONAL GAME DEVELOPMENT
+PRODUCER, GAME DESIGNER & GRAPHICS: MOHAMMED ALBAQER

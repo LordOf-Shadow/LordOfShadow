@@ -93,6 +93,7 @@ fun PauseMenuOverlay(
     onResume: () -> Unit,
     onOpenCodex: () -> Unit,
     onOpenShop: (() -> Unit)? = null,
+    onOpenHudEditor: (() -> Unit)? = null,
     onOpenSettings: () -> Unit,
     onRestart: () -> Unit,
     onMainMenu: () -> Unit
@@ -271,6 +272,16 @@ fun PauseMenuOverlay(
                                 pulse = activePulse,
                                 testTag = "pause_shop_button",
                                 onClick = onOpenShop
+                            )
+                        }
+                        if (onOpenHudEditor != null) {
+                            PauseRibbonButton(
+                                label = if (language == GameLanguage.AR) "تخصيص الأزرار" else "Customize HUD",
+                                iconRes = R.drawable.ic_set_joystick,
+                                variant = PauseButtonVariant.SECONDARY_VIOLET,
+                                pulse = activePulse,
+                                testTag = "pause_hud_editor_button",
+                                onClick = onOpenHudEditor
                             )
                         }
                         PauseRibbonButton(

@@ -194,7 +194,7 @@ class MainActivity : ComponentActivity() {
                 },
                 onAudioCue = { cue -> dispatchAudio(cue) },
                 onDialogueDuckingChanged = { duck -> audioController.dialogueDucking = duck },
-                onPlayVoiceLine = { voiceId -> audioController.playVoiceLine(voiceId) },
+                onPlayVoiceLine = { voiceId, onCompleted -> audioController.playVoiceLine(voiceId, onCompleted) },
                 onStopVoiceLine = { audioController.stopVoiceLine() },
                 onFireProximityChanged = { intensity -> audioController.updateFireProximity(intensity) },
                 onFountainProximityChanged = { intensity -> audioController.updateFountainProximity(intensity) },
@@ -314,7 +314,7 @@ class MainActivity : ComponentActivity() {
             AudioCue.CRYPT_MUSIC -> audioController.playMusic(MusicTrack.CRYPT, MusicPriority.EXPLORATION)
             AudioCue.CLOAK_REVEAL_MUSIC -> audioController.playMusic(MusicTrack.CLOAK_REVEAL, MusicPriority.CINEMATIC)
             AudioCue.RESTORE_EXPLORATION_MUSIC -> audioController.restoreExplorationMusic()
-            AudioCue.STOP_MUSIC -> audioController.stopMusic()
+            AudioCue.STOP_MUSIC -> audioController.stopMusic(fadeOutMs = 550L)
 
             AudioCue.AMBIENT_PRISON_DRONE -> audioController.playAmbient(AmbientTrack.PRISON_DRONE)
             AudioCue.AMBIENT_RAIN_STORM -> audioController.playAmbient(AmbientTrack.RAIN_STORM)

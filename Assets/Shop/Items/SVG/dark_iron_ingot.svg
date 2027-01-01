@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+<defs>
+  <linearGradient id="blade_dark_iron_ingot" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#687082"/>
+    <stop offset="48%" stop-color="#525866"/>
+    <stop offset="100%" stop-color="#2F333B"/>
+  </linearGradient>
+  <radialGradient id="aura_dark_iron_ingot" cx="50%" cy="50%" r="50%">
+    <stop offset="0%" stop-color="#9CA3AF" stop-opacity="0.52"/>
+    <stop offset="60%" stop-color="#9CA3AF" stop-opacity="0.22"/>
+    <stop offset="100%" stop-color="#9CA3AF" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="trim_dark_iron_ingot" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#9CA3AF"/>
+    <stop offset="100%" stop-color="#2B2F38"/>
+  </linearGradient>
+</defs>
+<circle cx="128" cy="128" r="102" fill="url(#aura_dark_iron_ingot)"/>
+<polygon points="62,158 92,98 188,98 202,158" fill="url(#blade_dark_iron_ingot)" stroke="#9CA3AF" stroke-width="4"/><polygon points="62,158 92,98 114,126 84,186" fill="#3B3F49"/><polygon points="62,158 202,158 182,188 84,188" fill="#2D3038" stroke="#9CA3AF" stroke-width="3"/><line x1="108" y1="126" x2="174" y2="126" stroke="#9CA3AF" stroke-width="3.5"/>
+</svg>

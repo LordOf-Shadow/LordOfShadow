@@ -270,6 +270,7 @@ fun AudioSettingsTab(
 fun ControlsSettingsTab(
     settings: GameSettings,
     copy: SettingsCopy,
+    onOpenHudEditor: (() -> Unit)? = null,
     onUpdate: (GameSettings) -> Unit
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -279,8 +280,42 @@ fun ControlsSettingsTab(
                 copy = copy,
                 onOffsetsChanged = { onUpdate(settings.copy(hudLayoutOffsets = it)) }
             )
+            if (onOpenHudEditor != null) {
+                OutlinedButton(
+                    onClick = onOpenHudEditor,
+                    border = BorderStroke(1.2.dp, GameColors.VioletBright.copy(alpha = 0.78f)),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(48.dp)
+                        .testTag("open_fullscreen_hud_editor_button")
+                ) {
+                    Icon(
+                        painter = painterResource(id = R.drawable.ic_set_gamepad),
+                        contentDescription = null,
+                        tint = GameColors.VioletBright,
+                        modifier = Modifier.size(16.dp)
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    Text(
+                        text = if (settings.language == GameLanguage.AR) "تخصيص الأزرار بملء الشاشة" else "Full-Screen Live HUD Editor",
+                        color = GameColors.Ivory,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                }
+            }
             OutlinedButton(
-                onClick = { onUpdate(settings.copy(hudLayoutOffsets = "", hudButtonScale = 1f, hudButtonOpacity = 0.92f, joystickSize = 1f, joystickSensitivity = 1f)) },
+                onClick = {
+                    onUpdate(
+                        settings.copy(
+                            hudLayoutOffsets = "",
+                            hudControlOverrides = "",
+                            hudButtonScale = 1f,
+                            hudButtonOpacity = 0.92f,
+                            joystickSize = 1f,
+                            joystickSensitivity = 1f
+                        )
+                    )
+                },
                 border = BorderStroke(1.dp, GameColors.SettingsGold.copy(alpha = 0.55f)),
                 modifier = Modifier.fillMaxWidth().height(48.dp)
             ) {

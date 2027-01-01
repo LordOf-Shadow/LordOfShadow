@@ -519,4 +519,228 @@ class UpgradeSystemsTest {
             assertEquals("voiceId $vid reused for multiple different lines", 1, distinctArTexts.size)
         }
     }
+
+    @Test
+    fun equipmentCatalogCoversAxesShieldsArmorAndRarities() {
+        assertEquals(6, EquipmentCatalog.byCategory(EquipmentCategory.AXES).size)
+        assertEquals(8, EquipmentCatalog.byCategory(EquipmentCategory.SHIELDS).size)
+        assertEquals(8, EquipmentCatalog.byCategory(EquipmentCategory.ARMOR).size)
+        assertTrue(ItemRarity.UNCOMMON in ItemRarity.entries)
+        assertTrue(ItemRarity.ROYAL in ItemRarity.entries)
+        assertEquals(7, ItemRarity.entries.size)
+        EquipmentCatalog.items.forEach { eq ->
+            assertTrue("Missing AR name for ${eq.id}", eq.nameAr.isNotBlank())
+            assertTrue("Missing EN name for ${eq.id}", eq.nameEn.isNotBlank())
+        }
+    }
+
+    @Test
+    fun purchaseAndEquipShieldAndArmorEnforcesLevelAndEconomy() {
+        val cp = CheckpointData(gold = 1000, shadowShards = 100, level = 3)
+        // Royal shield requires level 6
+        assertNull(GameSimulation.purchaseEquipment(cp, "shield_blood_crown"))
+        val boughtShield = GameSimulation.purchaseEquipment(cp, "shield_lion_king")
+        assertNotNull(boughtShield)
+        assertEquals("shield_lion_king", boughtShield!!.equippedShieldId)
+        assertTrue("shield_lion_king" in boughtShield.purchasedEquipmentIds)
+        assertEquals(1000 - 180, boughtShield.gold)
+
+        val boughtArmor = GameSimulation.purchaseEquipment(boughtShield, "armor_violet_raiment")
+        assertNotNull(boughtArmor)
+        assertEquals("armor_violet_raiment", boughtArmor!!.equippedArmorId)
+        val swappedBack = GameSimulation.equipEquipment(boughtArmor, EquipmentCatalog.STARTER_SHIELD_ID)
+        assertNotNull(swappedBack)
+        assertEquals(EquipmentCatalog.STARTER_SHIELD_ID, swappedBack!!.equippedShieldId)
+    }
+
+    @Test
+    fun regularEnemyKillAwardsGoldAndShardsAndClearedGateAutoOpensOnApproach() {
+        val base = WorldBlueprint.buildPrison(null, GameLanguage.EN)
+        val guard = base.guards.first { !it.isBoss && it.alive }
+        val nearLowHpGuard = base.copy(
+            walls = emptyList(),
+            lockedGateBounds = null,
+            player = base.player.copy(x = guard.x - 36f, y = guard.y, facingAngle = 0f, gold = 100, shadowShards = 10),
+            guards = base.guards.map { if (it.id == guard.id) it.copy(health = 5f) else it }
+        )
+        val killRes = GameSimulation.triggerStrike(nearLowHpGuard, GameLanguage.EN)
+        assertTrue("Killing a regular guard should grant gold", killRes.state.player.gold > 100)
+        assertTrue("Killing a regular guard should grant shadow shards", killRes.state.player.shadowShards > 10)
+
+        // Approaching a cleared gate with key should auto-open without manual button tap
+        val gate = base.gatePosition!!
+        val approachingClearedGate = base.copy(
+            player = base.player.copy(x = gate.x - 40f, y = gate.y, hasKey = true),
+            guards = emptyList(),
+            bossDefeated = true,
+            gateOpened = false
+        )
+        val stepped = GameSimulation.step(approachingClearedGate, 0f, 0f, 0.05f, GameLanguage.EN)
+        assertTrue("Cleared unlocked gate should auto-open when player approaches", stepped.state.gateOpened)
+        assertNull("Auto-opened gate must clear lockedGateBounds", stepped.state.lockedGateBounds)
+        assertTrue(AudioCue.SFX_DOOR_IRON_OPEN in stepped.events)
+    }
+
+    @Test
+    fun collectibleCoinPickupGrantsGoldOnceAndPersistsId() {
+        val base = WorldBlueprint.buildPrison(null, GameLanguage.EN)
+        val coin = base.collectibleCoins.first()
+        val atCoin = base.copy(
+            walls = emptyList(),
+            lockedGateBounds = null,
+            guards = emptyList(),
+            player = base.player.copy(x = coin.x, y = coin.y, gold = 50)
+        )
+        val firstStep = GameSimulation.step(atCoin, 0f, 0f, 0.05f, GameLanguage.EN)
+        assertEquals(50 + coin.value, firstStep.state.player.gold)
+        assertTrue(coin.id in firstStep.state.collectedCoinIds)
+        assertTrue("reward_coin_${coin.id}" in firstStep.state.claimedRewardIds)
+        assertTrue(AudioCue.SFX_KEY_PICKUP in firstStep.events)
+
+        val snapshot = GameSimulation.snapshot(firstStep.state)
+        assertEquals(CheckpointData.SAVE_SCHEMA_VERSION, snapshot.saveSchemaVersion)
+        assertTrue(coin.id in snapshot.collectedCoinIds)
+
+        // Reloading the region with the saved checkpoint must NOT award the same coin again
+        val reloaded = WorldBlueprint.buildPrison(snapshot, GameLanguage.EN).copy(
+            walls = emptyList(),
+            lockedGateBounds = null,
+            guards = emptyList(),
+            player = firstStep.state.player.copy(x = coin.x, y = coin.y)
+        )
+        val secondStep = GameSimulation.step(reloaded, 0f, 0f, 0.05f, GameLanguage.EN)
+        assertEquals(50 + coin.value, secondStep.state.player.gold)
+    }
+
+    @Test
+    fun floorPuzzlePlateAwardsBonusOnceAndTracksClaimedReward() {
+        val base = WorldBlueprint.buildPrison(null, GameLanguage.EN)
+        val plate = base.puzzlePlates.first()
+        val atPlate = base.copy(
+            walls = emptyList(),
+            lockedGateBounds = null,
+            guards = emptyList(),
+            player = base.player.copy(x = plate.x, y = plate.y, gold = 100, shadowShards = 5)
+        )
+        val res1 = GameSimulation.step(atPlate, 0f, 0f, 0.05f, GameLanguage.EN)
+        assertTrue(res1.state.puzzlePlates.first { it.id == plate.id }.activated)
+        assertTrue("reward_${plate.id}" in res1.state.claimedRewardIds)
+        assertEquals(140, res1.state.player.gold)
+        assertEquals(13, res1.state.player.shadowShards)
+        assertTrue(AudioCue.SFX_LOCK_UNLOCK in res1.events)
+
+        // Second step on the same plate must not re-award gold/shards
+        val res2 = GameSimulation.step(res1.state, 0f, 0f, 0.05f, GameLanguage.EN)
+        assertEquals(140, res2.state.player.gold)
+        assertEquals(13, res2.state.player.shadowShards)
+    }
+
+    @Test
+    fun duplicateBossAndObjectiveRewardsArePreventedByClaimedLedger() {
+        val base = WorldBlueprint.buildPrison(null, GameLanguage.EN)
+        val boss = base.guards.first { it.isBoss && it.alive }
+        val alreadyClaimed = base.copy(
+            walls = emptyList(),
+            lockedGateBounds = null,
+            claimedRewardIds = base.claimedRewardIds + "reward_boss_${boss.id}",
+            player = base.player.copy(x = boss.x - 36f, y = boss.y, facingAngle = 0f, gold = 100, shadowShards = 10, xp = 0),
+            guards = base.guards.map { if (it.id == boss.id) it.copy(health = 5f) else it }
+        )
+        val strikeRes = GameSimulation.triggerStrike(alreadyClaimed, GameLanguage.EN)
+        assertFalse("Boss should be defeated", strikeRes.state.guards.first { it.id == boss.id }.alive)
+        assertEquals("Claimed boss gold must not be duplicated", 100, strikeRes.state.player.gold)
+        assertEquals("Claimed boss shards must not be duplicated", 10, strikeRes.state.player.shadowShards)
+    }
+
+    @Test
+    fun lavaHazardDealsBurnDamageAndWaterPoolSlowsGroundedMovement() {
+        val base = WorldBlueprint.buildPrison(null, GameLanguage.EN)
+        val lavaProp = BiomeProp(kind = BiomePropKind.LAVA_POOL, x = 400f, y = 400f, scale = 1.2f)
+        val inLava = base.copy(
+            walls = emptyList(),
+            lockedGateBounds = null,
+            guards = emptyList(),
+            biomeProps = listOf(lavaProp),
+            player = base.player.copy(x = 400f, y = 400f, health = 100f, yHeight = 0f)
+        )
+        val afterLava = GameSimulation.step(inLava, 0f, 0f, 0.5f, GameLanguage.EN)
+        assertTrue("Standing in lava must reduce player HP", afterLava.state.player.health < 100f)
+
+        val waterProp = BiomeProp(kind = BiomePropKind.WATER_POOL, x = 400f, y = 400f, scale = 1.5f)
+        val onDry = base.copy(
+            walls = emptyList(),
+            lockedGateBounds = null,
+            guards = emptyList(),
+            biomeProps = emptyList(),
+            player = base.player.copy(x = 380f, y = 400f, yHeight = 0f)
+        )
+        val inWater = onDry.copy(biomeProps = listOf(waterProp))
+        val dryMove = GameSimulation.step(onDry, 1f, 0f, 0.2f, GameLanguage.EN).state.player.x - 380f
+        val wetMove = GameSimulation.step(inWater, 1f, 0f, 0.2f, GameLanguage.EN).state.player.x - 380f
+        assertTrue("Grounded movement in water ($wetMove) should be slower than dry ($dryMove)", wetMove < dryMove)
+    }
+
+    @Test
+    fun chasingGuardAlertsNearbyPatrolAllyAndWeaponKnockbackRespectsWalls() {
+        val base = WorldBlueprint.buildPrison(null, GameLanguage.EN)
+        val g1 = base.guards.first { !it.isBoss && it.alive }.copy(
+            id = "chaser",
+            x = 400f,
+            y = 400f,
+            alertState = com.lordofshadow.game.ai.AlertState.CHASING
+        )
+        val g2 = g1.copy(
+            id = "ally",
+            x = 520f,
+            y = 400f,
+            alertState = com.lordofshadow.game.ai.AlertState.PATROL
+        )
+        val worldAlert = base.copy(
+            walls = emptyList(),
+            lockedGateBounds = null,
+            guards = listOf(g1, g2),
+            player = base.player.copy(x = 360f, y = 400f, facingAngle = 0f, invulnTimer = 2f)
+        )
+        val alerted = GameSimulation.step(worldAlert, 0f, 0f, 0.05f, GameLanguage.EN)
+        val allyAfter = alerted.state.guards.first { it.id == "ally" }
+        assertEquals(
+            "Nearby patrol ally should transition to INVESTIGATING when guard chases",
+            com.lordofshadow.game.ai.AlertState.INVESTIGATING,
+            allyAfter.alertState
+        )
+
+        // Knockback test: hitting a regular guard pushes it back along facing direction
+        val target = g1.copy(id = "kb_target", x = 400f, y = 400f, health = 120f)
+        val strikeWorld = base.copy(
+            walls = emptyList(),
+            lockedGateBounds = null,
+            guards = listOf(target),
+            player = base.player.copy(x = 364f, y = 400f, facingAngle = 0f)
+        )
+        val afterHit = GameSimulation.triggerStrike(strikeWorld, GameLanguage.EN)
+        val pushedX = afterHit.state.guards.first { it.id == "kb_target" }.x
+        assertTrue("Striking a regular guard should knock it back ($pushedX > 400)", pushedX > 400f)
+    }
+
+    @Test
+    fun shadowCoreFinaleSetsGameCompletedFlagAndSchemaVersionTwo() {
+        val finale = WorldBlueprint.buildRegion(GameRegion.OATH_OF_FLAME, null, GameLanguage.EN)
+        val corePos = finale.cloakPedestalPosition!!
+        val ready = finale.copy(
+            walls = emptyList(),
+            lockedGateBounds = null,
+            guards = emptyList(),
+            bossDefeated = true,
+            player = finale.player.copy(x = corePos.x, y = corePos.y)
+        )
+        val res = GameSimulation.triggerInteract(ready, GameLanguage.EN)
+        assertEquals(GameScreenMode.VICTORY, res.state.screenMode)
+        assertTrue("Absorbing Shadow Core in OATH_OF_FLAME must set gameCompleted", res.state.gameCompleted)
+        val snap = GameSimulation.snapshot(res.state)
+        assertTrue(snap.gameCompleted)
+        assertEquals(CheckpointData.SAVE_SCHEMA_VERSION, snap.saveSchemaVersion)
+        assertEquals(2, snap.saveSchemaVersion)
+    }
 }
+
+

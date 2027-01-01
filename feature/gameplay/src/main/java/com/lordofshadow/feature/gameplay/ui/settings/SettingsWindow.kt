@@ -84,6 +84,7 @@ fun SettingsWindow(
     onPreviewCue: (AudioCue) -> Unit = {},
     onOpenSocial: (SocialPlatform) -> Unit = {},
     onOpenAbout: () -> Unit = {},
+    onOpenHudEditor: (() -> Unit)? = null,
     onTabChanged: (Int) -> Unit = {},
     onUpdateSettings: (GameSettings) -> Unit,
     onDismiss: () -> Unit
@@ -263,7 +264,7 @@ fun SettingsWindow(
                                     SettingsTab.GENERAL -> GeneralSettingsTab(settings, copy, onUpdateSettings)
                                     SettingsTab.GRAPHICS -> GraphicsSettingsTab(settings, copy, previewBackground, onUpdateSettings)
                                     SettingsTab.AUDIO -> AudioSettingsTab(settings, copy, onPreviewCue, onUpdateSettings)
-                                    SettingsTab.CONTROLS -> ControlsSettingsTab(settings, copy, onUpdateSettings)
+                                    SettingsTab.CONTROLS -> ControlsSettingsTab(settings, copy, onOpenHudEditor, onUpdateSettings)
                                     SettingsTab.GAMEPLAY -> GameplaySettingsTab(settings, copy, onUpdateSettings)
                                     else -> LanguageSettingsTab(settings, copy, onUpdateSettings)
                                 }

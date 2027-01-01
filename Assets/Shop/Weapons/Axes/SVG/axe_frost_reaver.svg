@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+<defs>
+  <linearGradient id="blade_axe_frost_reaver" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#FFFFFF"/>
+    <stop offset="48%" stop-color="#CBD5E1"/>
+    <stop offset="100%" stop-color="#757B82"/>
+  </linearGradient>
+  <radialGradient id="aura_axe_frost_reaver" cx="50%" cy="50%" r="50%">
+    <stop offset="0%" stop-color="#3B82F6" stop-opacity="0.52"/>
+    <stop offset="60%" stop-color="#60A5FA" stop-opacity="0.22"/>
+    <stop offset="100%" stop-color="#60A5FA" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="trim_axe_frost_reaver" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#3B82F6"/>
+    <stop offset="100%" stop-color="#2B3A4A"/>
+  </linearGradient>
+</defs>
+<circle cx="128" cy="128" r="102" fill="url(#aura_axe_frost_reaver)"/>
+<g transform="rotate(-22 128 128)"><rect x="120" y="42" width="16" height="190" rx="6" fill="#2B3A4A" stroke="#3B82F6" stroke-width="2"/><path d="M132,68 Q196,52 204,118 Q186,162 132,138 Z" fill="url(#blade_axe_frost_reaver)" stroke="#3B82F6" stroke-width="2.8"/><polygon points="122,92 98,104 106,118 122,118" fill="url(#blade_axe_frost_reaver)" stroke="#3B82F6" stroke-width="2"/><polygon points="128,28 140,60 116,60" fill="#3B82F6"/><circle cx="128" cy="108" r="9" fill="#60A5FA"/></g>
+</svg>

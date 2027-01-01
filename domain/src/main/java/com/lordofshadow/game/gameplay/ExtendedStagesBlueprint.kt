@@ -1019,7 +1019,10 @@ internal object ExtendedStagesBlueprint {
                 shadowCoreAbsorbed = checkpoint?.shadowCoreAbsorbed == true,
                 equippedWeaponId = checkpoint?.equippedWeaponId ?: WeaponCatalog.STARTER_WEAPON_ID,
                 purchasedWeaponIds = checkpoint?.purchasedWeaponIds ?: setOf(WeaponCatalog.STARTER_WEAPON_ID),
-                weaponUpgrades = checkpoint?.weaponUpgrades ?: emptyMap()
+                weaponUpgrades = checkpoint?.weaponUpgrades ?: emptyMap(),
+                equippedShieldId = checkpoint?.equippedShieldId ?: EquipmentCatalog.STARTER_SHIELD_ID,
+                equippedArmorId = checkpoint?.equippedArmorId ?: EquipmentCatalog.STARTER_ARMOR_ID,
+                purchasedEquipmentIds = checkpoint?.purchasedEquipmentIds ?: setOf(EquipmentCatalog.STARTER_SHIELD_ID, EquipmentCatalog.STARTER_ARMOR_ID)
             ),
             guards = guards,
             walls = walls,
@@ -1027,6 +1030,8 @@ internal object ExtendedStagesBlueprint {
             torches = torches,
             biomeProps = props,
             seals = seals,
+            collectibleCoins = WorldBlueprint.defaultCoinsFor(region, checkpoint?.collectedCoinIds ?: emptySet()),
+            puzzlePlates = WorldBlueprint.defaultPlatesFor(region, checkpoint?.claimedRewardIds ?: emptySet()),
             keyPosition = keyPos,
             gatePosition = gatePos,
             exitPosition = exitPos,
@@ -1043,6 +1048,9 @@ internal object ExtendedStagesBlueprint {
             defeatedBossIds = checkpoint?.defeatedBossIds ?: emptySet(),
             completedMissionIds = checkpoint?.completedMissionIds ?: emptySet(),
             collectedItemIds = checkpoint?.collectedItemIds ?: emptySet(),
+            collectedCoinIds = checkpoint?.collectedCoinIds ?: emptySet(),
+            claimedRewardIds = checkpoint?.claimedRewardIds ?: emptySet(),
+            gameCompleted = checkpoint?.gameCompleted == true || checkpoint?.shadowCoreAbsorbed == true,
             openingCinematicWatched = checkpoint?.openingCinematicWatched == true
         )
     }

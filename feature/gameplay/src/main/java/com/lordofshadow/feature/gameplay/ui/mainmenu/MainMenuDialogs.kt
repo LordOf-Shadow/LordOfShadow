@@ -207,6 +207,7 @@ fun GothicSettingsDialog(
     onPreviewCue: (AudioCue) -> Unit = {},
     onOpenSocial: (SocialPlatform) -> Unit = {},
     onOpenAbout: () -> Unit = {},
+    onOpenHudEditor: (() -> Unit)? = null,
     onTabChanged: (Int) -> Unit = {},
     onUpdateSettings: (GameSettings) -> Unit,
     onDismiss: () -> Unit
@@ -220,6 +221,7 @@ fun GothicSettingsDialog(
         onPreviewCue = onPreviewCue,
         onOpenSocial = onOpenSocial,
         onOpenAbout = onOpenAbout,
+        onOpenHudEditor = onOpenHudEditor,
         onTabChanged = onTabChanged,
         onUpdateSettings = onUpdateSettings,
         onDismiss = onDismiss
@@ -282,7 +284,7 @@ fun GothicCampaignDialog(
                                             tint = if (isUnlocked) GameColors.BrightGold else GameColors.Muted,
                                             modifier = Modifier.size(20.dp)
                                         )
-                                        Column {
+                                        Column(modifier = Modifier.weight(1f)) {
                                             Text("${ch.number}. ${if (isArabic) ch.titleAr else ch.titleEn}", style = MaterialTheme.typography.titleMedium, color = if (isUnlocked) GameColors.TextWhite else GameColors.Muted)
                                             Text("${if (isArabic) ch.locationAr else ch.locationEn} • ${if (isArabic) ch.conflictAr else ch.conflictEn}", style = MaterialTheme.typography.bodyMedium, color = GameColors.Muted)
                                             if (chapterMissions.isNotEmpty()) {
@@ -292,21 +294,41 @@ fun GothicCampaignDialog(
                                                     color = if (doneMissions == chapterMissions.size) GameColors.EmeraldSuccess else GameColors.VioletBright
                                                 )
                                             }
+                                            if (!isUnlocked && targetRegion != null && ch.playable) {
+                                                val prereq = MissionCatalog.prerequisiteChapter(targetRegion)
+                                                val lockText = if (prereq != null) {
+                                                    if (isArabic) "مقفل • أكمل ${prereq.title(lang)} أولاً" else "Locked • Complete ${prereq.title(lang)} first"
+                                                } else {
+                                                    if (isArabic) "مقفل" else "Locked"
+                                                }
+                                                Text(
+                                                    text = lockText,
+                                                    style = MaterialTheme.typography.labelSmall,
+                                                    color = GameColors.Crimson
+                                                )
+                                            }
                                         }
                                     }
                                     Spacer(Modifier.width(8.dp))
                                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
                                         if (targetRegion != null && ch.playable) {
                                             Button(
-                                                onClick = { onPlayRegion(targetRegion) },
+                                                onClick = { if (isUnlocked) onPlayRegion(targetRegion) },
+                                                enabled = isUnlocked,
                                                 colors = ButtonDefaults.buttonColors(
-                                                    containerColor = if (isUnlocked) GameColors.RoyalGold else GameColors.SurfaceRaised,
-                                                    contentColor = if (isUnlocked) GameColors.DeepBlack else GameColors.Silver
+                                                    containerColor = GameColors.RoyalGold,
+                                                    contentColor = GameColors.DeepBlack,
+                                                    disabledContainerColor = GameColors.SurfaceRaised.copy(alpha = 0.7f),
+                                                    disabledContentColor = GameColors.Muted
                                                 ),
                                                 modifier = Modifier.height(48.dp).testTag("play_stage_${targetRegion.id}")
                                             ) {
                                                 Text(
-                                                    text = if (isArabic) "العب" else "Play",
+                                                    text = if (isUnlocked) {
+                                                        if (isArabic) "العب" else "Play"
+                                                    } else {
+                                                        if (isArabic) "مقفل" else "Locked"
+                                                    },
                                                     fontSize = 12.sp,
                                                     fontWeight = FontWeight.Bold
                                                 )
@@ -325,23 +347,50 @@ fun GothicCampaignDialog(
                         }
                     }
                     item {
+                        val cryptUnlocked = MissionCatalog.isChapterUnlocked(GameRegion.CRYPT, savedCheckpoint.unlockedStages)
+                        val cryptPrereq = MissionCatalog.prerequisiteChapter(GameRegion.CRYPT)
                         Surface(
                             color = GameColors.SurfaceDark,
                             shape = RoundedCornerShape(12.dp),
-                            border = BorderStroke(1.dp, GameColors.MagicalPurple.copy(alpha = 0.55f))
+                            border = BorderStroke(1.dp, GameColors.MagicalPurple.copy(alpha = if (cryptUnlocked) 0.65f else 0.25f))
                         ) {
                             Row(modifier = Modifier.fillMaxWidth().padding(12.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Text(GameRegion.CRYPT.title(lang), style = MaterialTheme.typography.titleMedium, color = GameColors.VioletBright)
-                                    Text(GameRegion.CRYPT.subtitle(lang), style = MaterialTheme.typography.bodyMedium, color = GameColors.Muted)
+                                Row(modifier = Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                                    Icon(
+                                        painter = painterResource(id = if (cryptUnlocked) R.drawable.ic_quest else R.drawable.ic_ws_locked),
+                                        contentDescription = null,
+                                        tint = if (cryptUnlocked) GameColors.VioletBright else GameColors.Muted,
+                                        modifier = Modifier.size(20.dp)
+                                    )
+                                    Column {
+                                        Text(GameRegion.CRYPT.title(lang), style = MaterialTheme.typography.titleMedium, color = if (cryptUnlocked) GameColors.VioletBright else GameColors.Muted)
+                                        Text(GameRegion.CRYPT.subtitle(lang), style = MaterialTheme.typography.bodyMedium, color = GameColors.Muted)
+                                        if (!cryptUnlocked && cryptPrereq != null) {
+                                            Text(
+                                                text = if (isArabic) "مقفل • أكمل ${cryptPrereq.title(lang)} أولاً" else "Locked • Complete ${cryptPrereq.title(lang)} first",
+                                                style = MaterialTheme.typography.labelSmall,
+                                                color = GameColors.Crimson
+                                            )
+                                        }
+                                    }
                                 }
                                 Spacer(Modifier.width(8.dp))
                                 Button(
-                                    onClick = { onPlayRegion(GameRegion.CRYPT) },
-                                    colors = ButtonDefaults.buttonColors(containerColor = GameColors.MagicalPurple, contentColor = Color.White),
+                                    onClick = { if (cryptUnlocked) onPlayRegion(GameRegion.CRYPT) },
+                                    enabled = cryptUnlocked,
+                                    colors = ButtonDefaults.buttonColors(
+                                        containerColor = GameColors.MagicalPurple,
+                                        contentColor = Color.White,
+                                        disabledContainerColor = GameColors.SurfaceRaised.copy(alpha = 0.7f),
+                                        disabledContentColor = GameColors.Muted
+                                    ),
                                     modifier = Modifier.height(48.dp).testTag("play_stage_shadow_sanctum")
                                 ) {
-                                    Text(if (isArabic) "العب" else "Play", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                                    Text(
+                                        text = if (cryptUnlocked) (if (isArabic) "العب" else "Play") else (if (isArabic) "مقفل" else "Locked"),
+                                        fontSize = 12.sp,
+                                        fontWeight = FontWeight.Bold
+                                    )
                                 }
                             }
                         }

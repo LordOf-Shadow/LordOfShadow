@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+<defs>
+  <linearGradient id="blade_blood_needle" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#C32222"/>
+    <stop offset="48%" stop-color="#991B1B"/>
+    <stop offset="100%" stop-color="#580F0F"/>
+  </linearGradient>
+  <radialGradient id="aura_blood_needle" cx="50%" cy="50%" r="50%">
+    <stop offset="0%" stop-color="#F43F5E" stop-opacity="0.52"/>
+    <stop offset="60%" stop-color="#A855F7" stop-opacity="0.22"/>
+    <stop offset="100%" stop-color="#A855F7" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="trim_blood_needle" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#F43F5E"/>
+    <stop offset="100%" stop-color="#2B1419"/>
+  </linearGradient>
+</defs>
+<circle cx="128" cy="128" r="102" fill="url(#aura_blood_needle)"/>
+<g transform="rotate(-34 128 128)"><path d="M128,42 Q164,104 140,162 L116,162 Q116,104 128,42 Z" fill="url(#blade_blood_needle)" stroke="#F43F5E" stroke-width="2.4"/><line x1="128" y1="68" x2="132" y2="150" stroke="#F43F5E" stroke-width="2.5"/><polygon points="94,160 128,148 162,160 148,172 108,172" fill="url(#trim_blood_needle)" stroke="#F43F5E" stroke-width="2"/><rect x="120" y="170" width="16" height="36" rx="4" fill="#2B1419"/><circle cx="128" cy="214" r="9" fill="#F43F5E"/></g>
+</svg>

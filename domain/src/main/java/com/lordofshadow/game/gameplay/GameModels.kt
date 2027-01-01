@@ -257,6 +257,9 @@ data class PlayerState(
     val equippedWeaponId: String = WeaponCatalog.STARTER_WEAPON_ID,
     val purchasedWeaponIds: Set<String> = setOf(WeaponCatalog.STARTER_WEAPON_ID),
     val weaponUpgrades: Map<String, Int> = emptyMap(),
+    val equippedShieldId: String = EquipmentCatalog.STARTER_SHIELD_ID,
+    val equippedArmorId: String = EquipmentCatalog.STARTER_ARMOR_ID,
+    val purchasedEquipmentIds: Set<String> = setOf(EquipmentCatalog.STARTER_SHIELD_ID, EquipmentCatalog.STARTER_ARMOR_ID),
     val attackTimer: Float = 0f,
     val attackCooldown: Float = 0f,
     val comboStep: Int = 0,
@@ -356,8 +359,25 @@ data class SlashArc(
     val isParry: Boolean = false
 )
 
+data class CollectibleCoin(
+    val id: String,
+    val x: Float,
+    val y: Float,
+    val value: Int = 25,
+    val collected: Boolean = false
+)
+
+data class FloorPuzzlePlate(
+    val id: String,
+    val x: Float,
+    val y: Float,
+    val activated: Boolean = false
+)
+
 data class CheckpointData(
+    val saveSchemaVersion: Int = SAVE_SCHEMA_VERSION,
     val region: GameRegion = GameRegion.PRISON,
+    val currentMissionId: String = "",
     val playerX: Float = 165f,
     val playerY: Float = 680f,
     val playerHealth: Float = 100f,
@@ -372,6 +392,7 @@ data class CheckpointData(
     val shadowCloneUnlocked: Boolean = false,
     val phantomSpeedUnlocked: Boolean = false,
     val shadowCoreAbsorbed: Boolean = false,
+    val gameCompleted: Boolean = false,
     val level: Int = 1,
     val gold: Int = 160,
     val shadowShards: Int = 25,
@@ -380,13 +401,22 @@ data class CheckpointData(
     val equippedWeaponId: String = WeaponCatalog.STARTER_WEAPON_ID,
     val purchasedWeaponIds: Set<String> = setOf(WeaponCatalog.STARTER_WEAPON_ID),
     val weaponUpgrades: Map<String, Int> = emptyMap(),
+    val equippedShieldId: String = EquipmentCatalog.STARTER_SHIELD_ID,
+    val equippedArmorId: String = EquipmentCatalog.STARTER_ARMOR_ID,
+    val purchasedEquipmentIds: Set<String> = setOf(EquipmentCatalog.STARTER_SHIELD_ID, EquipmentCatalog.STARTER_ARMOR_ID),
     val defeatedBossIds: Set<String> = emptySet(),
     val completedMissionIds: Set<String> = emptySet(),
     val collectedItemIds: Set<String> = emptySet(),
+    val collectedCoinIds: Set<String> = emptySet(),
+    val claimedRewardIds: Set<String> = emptySet(),
     val openingCinematicWatched: Boolean = false,
     val hasSavedProgress: Boolean = false,
     val unlockedStages: Set<String> = setOf(GameRegion.PRISON.name)
-)
+) {
+    companion object {
+        const val SAVE_SCHEMA_VERSION = 2
+    }
+}
 
 data class GameSettings(
     // General
@@ -443,6 +473,7 @@ data class GameSettings(
     val showShadowBtn: Boolean = true,
     val showInteractBtn: Boolean = true,
     val hudLayoutOffsets: String = "",
+    val hudControlOverrides: String = "",
     // Gameplay
     val targetLockEnabled: Boolean = true,
     val damageIndicatorsEnabled: Boolean = true,
@@ -487,6 +518,8 @@ data class WorldState(
     val bossDefeated: Boolean = false,
     val bossTriggerX: Float = 815f,
     val seals: List<SealProp> = emptyList(),
+    val collectibleCoins: List<CollectibleCoin> = emptyList(),
+    val puzzlePlates: List<FloorPuzzlePlate> = emptyList(),
     val cloakPedestalPosition: Vec2? = null,
     val distractStonePosition: Vec2? = null,
     val afterimages: List<DashAfterimage> = emptyList(),
@@ -497,6 +530,7 @@ data class WorldState(
     val dialogue: DialogueCue? = null,
     val interactPrompt: InteractPrompt? = null,
     val objectiveText: String = "",
+    val currentMissionId: String = "",
     val elapsedTime: Float = 0f,
     val cameraShake: Float = 0f,
     val checkpointFlashTimer: Float = 0f,
@@ -509,6 +543,9 @@ data class WorldState(
     val defeatedBossIds: Set<String> = emptySet(),
     val completedMissionIds: Set<String> = emptySet(),
     val collectedItemIds: Set<String> = emptySet(),
+    val collectedCoinIds: Set<String> = emptySet(),
+    val claimedRewardIds: Set<String> = emptySet(),
+    val gameCompleted: Boolean = false,
     val openingCinematicWatched: Boolean = false,
     val autoEscapeBeatIndex: Int = 0,
     val autoEscapeBeatTimer: Float = 0f,

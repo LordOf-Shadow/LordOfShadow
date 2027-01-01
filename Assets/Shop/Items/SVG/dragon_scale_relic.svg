@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+<defs>
+  <linearGradient id="blade_dragon_scale_relic" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#A22525"/>
+    <stop offset="48%" stop-color="#7F1D1D"/>
+    <stop offset="100%" stop-color="#491010"/>
+  </linearGradient>
+  <radialGradient id="aura_dragon_scale_relic" cx="50%" cy="50%" r="50%">
+    <stop offset="0%" stop-color="#F97316" stop-opacity="0.52"/>
+    <stop offset="60%" stop-color="#E879F9" stop-opacity="0.22"/>
+    <stop offset="100%" stop-color="#E879F9" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="trim_dragon_scale_relic" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#F97316"/>
+    <stop offset="100%" stop-color="#2B1111"/>
+  </linearGradient>
+</defs>
+<circle cx="128" cy="128" r="102" fill="url(#aura_dragon_scale_relic)"/>
+<path d="M128,40 L186,88 L170,188 L128,220 L86,188 L70,88 Z" fill="url(#blade_dragon_scale_relic)" stroke="#F97316" stroke-width="5"/><path d="M128,66 L160,104 L128,190 L96,104 Z" fill="#F97316" opacity="0.72"/>
+</svg>

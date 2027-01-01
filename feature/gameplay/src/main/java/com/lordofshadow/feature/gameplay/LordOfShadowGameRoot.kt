@@ -4,6 +4,9 @@ import android.content.Intent
 import android.net.Uri
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.BorderStroke
@@ -11,12 +14,14 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -42,6 +47,7 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
@@ -65,6 +71,7 @@ import com.lordofshadow.feature.gameplay.ui.cinematic.AutoEscapeOverlay
 import com.lordofshadow.feature.gameplay.ui.cinematic.CinematicDialogueOverlay
 import com.lordofshadow.feature.gameplay.ui.dialogs.CharacterGalleryDialog
 import com.lordofshadow.feature.gameplay.ui.hud.GameplayHud
+import com.lordofshadow.feature.gameplay.ui.hud.HudLayoutEditorOverlay
 import com.lordofshadow.feature.gameplay.ui.mainmenu.AchievementsDialog
 import com.lordofshadow.feature.gameplay.ui.mainmenu.GothicCampaignDialog
 import com.lordofshadow.feature.gameplay.ui.mainmenu.GothicConfirmDialog
@@ -102,7 +109,7 @@ fun LordOfShadowGameRoot(
     onResetCheckpoint: () -> Unit,
     onAudioCue: (AudioCue) -> Unit,
     onDialogueDuckingChanged: (Boolean) -> Unit = {},
-    onPlayVoiceLine: (String?) -> Unit = {},
+    onPlayVoiceLine: (String?, (() -> Unit)?) -> Boolean = { _, _ -> false },
     onStopVoiceLine: () -> Unit = {},
     onFireProximityChanged: (Float) -> Unit = {},
     onFountainProximityChanged: (Float) -> Unit = {},
@@ -134,6 +141,7 @@ fun LordOfShadowGameRoot(
     var activeDialog by remember { mutableStateOf(MenuDialog.NONE) }
     var settingsInitialTab by remember { mutableIntStateOf(SettingsTab.GENERAL) }
     var showAboutScreen by remember { mutableStateOf(false) }
+    var showHudEditor by remember { mutableStateOf(false) }
     var unconfiguredSocial by remember { mutableStateOf(SocialPlatform.INSTAGRAM) }
     var activeChapterIntroLines by remember { mutableStateOf<List<CinematicLine>>(emptyList()) }
     var activeDialogueUnskippable by remember { mutableStateOf(false) }
@@ -322,6 +330,7 @@ fun LordOfShadowGameRoot(
             world.screenMode == GameScreenMode.OPENING_CINEMATIC || world.screenMode == GameScreenMode.AUTO_ESCAPE -> Unit
             activeDialogueUnskippable && activeChapterIntroLines.isNotEmpty() -> Unit
             world.player.deathCinematicTriggered -> Unit
+            showHudEditor -> showHudEditor = false
             activeDialog != MenuDialog.NONE -> activeDialog = MenuDialog.NONE
             showAboutScreen -> {
                 showAboutScreen = false
@@ -605,6 +614,8 @@ fun LordOfShadowGameRoot(
                         showShadowBtn = settings.showShadowBtn,
                         showInteractBtn = settings.showInteractBtn,
                         showJumpBtn = settings.showJumpBtn,
+                        hudLayoutOffsets = settings.hudLayoutOffsets,
+                        hudControlOverrides = settings.hudControlOverrides,
                         portraitContent = portraitContent,
                         onMoveInput = { moveInput = it },
                         onInteract = {
@@ -684,6 +695,10 @@ fun LordOfShadowGameRoot(
                             onAudioCue(AudioCue.SFX_UI_SELECT)
                             activeDialog = MenuDialog.STORE
                         },
+                        onOpenHudEditor = {
+                            onAudioCue(AudioCue.SFX_UI_SELECT)
+                            showHudEditor = true
+                        },
                         onOpenSettings = {
                             onAudioCue(AudioCue.SFX_UI_SELECT)
                             settingsInitialTab = SettingsTab.GENERAL
@@ -723,35 +738,44 @@ fun LordOfShadowGameRoot(
 
                     GameScreenMode.VICTORY -> {
                         val finaleComplete = world.region == GameRegion.OATH_OF_FLAME || world.player.shadowCoreAbsorbed
-                        OutcomeOverlay(
-                            title = if (finaleComplete) {
-                                if (isArabic) "سيد الظلال" else "LORD OF SHADOW"
-                            } else strings.victoryTitle,
-                            body = if (finaleComplete) {
-                                if (isArabic) {
-                                    "امتص آدم نواة الظل وحقق التحول الأخير!\n\n«استيقظ الوريث... الآن تبدأ الحرب الحقيقية.»"
-                                } else {
-                                    "Adam absorbed the Shadow Core and claimed his final transformation!\n\n\"The heir has awakened. The true war begins now.\""
-                                }
-                            } else {
-                                strings.victoryBody
-                            },
-                            accent = ShadowColors.Violet,
-                            primaryLabel = if (finaleComplete) strings.mainMenu else strings.exploreCrypt,
-                            onPrimary = {
-                                onAudioCue(AudioCue.SFX_UI_SELECT)
-                                world = if (finaleComplete) {
-                                    world.copy(screenMode = GameScreenMode.MENU)
-                                } else {
-                                    world.copy(screenMode = GameScreenMode.PLAYING)
-                                }
-                            },
-                            secondaryLabel = strings.codex,
-                            onSecondary = {
-                                onAudioCue(AudioCue.SFX_UI_SELECT)
-                                activeDialog = MenuDialog.CAMPAIGN_CODEX
+                        if (finaleComplete) {
+                            LaunchedEffect(Unit) {
+                                onAudioCue(AudioCue.ENDING_MUSIC)
                             }
-                        )
+                            CinematicEndCreditsOverlay(
+                                isArabic = isArabic,
+                                onReturnToMenu = {
+                                    onAudioCue(AudioCue.SFX_UI_SELECT)
+                                    val completedCp = GameSimulation.snapshot(world).copy(gameCompleted = true)
+                                    onSaveCheckpoint(completedCp)
+                                    world = world.copy(screenMode = GameScreenMode.MENU, gameCompleted = true)
+                                    onAudioCue(AudioCue.MENU_MUSIC)
+                                },
+                                onContinueExploring = {
+                                    onAudioCue(AudioCue.SFX_UI_SELECT)
+                                    val completedCp = GameSimulation.snapshot(world).copy(gameCompleted = true)
+                                    onSaveCheckpoint(completedCp)
+                                    world = world.copy(gameCompleted = true)
+                                    activeDialog = MenuDialog.CAMPAIGN_CODEX
+                                }
+                            )
+                        } else {
+                            OutcomeOverlay(
+                                title = strings.victoryTitle,
+                                body = strings.victoryBody,
+                                accent = ShadowColors.Violet,
+                                primaryLabel = strings.exploreCrypt,
+                                onPrimary = {
+                                    onAudioCue(AudioCue.SFX_UI_SELECT)
+                                    world = world.copy(screenMode = GameScreenMode.PLAYING)
+                                },
+                                secondaryLabel = strings.codex,
+                                onSecondary = {
+                                    onAudioCue(AudioCue.SFX_UI_SELECT)
+                                    activeDialog = MenuDialog.CAMPAIGN_CODEX
+                                }
+                            )
+                        }
                     }
                 }
 
@@ -854,6 +878,11 @@ fun LordOfShadowGameRoot(
                             activeDialog = MenuDialog.NONE
                             showAboutScreen = true
                         },
+                        onOpenHudEditor = {
+                            onAudioCue(AudioCue.SFX_UI_SELECT)
+                            activeDialog = MenuDialog.NONE
+                            showHudEditor = true
+                        },
                         onUpdateSettings = { updated ->
                             onUpdateSettings(updated)
                             if (updated.language != settings.language) {
@@ -890,8 +919,33 @@ fun LordOfShadowGameRoot(
                             activeDialog = MenuDialog.NONE
                             moveInput = MoveInput.Zero
                             cameraYawOffset = 0f
-                            val nextWorld = WorldBlueprint.buildRegion(targetRegion, null, settings.language)
-                                .copy(unlockedStages = savedCheckpoint.unlockedStages + targetRegion.name)
+                            val baseFresh = WorldBlueprint.buildRegion(targetRegion, null, settings.language)
+                            val carryPlayer = baseFresh.player.copy(
+                                level = savedCheckpoint.level.coerceAtLeast(1),
+                                gold = savedCheckpoint.gold.coerceAtLeast(0),
+                                shadowShards = savedCheckpoint.shadowShards.coerceAtLeast(0),
+                                potions = savedCheckpoint.potions.coerceIn(0, 5),
+                                energyPotions = savedCheckpoint.energyPotions.coerceIn(0, 5),
+                                equippedWeaponId = savedCheckpoint.equippedWeaponId,
+                                purchasedWeaponIds = savedCheckpoint.purchasedWeaponIds,
+                                weaponUpgrades = savedCheckpoint.weaponUpgrades,
+                                equippedShieldId = savedCheckpoint.equippedShieldId,
+                                equippedArmorId = savedCheckpoint.equippedArmorId,
+                                purchasedEquipmentIds = savedCheckpoint.purchasedEquipmentIds
+                            )
+                            val nextWorld = baseFresh.copy(
+                                player = carryPlayer,
+                                unlockedStages = savedCheckpoint.unlockedStages + targetRegion.name,
+                                collectedCoinIds = savedCheckpoint.collectedCoinIds,
+                                claimedRewardIds = savedCheckpoint.claimedRewardIds,
+                                collectibleCoins = baseFresh.collectibleCoins.map { c ->
+                                    if (c.id in savedCheckpoint.collectedCoinIds) c.copy(collected = true) else c
+                                },
+                                puzzlePlates = baseFresh.puzzlePlates.map { p ->
+                                    if ("reward_${p.id}" in savedCheckpoint.claimedRewardIds) p.copy(activated = true) else p
+                                },
+                                gameCompleted = savedCheckpoint.gameCompleted
+                            )
                             world = nextWorld
                             onAudioCue(nextWorld.activeMusicCue)
                             onAudioCue(nextWorld.activeAmbientCue)
@@ -966,7 +1020,7 @@ fun LordOfShadowGameRoot(
                         val applyShopCheckpoint: (CheckpointData) -> Unit = { updated ->
                             onSaveCheckpoint(updated)
                             if (world.screenMode == GameScreenMode.PLAYING || world.screenMode == GameScreenMode.PAUSED) {
-                                world = world.copy(
+                                    world = world.copy(
                                     player = world.player.copy(
                                         gold = updated.gold,
                                         shadowShards = updated.shadowShards,
@@ -974,7 +1028,10 @@ fun LordOfShadowGameRoot(
                                         energyPotions = updated.energyPotions,
                                         equippedWeaponId = updated.equippedWeaponId,
                                         purchasedWeaponIds = updated.purchasedWeaponIds,
-                                        weaponUpgrades = updated.weaponUpgrades
+                                        weaponUpgrades = updated.weaponUpgrades,
+                                        equippedShieldId = updated.equippedShieldId,
+                                        equippedArmorId = updated.equippedArmorId,
+                                        purchasedEquipmentIds = updated.purchasedEquipmentIds
                                     )
                                 )
                             }
@@ -983,6 +1040,7 @@ fun LordOfShadowGameRoot(
                             isArabic = isArabic,
                             checkpoint = liveCp,
                             closeContentDescription = strings.cancel,
+                            backdropContent = backgroundContent,
                             onPurchaseWeapon = { weaponId ->
                                 GameSimulation.purchaseWeapon(liveCp, weaponId)?.let { updated ->
                                     onAudioCue(AudioCue.SFX_SHADOW_MAGIC)
@@ -998,6 +1056,18 @@ fun LordOfShadowGameRoot(
                             onUpgradeWeapon = { weaponId ->
                                 GameSimulation.upgradeWeapon(liveCp, weaponId)?.let { updated ->
                                     onAudioCue(AudioCue.SFX_PARRY_CLANG)
+                                    applyShopCheckpoint(updated)
+                                }
+                            },
+                            onPurchaseEquipment = { eqId ->
+                                GameSimulation.purchaseEquipment(liveCp, eqId)?.let { updated ->
+                                    onAudioCue(AudioCue.SFX_SHADOW_MAGIC)
+                                    applyShopCheckpoint(updated)
+                                }
+                            },
+                            onEquipEquipment = { eqId ->
+                                GameSimulation.equipEquipment(liveCp, eqId)?.let { updated ->
+                                    onAudioCue(AudioCue.SFX_UI_SELECT)
                                     applyShopCheckpoint(updated)
                                 }
                             },
@@ -1069,6 +1139,26 @@ fun LordOfShadowGameRoot(
                         onDismiss = { activeDialog = MenuDialog.NONE }
                     )
                 }
+
+                AnimatedVisibility(
+                    visible = showHudEditor,
+                    enter = fadeIn(),
+                    exit = fadeOut()
+                ) {
+                    HudLayoutEditorOverlay(
+                        settings = settings,
+                        isArabic = isArabic,
+                        onSave = { updated ->
+                            onAudioCue(AudioCue.SFX_UI_SELECT)
+                            onUpdateSettings(updated)
+                            showHudEditor = false
+                        },
+                        onCancel = {
+                            onAudioCue(AudioCue.SFX_UI_SELECT)
+                            showHudEditor = false
+                        }
+                    )
+                }
             }
         }
     }
@@ -1111,5 +1201,194 @@ private fun OutcomeOverlay(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun CinematicEndCreditsOverlay(
+    isArabic: Boolean,
+    onReturnToMenu: () -> Unit,
+    onContinueExploring: () -> Unit
+) {
+    var finished by remember { mutableStateOf(false) }
+    val scrollProgress = remember { Animatable(0f) }
+
+    LaunchedEffect(Unit) {
+        scrollProgress.animateTo(
+            targetValue = 1f,
+            animationSpec = tween(
+                durationMillis = 28_000,
+                easing = LinearEasing
+            )
+        )
+        finished = true
+    }
+
+    val voiceCast = remember {
+        listOf(
+            ("Adam" to "آدم") to "Fahad – Saudi Professional & Warm",
+            ("Shadow Echo" to "صدى الظلال") to "Mansour – Saudi, Natural & Expressive",
+            ("Prison Guard" to "حارس السجن") to "Faisal Ali – Sharp and Confident",
+            ("Royal Heir Brother" to "الشقيق الوريث") to "Sami – Saudi Narrator",
+            ("Lilith" to "ليليث") to "Lina – Saudi",
+            ("Darius" to "داريوس") to "Fahad Al-Rashidi",
+            ("Serafina" to "سيرافينا") to "Hala – Adult Female, Native Arabic"
+        )
+    }
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(
+                Brush.verticalGradient(
+                    colors = listOf(Color(0xFF040208), Color(0xFF10071C), Color(0xFF050209))
+                )
+            )
+            .testTag("ending_credits_overlay")
+    ) {
+        if (!finished) {
+            BoxWithConstraints(
+                modifier = Modifier.fillMaxSize(),
+                contentAlignment = Alignment.TopCenter
+            ) {
+                val screenH = maxHeight
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .widthIn(max = 560.dp)
+                        .padding(horizontal = 24.dp)
+                        .offset(y = screenH * (1f - scrollProgress.value * 2.55f)),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(18.dp)
+                ) {
+                    Text(
+                        text = if (isArabic) "سيد الظلال" else "LORD OF SHADOW",
+                        style = MaterialTheme.typography.displaySmall,
+                        color = ShadowColors.Gold,
+                        fontWeight = FontWeight.Bold,
+                        textAlign = TextAlign.Center
+                    )
+                    Text(
+                        text = if (isArabic) "«استيقظ الوريث... الآن تبدأ الحرب الحقيقية.»" else "\"The heir has awakened. The true war begins now.\"",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = ShadowColors.Ivory.copy(alpha = 0.9f),
+                        textAlign = TextAlign.Center
+                    )
+                    Spacer(Modifier.height(24.dp))
+
+                    CreditsHeading(if (isArabic) "طاقم الأداء الصوتي" else "VOICE CAST")
+                    voiceCast.forEach { (role, actor) ->
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text(
+                                text = if (isArabic) role.second else role.first,
+                                style = MaterialTheme.typography.labelLarge,
+                                color = ShadowColors.Gold,
+                                fontWeight = FontWeight.Bold
+                            )
+                            Text(
+                                text = actor,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = ShadowColors.Ivory,
+                                textAlign = TextAlign.Center
+                            )
+                        }
+                    }
+
+                    Spacer(Modifier.height(28.dp))
+                    CreditsHeading(if (isArabic) "الإنتاج والتطوير" else "PRODUCTION")
+                    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        CreditsRow(
+                            label = if (isArabic) "التطوير" else "Developer",
+                            value = "ALSTATH DEVE"
+                        )
+                        CreditsRow(
+                            label = if (isArabic) "المنتج ومصمم اللعبة والرسوميات" else "Producer, Game Designer & Graphics",
+                            value = "MOHAMMED ALBAQER"
+                        )
+                    }
+
+                    Spacer(Modifier.height(36.dp))
+                    Text(
+                        text = if (isArabic) "شكراً لك على اللعب" else "THANK YOU FOR PLAYING",
+                        style = MaterialTheme.typography.headlineSmall,
+                        color = ShadowColors.Gold,
+                        fontWeight = FontWeight.Bold,
+                        textAlign = TextAlign.Center
+                    )
+                    Text(
+                        text = if (isArabic) "يتبع..." else "TO BE CONTINUED...",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = ShadowColors.Violet,
+                        fontWeight = FontWeight.SemiBold,
+                        textAlign = TextAlign.Center
+                    )
+                }
+            }
+
+            OutlinedButton(
+                onClick = { finished = true },
+                border = BorderStroke(1.dp, ShadowColors.Gold.copy(alpha = 0.65f)),
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .padding(16.dp)
+                    .height(48.dp)
+                    .testTag("credits_skip_button")
+            ) {
+                Text(if (isArabic) "تخطي" else "Skip", color = ShadowColors.Gold, fontWeight = FontWeight.SemiBold)
+            }
+        } else {
+            OutcomeOverlay(
+                title = "LORD OF SHADOW\nGAME COMPLETED",
+                body = if (isArabic) {
+                    "Developer: ALSTATH DEVE\nProducer, Game Designer & Graphics: MOHAMMED ALBAQER\n\nشكراً لإنهاء رحلة سيد الظلال. يمكنك العودة إلى القائمة الرئيسية أو متابعة استكشاف المراحل المفتوحة."
+                } else {
+                    "Developer: ALSTATH DEVE\nProducer, Game Designer & Graphics: MOHAMMED ALBAQER\n\nReturn to the Main Menu or continue exploring unlocked stages."
+                },
+                accent = ShadowColors.Gold,
+                primaryLabel = if (isArabic) "القائمة الرئيسية" else "Main Menu",
+                onPrimary = onReturnToMenu,
+                secondaryLabel = if (isArabic) "متابعة الاستكشاف" else "Continue Exploring",
+                onSecondary = onContinueExploring
+            )
+        }
+    }
+}
+
+@Composable
+private fun CreditsHeading(text: String) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(
+            text = text,
+            style = MaterialTheme.typography.titleLarge,
+            color = ShadowColors.Violet,
+            fontWeight = FontWeight.Bold,
+            textAlign = TextAlign.Center
+        )
+        Box(
+            modifier = Modifier
+                .width(120.dp)
+                .height(1.5.dp)
+                .background(ShadowColors.Gold.copy(alpha = 0.65f))
+        )
+    }
+}
+
+@Composable
+private fun CreditsRow(label: String, value: String) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelLarge,
+            color = ShadowColors.Gold,
+            fontWeight = FontWeight.SemiBold,
+            textAlign = TextAlign.Center
+        )
+        Text(
+            text = value,
+            style = MaterialTheme.typography.titleMedium,
+            color = ShadowColors.Ivory,
+            fontWeight = FontWeight.Bold,
+            textAlign = TextAlign.Center
+        )
     }
 }

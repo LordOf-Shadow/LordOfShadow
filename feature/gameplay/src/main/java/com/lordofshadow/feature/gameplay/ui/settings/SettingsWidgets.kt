@@ -562,11 +562,41 @@ fun ControlLayoutEditor(
     }
 
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(
-            text = "${copy.controlPreviewTitle} — ${copy.dragHint}",
-            fontSize = 11.sp,
-            color = GameColors.SettingsTextSecondary
-        )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = "${copy.controlPreviewTitle} — ${copy.dragHint}",
+                fontSize = 11.sp,
+                color = GameColors.SettingsTextSecondary,
+                modifier = Modifier.weight(1f)
+            )
+            if (settings.hudLayoutOffsets.isNotBlank()) {
+                Surface(
+                    shape = RoundedCornerShape(8.dp),
+                    color = GameColors.SettingsCardBg,
+                    border = BorderStroke(1.dp, GameColors.SettingsGold.copy(alpha = 0.6f)),
+                    modifier = Modifier
+                        .minimumInteractiveComponentSize()
+                        .height(32.dp)
+                        .clickable {
+                            liveOffsets.clear()
+                            onOffsetsChanged("")
+                        }
+                ) {
+                    Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(horizontal = 8.dp)) {
+                        Text(
+                            text = if (settings.language == GameLanguage.AR) "إعادة الضبط" else "Reset",
+                            fontSize = 10.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = GameColors.SettingsGoldBright
+                        )
+                    }
+                }
+            }
+        }
         BoxWithConstraints(
             modifier = Modifier
                 .fillMaxWidth()

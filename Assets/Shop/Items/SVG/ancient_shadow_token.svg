@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+<defs>
+  <linearGradient id="blade_ancient_shadow_token" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#6125BE"/>
+    <stop offset="48%" stop-color="#4C1D95"/>
+    <stop offset="100%" stop-color="#2C1056"/>
+  </linearGradient>
+  <radialGradient id="aura_ancient_shadow_token" cx="50%" cy="50%" r="50%">
+    <stop offset="0%" stop-color="#D8B4FE" stop-opacity="0.52"/>
+    <stop offset="60%" stop-color="#A855F7" stop-opacity="0.22"/>
+    <stop offset="100%" stop-color="#A855F7" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="trim_ancient_shadow_token" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#D8B4FE"/>
+    <stop offset="100%" stop-color="#1E1B4B"/>
+  </linearGradient>
+</defs>
+<circle cx="128" cy="128" r="102" fill="url(#aura_ancient_shadow_token)"/>
+<circle cx="128" cy="128" r="78" fill="url(#blade_ancient_shadow_token)" stroke="#D8B4FE" stroke-width="9"/><circle cx="128" cy="128" r="56" fill="none" stroke="#D8B4FE" stroke-width="3" opacity="0.8"/><polygon points="128,84 146,120 182,128 146,136 128,172 110,136 74,128 110,120" fill="#D8B4FE"/>
+</svg>

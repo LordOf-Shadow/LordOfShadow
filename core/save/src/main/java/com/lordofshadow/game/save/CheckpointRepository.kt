@@ -46,9 +46,17 @@ class CheckpointRepository(private val context: Context) {
         val EQUIPPED_WEAPON = stringPreferencesKey("equipped_weapon_id")
         val PURCHASED_WEAPONS = stringSetPreferencesKey("purchased_weapon_ids")
         val WEAPON_UPGRADES = stringPreferencesKey("weapon_upgrades_map")
+        val EQUIPPED_SHIELD = stringPreferencesKey("equipped_shield_id")
+        val EQUIPPED_ARMOR = stringPreferencesKey("equipped_armor_id")
+        val PURCHASED_EQUIPMENT = stringSetPreferencesKey("purchased_equipment_ids")
         val DEFEATED_BOSSES = stringSetPreferencesKey("defeated_boss_ids")
         val COMPLETED_MISSIONS = stringSetPreferencesKey("completed_mission_ids")
         val COLLECTED_ITEMS = stringSetPreferencesKey("collected_item_ids")
+        val SAVE_SCHEMA_VERSION = intPreferencesKey("save_schema_version")
+        val CURRENT_MISSION_ID = stringPreferencesKey("current_mission_id")
+        val COLLECTED_COIN_IDS = stringSetPreferencesKey("collected_coin_ids")
+        val CLAIMED_REWARD_IDS = stringSetPreferencesKey("claimed_reward_ids")
+        val GAME_COMPLETED = booleanPreferencesKey("game_completed")
         val OPENING_WATCHED = booleanPreferencesKey("opening_cinematic_watched")
         val UNLOCKED_STAGES = stringSetPreferencesKey("unlocked_stages")
 
@@ -104,6 +112,7 @@ class CheckpointRepository(private val context: Context) {
         val SHOW_SHADOW_BTN = booleanPreferencesKey("show_shadow_btn")
         val SHOW_INTERACT_BTN = booleanPreferencesKey("show_interact_btn")
         val HUD_LAYOUT_OFFSETS = stringPreferencesKey("hud_layout_offsets")
+        val HUD_CONTROL_OVERRIDES = stringPreferencesKey("hud_control_overrides")
 
         val TARGET_LOCK = booleanPreferencesKey("target_lock_enabled")
         val DAMAGE_INDICATORS = booleanPreferencesKey("damage_indicators_enabled")
@@ -122,10 +131,18 @@ class CheckpointRepository(private val context: Context) {
         val region = GameRegion.entries.firstOrNull { it.name == regionName } ?: GameRegion.PRISON
         val spawn = region.defaultSpawn()
         val storedUnlocked = prefs[Keys.UNLOCKED_STAGES] ?: setOf(GameRegion.PRISON.name)
+        val storedVersion = (prefs[Keys.SAVE_SCHEMA_VERSION] ?: 1).coerceAtLeast(1)
+        val rawX = prefs[Keys.PLAYER_X] ?: spawn.x
+        val rawY = prefs[Keys.PLAYER_Y] ?: spawn.y
+        val safeX = if (rawX.isFinite()) rawX.coerceIn(48f, region.worldWidth - 48f) else spawn.x
+        val safeY = if (rawY.isFinite()) rawY.coerceIn(48f, region.worldHeight - 48f) else spawn.y
+        val coreDone = prefs[Keys.SHADOW_CORE] ?: false
         CheckpointData(
+            saveSchemaVersion = maxOf(storedVersion, CheckpointData.SAVE_SCHEMA_VERSION),
             region = region,
-            playerX = prefs[Keys.PLAYER_X] ?: spawn.x,
-            playerY = prefs[Keys.PLAYER_Y] ?: spawn.y,
+            currentMissionId = prefs[Keys.CURRENT_MISSION_ID] ?: "",
+            playerX = safeX,
+            playerY = safeY,
             playerHealth = (prefs[Keys.PLAYER_HEALTH] ?: 100f).coerceIn(1f, 100f),
             metalFragmentCollected = prefs[Keys.METAL_FRAGMENT] ?: false,
             hasKey = prefs[Keys.HAS_KEY] ?: false,
@@ -137,7 +154,8 @@ class CheckpointRepository(private val context: Context) {
             dashUnlocked = prefs[Keys.DASH_UNLOCKED] ?: true,
             shadowCloneUnlocked = prefs[Keys.SHADOW_CLONE] ?: false,
             phantomSpeedUnlocked = prefs[Keys.PHANTOM_SPEED] ?: false,
-            shadowCoreAbsorbed = prefs[Keys.SHADOW_CORE] ?: false,
+            shadowCoreAbsorbed = coreDone,
+            gameCompleted = (prefs[Keys.GAME_COMPLETED] ?: false) || coreDone,
             level = (prefs[Keys.LEVEL] ?: 1).coerceAtLeast(1),
             gold = (prefs[Keys.GOLD] ?: 160).coerceAtLeast(0),
             shadowShards = (prefs[Keys.SHARDS] ?: 25).coerceAtLeast(0),
@@ -146,9 +164,14 @@ class CheckpointRepository(private val context: Context) {
             equippedWeaponId = prefs[Keys.EQUIPPED_WEAPON] ?: "prisoner_blade",
             purchasedWeaponIds = (prefs[Keys.PURCHASED_WEAPONS] ?: setOf("prisoner_blade")) + "prisoner_blade",
             weaponUpgrades = decodeUpgrades(prefs[Keys.WEAPON_UPGRADES]),
+            equippedShieldId = prefs[Keys.EQUIPPED_SHIELD] ?: "wood_buckler",
+            equippedArmorId = prefs[Keys.EQUIPPED_ARMOR] ?: "prisoner_garb",
+            purchasedEquipmentIds = (prefs[Keys.PURCHASED_EQUIPMENT] ?: setOf("wood_buckler", "prisoner_garb")) + setOf("wood_buckler", "prisoner_garb"),
             defeatedBossIds = prefs[Keys.DEFEATED_BOSSES] ?: emptySet(),
             completedMissionIds = prefs[Keys.COMPLETED_MISSIONS] ?: emptySet(),
             collectedItemIds = prefs[Keys.COLLECTED_ITEMS] ?: emptySet(),
+            collectedCoinIds = prefs[Keys.COLLECTED_COIN_IDS] ?: emptySet(),
+            claimedRewardIds = prefs[Keys.CLAIMED_REWARD_IDS] ?: emptySet(),
             openingCinematicWatched = prefs[Keys.OPENING_WATCHED] ?: false,
             hasSavedProgress = prefs[Keys.HAS_SAVE] ?: false,
             unlockedStages = storedUnlocked + GameRegion.PRISON.name + region.name
@@ -209,6 +232,7 @@ class CheckpointRepository(private val context: Context) {
             showShadowBtn = prefs[Keys.SHOW_SHADOW_BTN] ?: true,
             showInteractBtn = prefs[Keys.SHOW_INTERACT_BTN] ?: true,
             hudLayoutOffsets = prefs[Keys.HUD_LAYOUT_OFFSETS] ?: "",
+            hudControlOverrides = prefs[Keys.HUD_CONTROL_OVERRIDES] ?: "",
             targetLockEnabled = prefs[Keys.TARGET_LOCK] ?: true,
             damageIndicatorsEnabled = prefs[Keys.DAMAGE_INDICATORS] ?: true,
             tutorialHintsEnabled = prefs[Keys.TUTORIAL_HINTS] ?: true,
@@ -224,10 +248,12 @@ class CheckpointRepository(private val context: Context) {
 
     suspend fun saveCheckpoint(data: CheckpointData) {
         context.shadowDataStore.edit { prefs ->
+            prefs[Keys.SAVE_SCHEMA_VERSION] = CheckpointData.SAVE_SCHEMA_VERSION
             prefs[Keys.HAS_SAVE] = true
             prefs[Keys.REGION] = data.region.name
-            prefs[Keys.PLAYER_X] = data.playerX
-            prefs[Keys.PLAYER_Y] = data.playerY
+            prefs[Keys.CURRENT_MISSION_ID] = data.currentMissionId
+            prefs[Keys.PLAYER_X] = if (data.playerX.isFinite()) data.playerX.coerceIn(48f, data.region.worldWidth - 48f) else data.region.defaultSpawn().x
+            prefs[Keys.PLAYER_Y] = if (data.playerY.isFinite()) data.playerY.coerceIn(48f, data.region.worldHeight - 48f) else data.region.defaultSpawn().y
             prefs[Keys.PLAYER_HEALTH] = data.playerHealth.coerceIn(1f, 100f)
             prefs[Keys.METAL_FRAGMENT] = data.metalFragmentCollected
             prefs[Keys.HAS_KEY] = data.hasKey
@@ -240,17 +266,23 @@ class CheckpointRepository(private val context: Context) {
             prefs[Keys.SHADOW_CLONE] = data.shadowCloneUnlocked
             prefs[Keys.PHANTOM_SPEED] = data.phantomSpeedUnlocked
             prefs[Keys.SHADOW_CORE] = data.shadowCoreAbsorbed
-            prefs[Keys.LEVEL] = data.level
-            prefs[Keys.GOLD] = data.gold
-            prefs[Keys.SHARDS] = data.shadowShards
-            prefs[Keys.POTIONS] = data.potions
-            prefs[Keys.ENERGY_POTIONS] = data.energyPotions
+            prefs[Keys.GAME_COMPLETED] = data.gameCompleted || data.shadowCoreAbsorbed
+            prefs[Keys.LEVEL] = data.level.coerceAtLeast(1)
+            prefs[Keys.GOLD] = data.gold.coerceAtLeast(0)
+            prefs[Keys.SHARDS] = data.shadowShards.coerceAtLeast(0)
+            prefs[Keys.POTIONS] = data.potions.coerceIn(0, 5)
+            prefs[Keys.ENERGY_POTIONS] = data.energyPotions.coerceIn(0, 5)
             prefs[Keys.EQUIPPED_WEAPON] = data.equippedWeaponId
             prefs[Keys.PURCHASED_WEAPONS] = data.purchasedWeaponIds + "prisoner_blade"
             prefs[Keys.WEAPON_UPGRADES] = encodeUpgrades(data.weaponUpgrades)
+            prefs[Keys.EQUIPPED_SHIELD] = data.equippedShieldId
+            prefs[Keys.EQUIPPED_ARMOR] = data.equippedArmorId
+            prefs[Keys.PURCHASED_EQUIPMENT] = data.purchasedEquipmentIds + setOf("wood_buckler", "prisoner_garb")
             prefs[Keys.DEFEATED_BOSSES] = data.defeatedBossIds
             prefs[Keys.COMPLETED_MISSIONS] = data.completedMissionIds
             prefs[Keys.COLLECTED_ITEMS] = data.collectedItemIds
+            prefs[Keys.COLLECTED_COIN_IDS] = data.collectedCoinIds
+            prefs[Keys.CLAIMED_REWARD_IDS] = data.claimedRewardIds
             prefs[Keys.OPENING_WATCHED] = data.openingCinematicWatched
             prefs[Keys.UNLOCKED_STAGES] = data.unlockedStages + GameRegion.PRISON.name + data.region.name
         }
@@ -285,6 +317,10 @@ class CheckpointRepository(private val context: Context) {
             prefs.remove(Keys.DEFEATED_BOSSES)
             prefs.remove(Keys.COMPLETED_MISSIONS)
             prefs.remove(Keys.COLLECTED_ITEMS)
+            prefs.remove(Keys.COLLECTED_COIN_IDS)
+            prefs.remove(Keys.CLAIMED_REWARD_IDS)
+            prefs.remove(Keys.CURRENT_MISSION_ID)
+            prefs.remove(Keys.GAME_COMPLETED)
             prefs.remove(Keys.UNLOCKED_STAGES)
         }
     }
@@ -356,6 +392,7 @@ class CheckpointRepository(private val context: Context) {
             prefs[Keys.SHOW_SHADOW_BTN] = settings.showShadowBtn
             prefs[Keys.SHOW_INTERACT_BTN] = settings.showInteractBtn
             prefs[Keys.HUD_LAYOUT_OFFSETS] = settings.hudLayoutOffsets
+            prefs[Keys.HUD_CONTROL_OVERRIDES] = settings.hudControlOverrides
             prefs[Keys.TARGET_LOCK] = settings.targetLockEnabled
             prefs[Keys.DAMAGE_INDICATORS] = settings.damageIndicatorsEnabled
             prefs[Keys.TUTORIAL_HINTS] = settings.tutorialHintsEnabled

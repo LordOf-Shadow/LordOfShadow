@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+<defs>
+  <linearGradient id="blade_warden_iron_cleaver" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#B3BAC7"/>
+    <stop offset="48%" stop-color="#8C929C"/>
+    <stop offset="100%" stop-color="#51545A"/>
+  </linearGradient>
+  <radialGradient id="aura_warden_iron_cleaver" cx="50%" cy="50%" r="50%">
+    <stop offset="0%" stop-color="#D97706" stop-opacity="0.52"/>
+    <stop offset="60%" stop-color="#60A5FA" stop-opacity="0.22"/>
+    <stop offset="100%" stop-color="#60A5FA" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="trim_warden_iron_cleaver" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#D97706"/>
+    <stop offset="100%" stop-color="#3E2C22"/>
+  </linearGradient>
+</defs>
+<circle cx="128" cy="128" r="102" fill="url(#aura_warden_iron_cleaver)"/>
+<g transform="rotate(-38 128 128)"><polygon points="128,22 154,74 150,162 106,162 102,74" fill="url(#blade_warden_iron_cleaver)" stroke="#D97706" stroke-width="2.6"/><line x1="128" y1="48" x2="128" y2="148" stroke="#D97706" stroke-width="3.2" stroke-linecap="round"/><polygon points="82,158 128,144 174,158 162,174 128,168 94,174" fill="url(#trim_warden_iron_cleaver)" stroke="#D97706" stroke-width="2"/><rect x="119" y="168" width="18" height="44" rx="4" fill="#3E2C22" stroke="#D97706" stroke-width="1.8"/><polygon points="128,210 142,226 128,238 114,226" fill="#D97706"/><circle cx="128" cy="158" r="6" fill="#60A5FA"/></g>
+</svg>

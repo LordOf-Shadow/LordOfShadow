@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+<defs>
+  <linearGradient id="blade_royal_decree_scroll" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#FFFFE6"/>
+    <stop offset="48%" stop-color="#E7D5B4"/>
+    <stop offset="100%" stop-color="#857B68"/>
+  </linearGradient>
+  <radialGradient id="aura_royal_decree_scroll" cx="50%" cy="50%" r="50%">
+    <stop offset="0%" stop-color="#EF4444" stop-opacity="0.52"/>
+    <stop offset="60%" stop-color="#A855F7" stop-opacity="0.22"/>
+    <stop offset="100%" stop-color="#A855F7" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="trim_royal_decree_scroll" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#EF4444"/>
+    <stop offset="100%" stop-color="#7C2D12"/>
+  </linearGradient>
+</defs>
+<circle cx="128" cy="128" r="102" fill="url(#aura_royal_decree_scroll)"/>
+<rect x="68" y="64" width="120" height="128" rx="10" fill="url(#blade_royal_decree_scroll)" stroke="#7C2D12" stroke-width="6"/><rect x="52" y="54" width="152" height="22" rx="10" fill="#7C2D12"/><rect x="52" y="180" width="152" height="22" rx="10" fill="#7C2D12"/><circle cx="128" cy="136" r="22" fill="#EF4444" stroke="#FDE68A" stroke-width="3"/>
+</svg>

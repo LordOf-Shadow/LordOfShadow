@@ -152,18 +152,39 @@ object GameSimulation {
             worldHeight = current.region.worldHeight,
             obstacles = obstacles
         )
-        val actualSpeed = sqrt((resolvedX - p.x) * (resolvedX - p.x) + (resolvedY - p.y) * (resolvedY - p.y)) /
+        val onWaterNow = isOnWaterSurface(resolvedX, resolvedY, current.biomeProps)
+        val onLavaNow = current.biomeProps.any { prop ->
+            prop.kind == BiomePropKind.LAVA_POOL &&
+                Vec2(resolvedX, resolvedY).distanceTo(Vec2(prop.x, prop.y)) <= 78f * prop.scale
+        }
+        val waterSlowFactor = if (onWaterNow && p.yHeight <= 0.1f && dashTimer <= 0f) 0.84f else 1.0f
+        val (finalResolvedX, finalResolvedY) = if (waterSlowFactor < 1.0f) {
+            CollisionResolver.resolveCircleSweptAgainstWalls(
+                startX = p.x,
+                startY = p.y,
+                targetX = p.x + dirX * moveSpeed * waterSlowFactor * dt,
+                targetY = p.y + dirY * moveSpeed * waterSlowFactor * dt,
+                radius = PLAYER_RADIUS,
+                worldWidth = current.region.worldWidth,
+                worldHeight = current.region.worldHeight,
+                obstacles = obstacles
+            )
+        } else {
+            resolvedX to resolvedY
+        }
+        val actualSpeed = sqrt((finalResolvedX - p.x) * (finalResolvedX - p.x) + (finalResolvedY - p.y) * (finalResolvedY - p.y)) /
             dt.coerceAtLeast(0.001f)
+        val resolvedX2 = finalResolvedX
+        val resolvedY2 = finalResolvedY
 
         // Smooth elevation along the eastern Prison staircase + jump gravity arc
-        val targetHeight = if (current.region == GameRegion.PRISON && resolvedY in 350f..520f) {
+        val targetHeight = if (current.region == GameRegion.PRISON && resolvedY2 in 350f..520f) {
             when {
-                resolvedX >= 1110f -> 1.8f
-                resolvedX >= 990f -> ((resolvedX - 990f) / 120f) * 1.8f
+                resolvedX2 >= 1110f -> 1.8f
+                resolvedX2 >= 990f -> ((resolvedX2 - 990f) / 120f) * 1.8f
                 else -> 0f
             }
         } else 0f
-        val onWaterNow = isOnWaterSurface(resolvedX, resolvedY, current.biomeProps)
         val isAirborne = p.yHeight > targetHeight + 0.01f || p.verticalVelocity > 0f
         val nextVertVel: Float
         val nextYHeight: Float
@@ -214,8 +235,8 @@ object GameSimulation {
         )
 
         p = p.copy(
-            x = resolvedX,
-            y = resolvedY,
+            x = resolvedX2,
+            y = resolvedY2,
             yHeight = nextYHeight,
             verticalVelocity = nextVertVel,
             jumpCooldown = jumpCooldown,
@@ -289,10 +310,57 @@ object GameSimulation {
             }
         }
 
-        // Guards & Boss AI
+        // Collectible coins & floor puzzle plates (immediate pickup + non-duplicate reward ledger)
+        var updatedCoinIds = current.collectedCoinIds
+        var updatedClaimedRewards = current.claimedRewardIds
+        var coinGoldGained = 0
+        val updatedCoins = current.collectibleCoins.map { coin ->
+            if (coin.collected || coin.id in updatedCoinIds) {
+                coin.copy(collected = true)
+            } else if (!isAirborne && Vec2(p.x, p.y).distanceTo(Vec2(coin.x, coin.y)) <= 44f) {
+                val rewardKey = "reward_coin_${coin.id}"
+                updatedCoinIds = updatedCoinIds + coin.id
+                if (rewardKey !in updatedClaimedRewards) {
+                    updatedClaimedRewards = updatedClaimedRewards + rewardKey
+                    coinGoldGained += coin.value
+                    events += AudioCue.SFX_KEY_PICKUP
+                    spawnedFloats += FloatingText(nextFloatId++, "+${coin.value}G", coin.x, coin.y - 26f, 0.95f, isParry = true)
+                }
+                coin.copy(collected = true)
+            } else coin
+        }
+        var plateGoldGained = 0
+        var plateShardsGained = 0
+        var plateActivatedNow = false
+        val updatedPlates = current.puzzlePlates.map { plate ->
+            if (!plate.activated && !isAirborne && Vec2(p.x, p.y).distanceTo(Vec2(plate.x, plate.y)) <= 46f) {
+                val rewardKey = "reward_${plate.id}"
+                plateActivatedNow = true
+                newRipples += NoiseRipple(plate.x, plate.y, 28f, 0.95f, isShadow = true)
+                events += AudioCue.SFX_LOCK_UNLOCK
+                if (rewardKey !in updatedClaimedRewards) {
+                    updatedClaimedRewards = updatedClaimedRewards + rewardKey
+                    plateGoldGained += 40
+                    plateShardsGained += 8
+                    spawnedFloats += FloatingText(nextFloatId++, if (isAr) "+40G لغز!" else "+40G PUZZLE!", plate.x, plate.y - 34f, 1.15f, isParry = true)
+                }
+                plate.copy(activated = true)
+            } else plate
+        }
+        if (coinGoldGained > 0 || plateGoldGained > 0 || plateShardsGained > 0) {
+            p = p.copy(
+                gold = p.gold + coinGoldGained + plateGoldGained,
+                shadowShards = p.shadowShards + plateShardsGained
+            )
+        }
+
+        // Lava hazard burn damage when grounded
+        var hitDamage = if (onLavaNow && !isAirborne && p.invulnTimer <= 0f) 12f * dt else 0f
+
+        // Guards & Boss AI (with ally alert propagation)
+        val alertSourcePos = current.guards.firstOrNull { it.alive && !it.isBoss && it.alertState == AlertState.CHASING }?.let { Vec2(p.x, p.y) }
         var distractPos = current.distractStonePosition
         var playerCaught = false
-        var hitDamage = 0f
         var anyChasing = false
         var parriedThisFrame = false
         var dialogueUpdate = current.dialogue?.let {
@@ -461,8 +529,13 @@ object GameSimulation {
                 )
             }
 
-            // Standard patrolling guard AI
-            val los = CollisionResolver.hasLineOfSight(g.x, g.y, p.x, p.y, obstacles)
+            // Distance-tiered throttling: distant calm patrolling guards skip expensive LOS checks
+            val distToPlayer = sqrt((p.x - g.x) * (p.x - g.x) + (p.y - g.y) * (p.y - g.y))
+            val isDistantCalm = distToPlayer > 780f && g.alertState == AlertState.PATROL && distractPos == null
+            val los = if (isDistantCalm) false else CollisionResolver.hasLineOfSight(g.x, g.y, p.x, p.y, obstacles)
+            val effectiveNoise = distractPos ?: alertSourcePos?.takeIf {
+                g.alertState == AlertState.PATROL && Vec2(g.x, g.y).distanceTo(it) <= 280f
+            }
             val perception = GuardPerception.evaluate(
                 GuardPerceptionInput(
                     guardX = g.x,
@@ -473,8 +546,8 @@ object GameSimulation {
                     targetCrouching = p.isCrouching,
                     targetCloaked = p.hasCloak || p.shadowCloakActiveTimer > 0f,
                     hasLineOfSight = los,
-                    noiseX = distractPos?.x,
-                    noiseY = distractPos?.y
+                    noiseX = effectiveNoise?.x,
+                    noiseY = effectiveNoise?.y
                 )
             )
             var suspicion = (g.suspicion + perception.suspicionDelta * dt).coerceIn(0f, 1.3f)
@@ -482,9 +555,9 @@ object GameSimulation {
             var invTarget = g.investigateTarget
             var invTimer = (g.investigateTimer - dt).coerceAtLeast(0f)
 
-            if (perception.hearsNoise && distractPos != null && alert != AlertState.CHASING) {
+            if (perception.hearsNoise && effectiveNoise != null && alert != AlertState.CHASING) {
                 alert = AlertState.INVESTIGATING
-                invTarget = distractPos
+                invTarget = effectiveNoise
                 invTimer = 4.5f
                 suspicion = maxOf(suspicion, 0.55f)
             } else if (suspicion >= 1.0f || (perception.canSeeTarget && perception.distanceToTarget < 110f)) {
@@ -544,8 +617,26 @@ object GameSimulation {
                     worldHeight = current.region.worldHeight,
                     obstacles = obstacles
                 )
-                gx = rgx
-                gy = rgy
+                // Corner-navigation fallback: if blocked while chasing, slide perpendicular around corner
+                val movedDist = sqrt((rgx - g.x) * (rgx - g.x) + (rgy - g.y) * (rgy - g.y))
+                if (alert == AlertState.CHASING && move > 0.1f && movedDist < move * 0.25f) {
+                    val sign = if ((g.id.hashCode() and 1) == 0) 1f else -1f
+                    val (sx, sy) = CollisionResolver.resolveCircleSweptAgainstWalls(
+                        startX = g.x,
+                        startY = g.y,
+                        targetX = g.x - ndy * sign * move,
+                        targetY = g.y + ndx * sign * move,
+                        radius = GUARD_RADIUS,
+                        worldWidth = current.region.worldWidth,
+                        worldHeight = current.region.worldHeight,
+                        obstacles = obstacles
+                    )
+                    gx = sx
+                    gy = sy
+                } else {
+                    gx = rgx
+                    gy = rgy
+                }
             } else if (alert == AlertState.PATROL) {
                 wpIdx = (wpIdx + 1) % g.waypoints.size
             } else if (alert == AlertState.INVESTIGATING) {
@@ -609,7 +700,12 @@ object GameSimulation {
         }
 
         if (hitDamage > 0f) {
-            val newHealth = (p.health - hitDamage).coerceAtLeast(0f)
+            val shieldDef = EquipmentCatalog.byId(p.equippedShieldId)?.defenseBonus ?: 0f
+            val armorDef = EquipmentCatalog.byId(p.equippedArmorId)?.defenseBonus ?: 0f
+            val totalDef = shieldDef + armorDef
+            val mitigation = (totalDef / (totalDef + 140f)).coerceIn(0f, 0.48f)
+            val finalDamage = (hitDamage * (1f - mitigation)).coerceAtLeast(1f)
+            val newHealth = (p.health - finalDamage).coerceAtLeast(0f)
             val triggerDeathNow = newHealth <= 0f && !p.deathCinematicTriggered
             p = p.copy(
                 health = newHealth,
@@ -621,7 +717,7 @@ object GameSimulation {
             )
             spawnedFloats += FloatingText(
                 nextFloatId++,
-                "-${hitDamage.toInt()}",
+                "-${finalDamage.toInt()}",
                 p.x,
                 p.y - 28f,
                 0.85f,
@@ -705,9 +801,16 @@ object GameSimulation {
                     equippedWeaponId = p.equippedWeaponId,
                     purchasedWeaponIds = p.purchasedWeaponIds,
                     weaponUpgrades = p.weaponUpgrades,
+                    equippedShieldId = p.equippedShieldId,
+                    equippedArmorId = p.equippedArmorId,
+                    purchasedEquipmentIds = p.purchasedEquipmentIds,
                     defeatedBossIds = current.defeatedBossIds,
                     completedMissionIds = current.completedMissionIds,
                     collectedItemIds = current.collectedItemIds,
+                    collectedCoinIds = updatedCoinIds,
+                    claimedRewardIds = updatedClaimedRewards,
+                    currentMissionId = current.currentMissionId,
+                    gameCompleted = current.gameCompleted,
                     openingCinematicWatched = current.openingCinematicWatched,
                     hasSavedProgress = true,
                     unlockedStages = current.unlockedStages + current.region.name + nextRegion.name
@@ -756,7 +859,22 @@ object GameSimulation {
                 }
             }
 
-        val targetGateProgress = if (current.gateOpened) 1f else 0f
+        val autoOpenGateNow = !current.gateOpened &&
+            current.gatePosition != null &&
+            p.hasKey &&
+            Vec2(p.x, p.y).distanceTo(current.gatePosition) < 82f &&
+            when (current.region) {
+                GameRegion.BLOOD_GATE -> updatedGuards.none { it.alive && it.id == "boss_royal_general" }
+                else -> updatedGuards.none { it.alive && it.isBoss }
+            }
+        val effectiveGateOpened = current.gateOpened || autoOpenGateNow
+        val effectiveLockedBounds = if (effectiveGateOpened) null else current.lockedGateBounds
+        if (autoOpenGateNow) {
+            events += AudioCue.SFX_LOCK_UNLOCK
+            events += AudioCue.SFX_DOOR_IRON_OPEN
+        }
+
+        val targetGateProgress = if (effectiveGateOpened) 1f else 0f
         val nextGateProgress = current.gateOpenProgress + (targetGateProgress - current.gateOpenProgress) * (dt * 1.85f).coerceAtMost(1f)
         val clampedGateProgress = if (kotlin.math.abs(targetGateProgress - nextGateProgress) < 0.005f) targetGateProgress else nextGateProgress.coerceIn(0f, 1f)
 
@@ -764,6 +882,8 @@ object GameSimulation {
             screenMode = screenMode,
             player = p,
             guards = updatedGuards,
+            gateOpened = effectiveGateOpened,
+            lockedGateBounds = effectiveLockedBounds,
             gateOpenProgress = clampedGateProgress,
             bossEncounterActive = bossActive,
             distractStonePosition = distractPos,
@@ -773,16 +893,24 @@ object GameSimulation {
             floatingTexts = updatedFloats,
             nextFloatingId = nextFloatId,
             dialogue = dialogueUpdate,
+            seals = current.seals,
+            collectibleCoins = updatedCoins,
+            puzzlePlates = updatedPlates,
+            collectedCoinIds = updatedCoinIds,
+            claimedRewardIds = updatedClaimedRewards,
             interactPrompt = prompt,
             elapsedTime = current.elapsedTime + dt,
             cameraShake = cameraShake,
-            checkpointFlashTimer = (current.checkpointFlashTimer - dt).coerceAtLeast(0f),
+            checkpointFlashTimer = if (plateActivatedNow) 2.0f else (current.checkpointFlashTimer - dt).coerceAtLeast(0f),
             cloakRevealTimer = (current.cloakRevealTimer - dt).coerceAtLeast(0f),
             distractCooldown = (current.distractCooldown - dt).coerceAtLeast(0f),
             activeMusicCue = desiredMusic,
             activeAmbientCue = desiredAmbient
         )
 
+        if (coinGoldGained > 0 || plateActivatedNow) {
+            checkpoint = snapshot(next)
+        }
         return SimulationResult(next, events, checkpoint)
     }
 
@@ -923,7 +1051,16 @@ object GameSimulation {
             1 -> 1.18f
             else -> 1.00f
         }
-        val baseReach = if (nextCombo == 2) 92f else 80f
+        val baseReach = when (weapon.visualStyle) {
+            WeaponVisualStyle.GREATSWORD, WeaponVisualStyle.WARHAMMER -> if (nextCombo == 2) 104f else 90f
+            WeaponVisualStyle.TWIN_DAGGER -> if (nextCombo == 2) 82f else 72f
+            else -> if (nextCombo == 2) 92f else 80f
+        }
+        val knockbackDist = when (weapon.visualStyle) {
+            WeaponVisualStyle.GREATSWORD, WeaponVisualStyle.WARHAMMER -> 24f
+            WeaponVisualStyle.TWIN_DAGGER -> 9f
+            else -> 15f
+        }
         val reach = if (weapon.id == "ancient_temple_halberd") baseReach * 1.20f else baseReach
 
         var hitAny = false
@@ -960,6 +1097,20 @@ object GameSimulation {
                 if (dead && g.isBoss) {
                     bossJustDefeated = true
                     newlyDefeatedBosses += g.id
+                } else if (dead) {
+                    val killGold = when (g.archetype) {
+                        EnemyArchetype.ELITE_GUARD, EnemyArchetype.FROST_KNIGHT, EnemyArchetype.STONE_GOLEM -> 32
+                        EnemyArchetype.LICH_SORCERER, EnemyArchetype.THREE_HEADED_HOUND -> 26
+                        else -> 18
+                    }
+                    newFloats += FloatingText(
+                        id = nextFloatId++,
+                        text = "+${killGold}G",
+                        x = g.x,
+                        y = g.y - 52f,
+                        remainingSeconds = 1.0f,
+                        isParry = true
+                    )
                 }
                 newFloats += FloatingText(
                     id = nextFloatId++,
@@ -970,7 +1121,22 @@ object GameSimulation {
                     isCritical = isBehind || isPunish || isCrit || nextCombo == 2
                 )
                 val dDur = if (dead) deathDurationFor(g) else 0f
+                val kLen = dist.coerceAtLeast(1f)
+                val (kbX, kbY) = if (!g.isBoss && !dead) {
+                    CollisionResolver.resolveCircleSweptAgainstWalls(
+                        startX = g.x,
+                        startY = g.y,
+                        targetX = g.x + (dx / kLen) * knockbackDist,
+                        targetY = g.y + (dy / kLen) * knockbackDist,
+                        radius = GUARD_RADIUS,
+                        worldWidth = current.region.worldWidth,
+                        worldHeight = current.region.worldHeight,
+                        obstacles = obstacles
+                    )
+                } else g.x to g.y
                 g.copy(
+                    x = kbX,
+                    y = kbY,
                     health = nh,
                     alive = !dead,
                     deathTimer = if (dead) dDur else g.deathTimer,
@@ -981,6 +1147,15 @@ object GameSimulation {
             } else {
                 g
             }
+        }
+        val regularKillsGold = current.guards.zip(newGuards).sumOf { (before, after) ->
+            if (before.alive && !after.alive && !before.isBoss) {
+                when (before.archetype) {
+                    EnemyArchetype.ELITE_GUARD, EnemyArchetype.FROST_KNIGHT, EnemyArchetype.STONE_GOLEM -> 32
+                    EnemyArchetype.LICH_SORCERER, EnemyArchetype.THREE_HEADED_HOUND -> 26
+                    else -> 18
+                }
+            } else 0
         }
 
         val events = mutableListOf(AudioCue.SFX_SWORD_SWING)
@@ -1094,6 +1269,18 @@ object GameSimulation {
             if (p.swordDrawProgress < 0.2f) add(NoiseRipple(p.x, p.y, 16f, 0.72f, isShadow = true))
             if (hitAny && weapon.id == "lord_of_shadow_sovereign") add(NoiseRipple(p.x, p.y, 48f, 1.0f, isShadow = true))
         }
+        // Non-duplicate boss reward ledger
+        var bossGoldAward = 0
+        var bossShardAward = 0
+        val newBossRewardKeys = mutableSetOf<String>()
+        for (bid in newlyDefeatedBosses) {
+            val rk = "reward_boss_$bid"
+            if (rk !in current.claimedRewardIds) {
+                newBossRewardKeys += rk
+                bossGoldAward += if (bid == "boss_shadow_dragon") 300 else 150
+                bossShardAward += if (bid == "boss_shadow_dragon") 60 else 20
+            }
+        }
         val next = current.copy(
             player = p.copy(
                 attackTimer = 0.24f,
@@ -1107,8 +1294,8 @@ object GameSimulation {
                 phantomSpeedUnlocked = unlockedPhantomNow,
                 energy = (p.energy + energyBonus).coerceAtMost(p.maxEnergy),
                 health = (p.health + lifesteal).coerceAtMost(p.maxHealth),
-                gold = p.gold + (if ("boss_shadow_dragon" in newlyDefeatedBosses) 300 else if (bossJustDefeated) 150 else 0),
-                shadowShards = p.shadowShards + (if ("boss_shadow_dragon" in newlyDefeatedBosses) 60 else if (bossJustDefeated) 20 else 0),
+                gold = p.gold + regularKillsGold + bossGoldAward,
+                shadowShards = p.shadowShards + (if (regularKillsGold > 0) 2 else 0) + bossShardAward,
                 xp = remainderXp,
                 level = nextLevel,
                 animState = if (nextCombo == 2) {
@@ -1130,6 +1317,7 @@ object GameSimulation {
             defeatedBossIds = updatedDefeatedBossIds,
             completedMissionIds = updatedMissions,
             collectedItemIds = updatedItems,
+            claimedRewardIds = current.claimedRewardIds + newBossRewardKeys,
             objectiveText = WorldBlueprint.regionObjective(
                 region = current.region,
                 hasKey = p.hasKey,
@@ -1201,18 +1389,21 @@ object GameSimulation {
         val p = current.player
         val playerPos = Vec2(p.x, p.y)
 
-        // 0. Metal fragment pickup (Mission step 1)
+        // 0. Metal fragment pickup (Mission step 1, non-duplicate reward)
         val frag = current.metalFragmentPosition
         if (frag != null && !p.metalFragmentCollected && playerPos.distanceTo(frag) < 82f) {
+            val rk = "reward_metal_fragment"
+            val firstClaim = rk !in current.claimedRewardIds
             val np = p.copy(
                 metalFragmentCollected = true,
-                gold = p.gold + 35,
-                xp = p.xp + 40,
+                gold = p.gold + if (firstClaim) 35 else 0,
+                xp = p.xp + if (firstClaim) 40 else 0,
                 interactTimer = 0.35f
             )
             val next = current.copy(
                 player = np,
                 metalFragmentPosition = null,
+                claimedRewardIds = current.claimedRewardIds + rk,
                 checkpointFlashTimer = 2.0f,
                 objectiveText = WorldBlueprint.prisonObjective(np.hasKey, current.gateOpened, current.bossDefeated, language, true),
                 dialogue = DialogueCue(
@@ -1228,14 +1419,21 @@ object GameSimulation {
             )
         }
 
-        // 1. Royal decree evidence
+        // 1. Royal decree evidence (non-duplicate reward)
         val ev = current.evidencePosition
         if (ev != null && !current.evidenceRead && playerPos.distanceTo(ev) < 78f) {
-            val np = p.copy(gold = p.gold + 50, shadowShards = p.shadowShards + 5, interactTimer = 0.35f)
+            val rk = "reward_decree_${current.region.name}"
+            val firstClaim = rk !in current.claimedRewardIds
+            val np = p.copy(
+                gold = p.gold + if (firstClaim) 50 else 0,
+                shadowShards = p.shadowShards + if (firstClaim) 5 else 0,
+                interactTimer = 0.35f
+            )
             val next = current.copy(
                 player = np,
                 evidenceRead = true,
                 collectedItemIds = current.collectedItemIds + "royal_decree",
+                claimedRewardIds = current.claimedRewardIds + rk,
                 completedMissionIds = current.completedMissionIds + if (current.region == GameRegion.PRISON) setOf("ch1_m2_decree") else setOf("side_ash_patrol"),
                 checkpointFlashTimer = 2.0f,
                 dialogue = DialogueCue(
@@ -1393,6 +1591,8 @@ object GameSimulation {
         // 5. Altar interactions: Shadow Core Sanctuary finale (Ch 9) & Ancient Shadow Temple Cloak (Ch 6)
         val altar = current.cloakPedestalPosition
         if (altar != null && current.region == GameRegion.OATH_OF_FLAME && !p.shadowCoreAbsorbed && playerPos.distanceTo(altar) < 106f) {
+            val coreRk = "reward_shadow_core"
+            val firstCore = coreRk !in current.claimedRewardIds
             val np = p.copy(
                 hasCloak = true,
                 dashUnlocked = true,
@@ -1401,14 +1601,15 @@ object GameSimulation {
                 shadowCoreAbsorbed = true,
                 energy = p.maxEnergy,
                 health = p.maxHealth,
-                level = p.level + 2,
-                shadowShards = p.shadowShards + 100
+                level = p.level + if (firstCore) 2 else 0,
+                shadowShards = p.shadowShards + if (firstCore) 100 else 0
             )
             val next = current.copy(
                 screenMode = GameScreenMode.VICTORY,
                 player = np,
                 gateOpened = true,
                 bossDefeated = true,
+                gameCompleted = true,
                 cloakRevealTimer = 3.2f,
                 checkpointFlashTimer = 3.0f,
                 objectiveText = if (isAr) {
@@ -1428,6 +1629,7 @@ object GameSimulation {
                 ),
                 unlockedStages = current.unlockedStages + GameRegion.OATH_OF_FLAME.name,
                 collectedItemIds = current.collectedItemIds + "shadow_core_relic",
+                claimedRewardIds = current.claimedRewardIds + coreRk,
                 completedMissionIds = current.completedMissionIds + setOf("ch9_m2_core", "ch9_m3_ascension")
             )
             return SimulationResult(
@@ -1539,6 +1741,8 @@ object GameSimulation {
             } else g
         }
         val drawFlash = if (p.swordDrawProgress < 0.2f) 0.45f else p.swordDrawFlashTimer
+        val ssBossKeys = newlyDefeatedBosses.map { "reward_boss_$it" }.filter { it !in current.claimedRewardIds }.toSet()
+        val ssBossGold = ssBossKeys.sumOf { if (it.endsWith("boss_shadow_dragon")) 300 else 150 }
         val np = p.copy(
             energy = (p.energy - 30f).coerceAtLeast(0f),
             shadowStrikeTimer = 0.24f,
@@ -1550,8 +1754,8 @@ object GameSimulation {
             shadowCloneUnlocked = p.shadowCloneUnlocked || ("boss_lilith" in newlyDefeatedBosses),
             phantomSpeedUnlocked = p.phantomSpeedUnlocked || ("boss_seraphina" in newlyDefeatedBosses),
             shadowShards = if (hitAny) p.shadowShards + 2 else p.shadowShards,
-            gold = if (bossJustDefeated) p.gold + 300 else p.gold,
-            level = if (bossJustDefeated) p.level + 1 else p.level
+            gold = p.gold + ssBossGold,
+            level = if (ssBossKeys.isNotEmpty()) p.level + 1 else p.level
         )
         val events = mutableListOf(if (cloneBonus) AudioCue.SFX_SHADOW_EXPLOSION else AudioCue.SFX_SHADOW_MAGIC)
         if (hitAny) {
@@ -1593,6 +1797,7 @@ object GameSimulation {
             cameraShake = if (hitAny) 0.72f else 0.35f,
             defeatedBossIds = current.defeatedBossIds + newlyDefeatedBosses,
             collectedItemIds = updatedItems,
+            claimedRewardIds = current.claimedRewardIds + ssBossKeys,
             objectiveText = WorldBlueprint.regionObjective(
                 current.region, np.hasKey, thronePortalOpen, nextBossDefeated,
                 current.seals.count { it.activated }, current.seals.size,
@@ -1880,8 +2085,35 @@ object GameSimulation {
         )
     }
 
+    fun purchaseEquipment(cp: CheckpointData, equipmentId: String): CheckpointData? {
+        val item = EquipmentCatalog.byId(equipmentId) ?: return null
+        if (EquipmentCatalog.isOwned(item.id, cp.purchasedEquipmentIds)) return null
+        if (cp.level < item.requiredLevel) return null
+        if (cp.gold < item.goldCost || cp.shadowShards < item.shardCost) return null
+        val updatedSet = cp.purchasedEquipmentIds + item.id
+        return cp.copy(
+            gold = cp.gold - item.goldCost,
+            shadowShards = cp.shadowShards - item.shardCost,
+            purchasedEquipmentIds = updatedSet,
+            equippedShieldId = if (item.category == EquipmentCategory.SHIELDS) item.id else cp.equippedShieldId,
+            equippedArmorId = if (item.category == EquipmentCategory.ARMOR) item.id else cp.equippedArmorId
+        )
+    }
+
+    fun equipEquipment(cp: CheckpointData, equipmentId: String): CheckpointData? {
+        val item = EquipmentCatalog.byId(equipmentId) ?: return null
+        if (!EquipmentCatalog.isOwned(item.id, cp.purchasedEquipmentIds)) return null
+        return when (item.category) {
+            EquipmentCategory.SHIELDS -> cp.copy(equippedShieldId = item.id)
+            EquipmentCategory.ARMOR -> cp.copy(equippedArmorId = item.id)
+            EquipmentCategory.AXES -> cp
+        }
+    }
+
     fun snapshot(state: WorldState): CheckpointData = CheckpointData(
+        saveSchemaVersion = CheckpointData.SAVE_SCHEMA_VERSION,
         region = state.region,
+        currentMissionId = state.currentMissionId,
         playerX = state.player.x,
         playerY = state.player.y,
         playerHealth = state.player.health,
@@ -1896,6 +2128,7 @@ object GameSimulation {
         shadowCloneUnlocked = state.player.shadowCloneUnlocked,
         phantomSpeedUnlocked = state.player.phantomSpeedUnlocked,
         shadowCoreAbsorbed = state.player.shadowCoreAbsorbed,
+        gameCompleted = state.gameCompleted || state.player.shadowCoreAbsorbed,
         level = state.player.level,
         gold = state.player.gold,
         shadowShards = state.player.shadowShards,
@@ -1904,9 +2137,14 @@ object GameSimulation {
         equippedWeaponId = state.player.equippedWeaponId,
         purchasedWeaponIds = state.player.purchasedWeaponIds,
         weaponUpgrades = state.player.weaponUpgrades,
+        equippedShieldId = state.player.equippedShieldId,
+        equippedArmorId = state.player.equippedArmorId,
+        purchasedEquipmentIds = state.player.purchasedEquipmentIds,
         defeatedBossIds = state.defeatedBossIds,
         completedMissionIds = state.completedMissionIds,
         collectedItemIds = state.collectedItemIds,
+        collectedCoinIds = state.collectedCoinIds,
+        claimedRewardIds = state.claimedRewardIds,
         openingCinematicWatched = state.openingCinematicWatched,
         hasSavedProgress = true,
         unlockedStages = state.unlockedStages + state.region.name

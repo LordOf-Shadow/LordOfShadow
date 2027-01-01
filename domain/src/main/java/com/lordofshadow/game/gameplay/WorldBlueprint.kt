@@ -176,12 +176,17 @@ object WorldBlueprint {
                 shadowCoreAbsorbed = checkpoint?.shadowCoreAbsorbed == true,
                 equippedWeaponId = checkpoint?.equippedWeaponId ?: WeaponCatalog.STARTER_WEAPON_ID,
                 purchasedWeaponIds = checkpoint?.purchasedWeaponIds ?: setOf(WeaponCatalog.STARTER_WEAPON_ID),
-                weaponUpgrades = checkpoint?.weaponUpgrades ?: emptyMap()
+                weaponUpgrades = checkpoint?.weaponUpgrades ?: emptyMap(),
+                equippedShieldId = checkpoint?.equippedShieldId ?: EquipmentCatalog.STARTER_SHIELD_ID,
+                equippedArmorId = checkpoint?.equippedArmorId ?: EquipmentCatalog.STARTER_ARMOR_ID,
+                purchasedEquipmentIds = checkpoint?.purchasedEquipmentIds ?: setOf(EquipmentCatalog.STARTER_SHIELD_ID, EquipmentCatalog.STARTER_ARMOR_ID)
             ),
             guards = guards,
             walls = walls,
             lockedGateBounds = if (gateOpened) null else gateRect,
             torches = torches,
+            collectibleCoins = defaultCoinsFor(GameRegion.PRISON, checkpoint?.collectedCoinIds ?: emptySet()),
+            puzzlePlates = defaultPlatesFor(GameRegion.PRISON, checkpoint?.claimedRewardIds ?: emptySet()),
             biomeProps = listOf(
                 BiomeProp(BiomePropKind.RUIN_PILLAR, 390f, 240f, 0.95f),
                 BiomeProp(BiomePropKind.RUIN_PILLAR, 390f, 620f, 0.95f),
@@ -217,6 +222,9 @@ object WorldBlueprint {
             defeatedBossIds = checkpoint?.defeatedBossIds ?: emptySet(),
             completedMissionIds = checkpoint?.completedMissionIds ?: emptySet(),
             collectedItemIds = checkpoint?.collectedItemIds ?: emptySet(),
+            collectedCoinIds = checkpoint?.collectedCoinIds ?: emptySet(),
+            claimedRewardIds = checkpoint?.claimedRewardIds ?: emptySet(),
+            gameCompleted = checkpoint?.gameCompleted == true || checkpoint?.shadowCoreAbsorbed == true,
             openingCinematicWatched = checkpoint?.openingCinematicWatched == true
         )
     }
@@ -342,12 +350,17 @@ object WorldBlueprint {
                 shadowCoreAbsorbed = checkpoint?.shadowCoreAbsorbed == true,
                 equippedWeaponId = checkpoint?.equippedWeaponId ?: WeaponCatalog.STARTER_WEAPON_ID,
                 purchasedWeaponIds = checkpoint?.purchasedWeaponIds ?: setOf(WeaponCatalog.STARTER_WEAPON_ID),
-                weaponUpgrades = checkpoint?.weaponUpgrades ?: emptyMap()
+                weaponUpgrades = checkpoint?.weaponUpgrades ?: emptyMap(),
+                equippedShieldId = checkpoint?.equippedShieldId ?: EquipmentCatalog.STARTER_SHIELD_ID,
+                equippedArmorId = checkpoint?.equippedArmorId ?: EquipmentCatalog.STARTER_ARMOR_ID,
+                purchasedEquipmentIds = checkpoint?.purchasedEquipmentIds ?: setOf(EquipmentCatalog.STARTER_SHIELD_ID, EquipmentCatalog.STARTER_ARMOR_ID)
             ),
             guards = guards,
             walls = walls,
             torches = torches,
             seals = seals,
+            collectibleCoins = defaultCoinsFor(GameRegion.CRYPT, checkpoint?.collectedCoinIds ?: emptySet()),
+            puzzlePlates = defaultPlatesFor(GameRegion.CRYPT, checkpoint?.claimedRewardIds ?: emptySet()),
             gateOpened = hasCloak,
             bossDefeated = bossDefeated,
             bossTriggerX = 760f,
@@ -371,8 +384,80 @@ object WorldBlueprint {
             defeatedBossIds = checkpoint?.defeatedBossIds ?: emptySet(),
             completedMissionIds = checkpoint?.completedMissionIds ?: emptySet(),
             collectedItemIds = checkpoint?.collectedItemIds ?: emptySet(),
+            collectedCoinIds = checkpoint?.collectedCoinIds ?: emptySet(),
+            claimedRewardIds = checkpoint?.claimedRewardIds ?: emptySet(),
+            gameCompleted = checkpoint?.gameCompleted == true || checkpoint?.shadowCoreAbsorbed == true,
             openingCinematicWatched = checkpoint?.openingCinematicWatched == true
         )
+    }
+
+    internal fun defaultCoinsFor(region: GameRegion, collectedIds: Set<String>): List<CollectibleCoin> {
+        val raw = when (region) {
+            GameRegion.PRISON -> listOf(
+                CollectibleCoin("coin_prison_1", 390f, 390f, 25),
+                CollectibleCoin("coin_prison_2", 740f, 240f, 30),
+                CollectibleCoin("coin_prison_3", 860f, 690f, 35)
+            )
+            GameRegion.SHROUDED_FOREST -> listOf(
+                CollectibleCoin("coin_forest_1", 360f, 490f, 30),
+                CollectibleCoin("coin_forest_2", 620f, 260f, 35),
+                CollectibleCoin("coin_forest_3", 990f, 700f, 40)
+            )
+            GameRegion.FROST_BRIDGE -> listOf(
+                CollectibleCoin("coin_frost_1", 430f, 410f, 35),
+                CollectibleCoin("coin_frost_2", 760f, 300f, 40),
+                CollectibleCoin("coin_frost_3", 860f, 540f, 45)
+            )
+            GameRegion.ROAD_OF_BANNERS -> listOf(
+                CollectibleCoin("coin_banners_1", 420f, 450f, 35),
+                CollectibleCoin("coin_banners_2", 950f, 240f, 45),
+                CollectibleCoin("coin_banners_3", 950f, 660f, 45)
+            )
+            GameRegion.ROYAL_SIEGE -> listOf(
+                CollectibleCoin("coin_siege_1", 480f, 470f, 40),
+                CollectibleCoin("coin_siege_2", 890f, 260f, 50),
+                CollectibleCoin("coin_siege_3", 890f, 680f, 50)
+            )
+            GameRegion.CRYPT -> listOf(
+                CollectibleCoin("coin_crypt_1", 260f, 430f, 40),
+                CollectibleCoin("coin_crypt_2", 660f, 210f, 50),
+                CollectibleCoin("coin_crypt_3", 1080f, 650f, 55)
+            )
+            GameRegion.BLOOD_GATE -> listOf(
+                CollectibleCoin("coin_blood_1", 410f, 440f, 45),
+                CollectibleCoin("coin_blood_2", 900f, 300f, 55),
+                CollectibleCoin("coin_blood_3", 900f, 580f, 55)
+            )
+            GameRegion.ROYAL_THRONE -> listOf(
+                CollectibleCoin("coin_throne_1", 430f, 460f, 55),
+                CollectibleCoin("coin_throne_2", 760f, 300f, 65),
+                CollectibleCoin("coin_throne_3", 760f, 620f, 65)
+            )
+            GameRegion.OATH_OF_FLAME -> listOf(
+                CollectibleCoin("coin_oath_1", 320f, 460f, 60),
+                CollectibleCoin("coin_oath_2", 860f, 260f, 75)
+            )
+            GameRegion.CITY_OF_ASH -> listOf(
+                CollectibleCoin("coin_ash_1", 530f, 560f, 35),
+                CollectibleCoin("coin_ash_2", 860f, 340f, 40)
+            )
+            GameRegion.DROWNED_MINES -> listOf(
+                CollectibleCoin("coin_mines_1", 470f, 250f, 35),
+                CollectibleCoin("coin_mines_2", 1080f, 450f, 45)
+            )
+        }
+        return raw.map { it.copy(collected = it.id in collectedIds) }
+    }
+
+    internal fun defaultPlatesFor(region: GameRegion, claimedRewardIds: Set<String>): List<FloorPuzzlePlate> {
+        val raw = when (region) {
+            GameRegion.PRISON -> listOf(FloorPuzzlePlate("plate_prison_vault", 730f, 580f))
+            GameRegion.CRYPT -> listOf(FloorPuzzlePlate("plate_crypt_sigil", 440f, 430f))
+            GameRegion.SHROUDED_FOREST -> listOf(FloorPuzzlePlate("plate_forest_rune", 660f, 490f))
+            GameRegion.DROWNED_MINES -> listOf(FloorPuzzlePlate("plate_mines_sluice", 610f, 300f))
+            else -> emptyList()
+        }
+        return raw.map { it.copy(activated = "reward_${it.id}" in claimedRewardIds) }
     }
 
     fun buildRegion(

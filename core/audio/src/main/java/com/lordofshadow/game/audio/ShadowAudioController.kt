@@ -272,7 +272,7 @@ class ShadowAudioController(
             currentPriority.level >= MusicPriority.COMBAT.level -> 0.54f
             else -> 0.46f
         }
-        val duck = if (dialogueDucking && currentPriority.level < MusicPriority.BOSS.level) 0.34f else if (dialogueDucking) 0.56f else 1.0f
+        val duck = if (dialogueDucking && currentPriority.level < MusicPriority.BOSS.level) 0.22f else if (dialogueDucking) 0.38f else 1.0f
         return (chVol * masterVolume * modeMix * duck * trackNormalizationGain(track)).coerceIn(0f, 1f)
     }
 
@@ -574,6 +574,7 @@ class ShadowAudioController(
                 step += 1
                 val remain = (1f - step.toFloat() / steps).coerceAtLeast(0f)
                 runCatching { outgoingPlayer?.setVolume(startVol * remain, startVol * remain) }
+                    .onFailure { Log.w("ShadowAudio", "${it.message}") }
                 if (remain > 0f) {
                     mainHandler.postDelayed(this, delay)
                 } else {
@@ -638,14 +639,19 @@ class ShadowAudioController(
 
     /**
      * Plays a single dialogue voice clip, immediately stopping any previous clip so lines never overlap.
+     * Invokes [onCompleted] on the main thread when playback finishes or cannot start (returns false when skipped/unavailable).
      */
-    fun playVoiceLine(voiceId: String?) {
+    fun playVoiceLine(voiceId: String?, onCompleted: (() -> Unit)? = null): Boolean {
         stopVoiceLine()
-        if (voiceId.isNullOrBlank() || muteAll || !dialogueEnabled) return
-        val resId = catalog.voiceRes[voiceId] ?: return
-        if (resId == 0) return
-        val gain = (dialogueVolume * masterVolume).coerceIn(0f, 1f)
+        if (voiceId.isNullOrBlank() || muteAll || !dialogueEnabled) {
+            return false
+        }
+        val resId = catalog.voiceRes[voiceId] ?: return false
+        if (resId == 0) return false
+        // Boost dialogue clarity slightly relative to bed music
+        val gain = (dialogueVolume * masterVolume * 1.08f).coerceIn(0f, 1f)
         activeVoiceId = voiceId
+        var started = false
         voicePlayer = runCatching {
             MediaPlayer.create(context, resId)?.apply {
                 isLooping = false
@@ -653,20 +659,24 @@ class ShadowAudioController(
                 setOnCompletionListener { mp ->
                     if (voicePlayer === mp) {
                         stopVoiceLine()
+                        mainHandler.post { onCompleted?.invoke() }
                     }
                 }
                 setOnErrorListener { mp, _, _ ->
                     if (voicePlayer === mp) {
                         stopVoiceLine()
+                        mainHandler.post { onCompleted?.invoke() }
                     }
                     true
                 }
                 start()
+                started = true
             }
         }.onFailure {
             Log.w("ShadowAudio", "Failed to play voice $voiceId: ${it.message}")
             activeVoiceId = null
         }.getOrNull()
+        return started
     }
 
     fun stopVoiceLine() {

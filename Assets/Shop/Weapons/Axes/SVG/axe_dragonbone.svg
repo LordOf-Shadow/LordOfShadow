@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+<defs>
+  <linearGradient id="blade_axe_dragonbone" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#FFFDE6"/>
+    <stop offset="48%" stop-color="#D6C6B4"/>
+    <stop offset="100%" stop-color="#7C7268"/>
+  </linearGradient>
+  <radialGradient id="aura_axe_dragonbone" cx="50%" cy="50%" r="50%">
+    <stop offset="0%" stop-color="#F59E0B" stop-opacity="0.52"/>
+    <stop offset="60%" stop-color="#F4D58A" stop-opacity="0.22"/>
+    <stop offset="100%" stop-color="#F4D58A" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="trim_axe_dragonbone" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#F59E0B"/>
+    <stop offset="100%" stop-color="#451A03"/>
+  </linearGradient>
+</defs>
+<circle cx="128" cy="128" r="102" fill="url(#aura_axe_dragonbone)"/>
+<g transform="rotate(-22 128 128)"><rect x="120" y="42" width="16" height="190" rx="6" fill="#451A03" stroke="#F59E0B" stroke-width="2"/><path d="M132,68 Q196,52 204,118 Q186,162 132,138 Z" fill="url(#blade_axe_dragonbone)" stroke="#F59E0B" stroke-width="2.8"/><polygon points="122,92 98,104 106,118 122,118" fill="url(#blade_axe_dragonbone)" stroke="#F59E0B" stroke-width="2"/><polygon points="128,28 140,60 116,60" fill="#F59E0B"/><circle cx="128" cy="108" r="9" fill="#F4D58A"/></g>
+</svg>

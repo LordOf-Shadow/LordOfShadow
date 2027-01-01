@@ -11,12 +11,19 @@ enum class WeaponCategory(val labelEn: String, val labelAr: String) {
     SPECIAL_WEAPONS("Special", "الخاصة")
 }
 
-enum class ItemRarity(val labelEn: String, val labelAr: String) {
-    COMMON("Common", "عادي"),
-    RARE("Rare", "نادر"),
-    EPIC("Epic", "ملحمي"),
-    LEGENDARY("Legendary", "أسطوري"),
-    MYTHIC("Mythic", "خرافي")
+enum class ItemRarity(
+    val labelEn: String,
+    val labelAr: String,
+    val primaryHex: Long,
+    val accentHex: Long
+) {
+    COMMON("Common", "عادي", 0xFF9CA3AF, 0xFF6B7280),
+    UNCOMMON("Uncommon", "غير شائع", 0xFF34D399, 0xFF059669),
+    RARE("Rare", "نادر", 0xFF60A5FA, 0xFF2563EB),
+    EPIC("Epic", "ملحمي", 0xFFA855F7, 0xFF7C3AED),
+    LEGENDARY("Legendary", "أسطوري", 0xFFF4D58A, 0xFFD97706),
+    MYTHIC("Mythic", "خرافي", 0xFFE879F9, 0xFF9333EA),
+    ROYAL("Royal", "ملكي", 0xFFEF4444, 0xFFF4D58A)
 }
 
 enum class WeaponVisualStyle {
@@ -435,3 +442,76 @@ object WeaponCatalog {
         )
     }
 }
+
+enum class EquipmentCategory(val labelEn: String, val labelAr: String) {
+    AXES("Axes", "الفؤوس"),
+    SHIELDS("Shields", "الدروع"),
+    ARMOR("Armor", "العتاد")
+}
+
+data class EquipmentDef(
+    val id: String,
+    val category: EquipmentCategory,
+    val rarity: ItemRarity,
+    val nameEn: String,
+    val nameAr: String,
+    val descEn: String,
+    val descAr: String,
+    val specialEn: String,
+    val specialAr: String,
+    val damageBonus: Float = 0f,
+    val defenseBonus: Float = 0f,
+    val hpBonus: Float = 0f,
+    val speedFactor: Float = 1.0f,
+    val goldCost: Int,
+    val shardCost: Int,
+    val requiredLevel: Int = 1,
+    val primaryHex: Long,
+    val glowHex: Long,
+    val emblemIndex: Int = 0
+) {
+    fun name(language: GameLanguage): String = if (language == GameLanguage.AR) nameAr else nameEn
+    fun description(language: GameLanguage): String = if (language == GameLanguage.AR) descAr else descEn
+    fun special(language: GameLanguage): String = if (language == GameLanguage.AR) specialAr else specialEn
+}
+
+object EquipmentCatalog {
+    const val STARTER_SHIELD_ID = "wood_buckler"
+    const val STARTER_ARMOR_ID = "prisoner_garb"
+
+    val items: List<EquipmentDef> = listOf(
+        // 6 Battle Axes
+        EquipmentDef("axe_iron_hatchet", EquipmentCategory.AXES, ItemRarity.COMMON, "Iron Hatchet", "فأس الحديد", "Heavy dungeon iron axe forged for breaking shields.", "فأس حديدية ثقيلة لتحطيم الدروع.", "+8 DMG vs Armored", "+8 ضرر ضد المدرعين", damageBonus = 14f, speedFactor = 0.92f, goldCost = 130, shardCost = 8, primaryHex = 0xFF94A3B8, glowHex = 0xFF64748B, emblemIndex = 0),
+        EquipmentDef("axe_blood_cleaver", EquipmentCategory.AXES, ItemRarity.UNCOMMON, "Blood Cleaver", "ساطور الدم", "Notched twin-edge cleaver used by gate guards.", "فأس مزدوجة الحافة يستخدمها حراس البوابة.", "Cleaving arc", "ضربة كاسحة", damageBonus = 22f, speedFactor = 0.88f, goldCost = 195, shardCost = 14, requiredLevel = 2, primaryHex = 0xFF9CA3AF, glowHex = 0xFF10B981, emblemIndex = 1),
+        EquipmentDef("axe_frost_reaver", EquipmentCategory.AXES, ItemRarity.RARE, "Frost Reaver", "حاصد الصقيع", "Tempered on the northern battlements of Frost Bridge.", "فأس مصقولة في برد جسر الصقيع.", "Chills struck foes", "تبطئ الأعداء", damageBonus = 30f, speedFactor = 0.90f, goldCost = 280, shardCost = 24, requiredLevel = 2, primaryHex = 0xFFCBD5E1, glowHex = 0xFF3B82F6, emblemIndex = 2),
+        EquipmentDef("axe_shadow_executioner", EquipmentCategory.AXES, ItemRarity.EPIC, "Shadow Executioner", "فأس جلاد الظل", "Obsidian crescent pulsing with dark eclipse runes.", "هلال من الأوبسيديان ينبض برونز الكسوف.", "Heavy stagger burst", "صدمة عنيفة", damageBonus = 40f, speedFactor = 0.86f, goldCost = 390, shardCost = 36, requiredLevel = 3, primaryHex = 0xFF4C1D95, glowHex = 0xFFA855F7, emblemIndex = 3),
+        EquipmentDef("axe_dragonbone", EquipmentCategory.AXES, ItemRarity.LEGENDARY, "Dragonbone Greataxe", "فأس عظم التنين", "Carved from an ancient scorched wyrm jaw.", "منحوتة من عظم تنين قديم.", "Ignites heavy strikes", "حرق بالضربات الثقيلة", damageBonus = 52f, speedFactor = 0.84f, goldCost = 540, shardCost = 58, requiredLevel = 4, primaryHex = 0xFF451A03, glowHex = 0xFFF59E0B, emblemIndex = 4),
+        EquipmentDef("axe_royal_sovereign", EquipmentCategory.AXES, ItemRarity.ROYAL, "Royal Eclipse Axe", "فأس الكسوف الملكي", "Gilded royal halberd-axe borne by the high throne.", "فأس العرش الملكي المزينة بالذهب والدم.", "Royal armor shatter", "تحطيم الدروع الملكي", damageBonus = 62f, speedFactor = 0.92f, goldCost = 680, shardCost = 75, requiredLevel = 5, primaryHex = 0xFFB91C1C, glowHex = 0xFFF4D58A, emblemIndex = 5),
+
+        // 8 Shields
+        EquipmentDef(STARTER_SHIELD_ID, EquipmentCategory.SHIELDS, ItemRarity.COMMON, "Wooden Buckler", "ترس خشبي", "Battered cell wood reinforced with rusted iron bands.", "ترس خشبي قديم مقوّى بأربطة حديدية.", "Basic parry guard", "صد أساسي", defenseBonus = 8f, goldCost = 0, shardCost = 0, primaryHex = 0xFF78350F, glowHex = 0xFF9CA3AF, emblemIndex = 0),
+        EquipmentDef("shield_iron_guard", EquipmentCategory.SHIELDS, ItemRarity.UNCOMMON, "Iron Guard Shield", "ترس الحارس الحديدي", "Standard kite shield issued to dungeon patrols.", "ترس حديدي متوازن لدوريات السجن.", "+10% parry window", "+10% نافذة الصد", defenseBonus = 14f, hpBonus = 10f, goldCost = 120, shardCost = 6, primaryHex = 0xFF64748B, glowHex = 0xFF34D399, emblemIndex = 1),
+        EquipmentDef("shield_knight_tower", EquipmentCategory.SHIELDS, ItemRarity.RARE, "Knight's Tower Shield", "ترس الفارس البرجي", "Tall emblazoned steel shield forged for siege lines.", "ترس فولاذي طويل لحصار القلاع.", "Reduces heavy knocks", "يقلل الارتداد", defenseBonus = 22f, hpBonus = 18f, goldCost = 200, shardCost = 14, requiredLevel = 2, primaryHex = 0xFF94A3B8, glowHex = 0xFF60A5FA, emblemIndex = 2),
+        EquipmentDef("shield_lion_king", EquipmentCategory.SHIELDS, ItemRarity.RARE, "King's Lion Shield", "درع الملك", "Royal bronze lion crest gleaming over blued steel.", "شعار الأسد الملكي البرونزي على الفولاذ الأزرق.", "+28 DEF • Counter boost", "دفاع +28 وهجوم مضاد", defenseBonus = 28f, hpBonus = 20f, goldCost = 180, shardCost = 12, requiredLevel = 2, primaryHex = 0xFFD97706, glowHex = 0xFF60A5FA, emblemIndex = 3),
+        EquipmentDef("shield_amethyst_ward", EquipmentCategory.SHIELDS, ItemRarity.EPIC, "Amethyst Ward", "درع الجمشت", "Arcane crystal barrier woven into dark filigree.", "حاجز بلوري بنفسجي محاط بنقوش قوطية.", "Absorbs shadow hits", "يمتص ضرر الظل", defenseBonus = 34f, hpBonus = 26f, goldCost = 310, shardCost = 28, requiredLevel = 3, primaryHex = 0xFF581C87, glowHex = 0xFFA855F7, emblemIndex = 4),
+        EquipmentDef("shield_eclipse_aegis", EquipmentCategory.SHIELDS, ItemRarity.LEGENDARY, "Eclipse Aegis", "إيجيس الكسوف", "Forged beneath the darkened sun to repel dragon fire.", "صُنع تحت الكسوف لرد نار التنين.", "High fire & crit resist", "مقاومة النار والحرجة", defenseBonus = 44f, hpBonus = 36f, goldCost = 470, shardCost = 48, requiredLevel = 4, primaryHex = 0xFF1E1B4B, glowHex = 0xFFF4D58A, emblemIndex = 5),
+        EquipmentDef("shield_shadow_mirror", EquipmentCategory.SHIELDS, ItemRarity.MYTHIC, "Shadow Mirror Shield", "درع مرآة الظل", "Reflects whispers of dark magic back at the caster.", "يعكس سحر الظلام نحو المهاجم.", "Reflects 15% dmg", "يعكس 15% ضرر", defenseBonus = 52f, hpBonus = 44f, goldCost = 620, shardCost = 68, requiredLevel = 5, primaryHex = 0xFF3B0764, glowHex = 0xFFE879F9, emblemIndex = 6),
+        EquipmentDef("shield_blood_crown", EquipmentCategory.SHIELDS, ItemRarity.ROYAL, "Blood Crown Aegis", "درع التاج القرمزي", "King Darius' ceremonial shield inlaid with crimson gold.", "درع الملك داريوس المرصع بالقرمزي والذهب.", "Supreme royal defense", "أقصى دفاع ملكي", defenseBonus = 60f, hpBonus = 55f, goldCost = 760, shardCost = 90, requiredLevel = 6, primaryHex = 0xFF991B1B, glowHex = 0xFFF4D58A, emblemIndex = 7),
+
+        // 8 Armor Sets
+        EquipmentDef(STARTER_ARMOR_ID, EquipmentCategory.ARMOR, ItemRarity.COMMON, "Prisoner's Garb", "رداء السجين", "Torn linen and weathered leather from the dungeon cells.", "كتان ممزق وجلد بالٍ من زنزانات السجن.", "Full mobility", "خفة حركة كاملة", defenseBonus = 6f, goldCost = 0, shardCost = 0, primaryHex = 0xFF57534E, glowHex = 0xFF9CA3AF, emblemIndex = 0),
+        EquipmentDef("armor_leather_scout", EquipmentCategory.ARMOR, ItemRarity.UNCOMMON, "Shadow Scout Leather", "درع الكشاف الجلدي", "Supple boiled leather quiet enough for night infiltration.", "جلد معالج صامت للتسلل الليلي.", "Stealth noise -15%", "تقليل الضوضاء 15%", defenseBonus = 13f, hpBonus = 15f, speedFactor = 1.05f, goldCost = 140, shardCost = 10, primaryHex = 0xFF3F3F46, glowHex = 0xFF34D399, emblemIndex = 1),
+        EquipmentDef("armor_chain_warden", EquipmentCategory.ARMOR, ItemRarity.RARE, "Warden's Chainmail", "درع السلاسل الحديدي", "Interlocking blackened steel rings worn by elites.", "حلقات فولاذ أسود متشابكة للحراس النخبة.", "Balanced poise", "ثبات متوازن", defenseBonus = 20f, hpBonus = 25f, goldCost = 230, shardCost = 18, requiredLevel = 2, primaryHex = 0xFF64748B, glowHex = 0xFF60A5FA, emblemIndex = 2),
+        EquipmentDef("armor_knight_plate", EquipmentCategory.ARMOR, ItemRarity.RARE, "Citadel Knight Plate", "درع فارس القلعة", "Engraved gothic breastplate with pauldrons.", "درع صدر قوطي منقوش مع واقيات كتف.", "Heavy blow guard", "حماية من الضربات الثقيلة", defenseBonus = 28f, hpBonus = 34f, goldCost = 310, shardCost = 24, requiredLevel = 2, primaryHex = 0xFF94A3B8, glowHex = 0xFF60A5FA, emblemIndex = 3),
+        EquipmentDef("armor_violet_raiment", EquipmentCategory.ARMOR, ItemRarity.EPIC, "Amethyst Shadow Mantle", "عباءة الظل البنفسجي", "Flowing arcane mantle edged in violet embroidery.", "عباءة سحرية مطرزة بالبنفسجي.", "+Energy regen", "تسريع طاقة الظل", defenseBonus = 36f, hpBonus = 44f, speedFactor = 1.04f, goldCost = 420, shardCost = 38, requiredLevel = 3, primaryHex = 0xFF4C1D95, glowHex = 0xFFA855F7, emblemIndex = 4),
+        EquipmentDef("armor_dragonscale", EquipmentCategory.ARMOR, ItemRarity.LEGENDARY, "Dragonscale Cuirass", "درع حراشف التنين", "Layered eclipse scales immune to cinder strikes.", "حراشف الكسوف المصفوفة المقاومة للهب.", "Scorched guard", "مقاومة النيران", defenseBonus = 46f, hpBonus = 60f, goldCost = 580, shardCost = 58, requiredLevel = 4, primaryHex = 0xFF3F1D1D, glowHex = 0xFFF59E0B, emblemIndex = 5),
+        EquipmentDef("armor_void_sovereign", EquipmentCategory.ARMOR, ItemRarity.MYTHIC, "Void Sovereign Plate", "درع حاكم الفراغ", "Weightless dark matter armor humming with shadow energy.", "درع فراغي خفيف ينبض بطاقة الظل.", "Shadow damage -25%", "تقليل ضرر الظل 25%", defenseBonus = 56f, hpBonus = 75f, speedFactor = 1.06f, goldCost = 720, shardCost = 78, requiredLevel = 5, primaryHex = 0xFF2E1065, glowHex = 0xFFE879F9, emblemIndex = 6),
+        EquipmentDef("armor_royal_eclipse", EquipmentCategory.ARMOR, ItemRarity.ROYAL, "Royal Eclipse Regalia", "زي الكسوف الملكي", "Crimson velvet and gilded plate worthy of the true heir.", "مخمل قرمزي وصفائح مذهبة للوريث الحقيقي.", "All-stats royal aura", "هالة ملكية شاملة", defenseBonus = 68f, hpBonus = 95f, speedFactor = 1.08f, goldCost = 880, shardCost = 105, requiredLevel = 6, primaryHex = 0xFF7F1D1D, glowHex = 0xFFF4D58A, emblemIndex = 7)
+    )
+
+    fun byId(id: String): EquipmentDef? = items.firstOrNull { it.id == id }
+    fun byCategory(category: EquipmentCategory): List<EquipmentDef> = items.filter { it.category == category }
+    fun isOwned(id: String, purchased: Set<String>): Boolean =
+        id == STARTER_SHIELD_ID || id == STARTER_ARMOR_ID || id in purchased
+}
+

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+<defs>
+  <linearGradient id="blade_energy_potion" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#2F7EFF"/>
+    <stop offset="48%" stop-color="#2563EB"/>
+    <stop offset="100%" stop-color="#153988"/>
+  </linearGradient>
+  <radialGradient id="aura_energy_potion" cx="50%" cy="50%" r="50%">
+    <stop offset="0%" stop-color="#93C5FD" stop-opacity="0.52"/>
+    <stop offset="60%" stop-color="#60A5FA" stop-opacity="0.22"/>
+    <stop offset="100%" stop-color="#60A5FA" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="trim_energy_potion" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#93C5FD"/>
+    <stop offset="100%" stop-color="#6B7280"/>
+  </linearGradient>
+</defs>
+<circle cx="128" cy="128" r="102" fill="url(#aura_energy_potion)"/>
+<rect x="108" y="42" width="40" height="18" rx="4" fill="#6B7280"/><rect x="104" y="60" width="48" height="22" rx="6" fill="#CBD5E1" fill-opacity="0.42" stroke="#93C5FD" stroke-width="3"/><path d="M104,82 L72,134 Q62,178 96,204 L160,204 Q194,178 184,134 L152,82 Z" fill="#1E1B2E" fill-opacity="0.62" stroke="#93C5FD" stroke-width="3.5"/><path d="M80,142 Q128,128 176,142 Q186,174 156,196 L100,196 Q70,174 80,142 Z" fill="url(#blade_energy_potion)"/><ellipse cx="106" cy="152" rx="10" ry="22" fill="#FFFFFF" opacity="0.28" transform="rotate(-14 106 152)"/>
+</svg>

@@ -94,7 +94,7 @@ fun CinematicDialogueOverlay(
     canSkip: Boolean,
     isMandatoryUnskippable: Boolean = false,
     cutoutPortraitContent: @Composable (speakerId: String, modifier: Modifier) -> Unit,
-    onPlayVoiceLine: (String?) -> Unit = {},
+    onPlayVoiceLine: (String?, (() -> Unit)?) -> Boolean = { _, _ -> false },
     onStopVoiceLine: () -> Unit = {},
     onFinished: () -> Unit,
     onSkip: () -> Unit
@@ -113,12 +113,45 @@ fun CinematicDialogueOverlay(
     val currentLine = lines[lineIndex.coerceIn(0, lines.lastIndex)]
     val fullText = currentLine.text(language)
     var revealedChars by remember(lineIndex, fullText) { mutableIntStateOf(0) }
+    var voiceActive by remember(lineIndex, currentLine.voiceId) { androidx.compose.runtime.mutableStateOf(false) }
 
-    LaunchedEffect(lineIndex, currentLine.voiceId, language) {
-        if (language == GameLanguage.AR) {
-            onPlayVoiceLine(currentLine.voiceId)
+    val advanceLineOnly: () -> Unit = {
+        if (lineIndex < lines.lastIndex) {
+            lineIndex += 1
         } else {
             onStopVoiceLine()
+            onFinished()
+        }
+    }
+
+    LaunchedEffect(lineIndex, currentLine.voiceId, language) {
+        if (language == GameLanguage.AR && !currentLine.voiceId.isNullOrBlank()) {
+            val idxAtLaunch = lineIndex
+            val started = onPlayVoiceLine(currentLine.voiceId) {
+                voiceActive = false
+                if (isMandatoryUnskippable && lineIndex == idxAtLaunch) {
+                    advanceLineOnly()
+                }
+            }
+            voiceActive = started
+            if (!started && isMandatoryUnskippable) {
+                val readDelayMs = (fullText.length * 48L).coerceIn(2200L, 6500L)
+                delay(readDelayMs)
+                if (lineIndex == idxAtLaunch) {
+                    advanceLineOnly()
+                }
+            }
+        } else {
+            voiceActive = false
+            onStopVoiceLine()
+            if (isMandatoryUnskippable) {
+                val idxAtLaunch = lineIndex
+                val readDelayMs = (fullText.length * 48L).coerceIn(2200L, 6500L)
+                delay(readDelayMs)
+                if (lineIndex == idxAtLaunch) {
+                    advanceLineOnly()
+                }
+            }
         }
     }
 
@@ -139,11 +172,8 @@ fun CinematicDialogueOverlay(
     val advanceAction = {
         if (revealedChars < fullText.length) {
             revealedChars = fullText.length
-        } else if (lineIndex < lines.lastIndex) {
-            lineIndex += 1
-        } else {
-            onStopVoiceLine()
-            onFinished()
+        } else if (!isMandatoryUnskippable || !voiceActive) {
+            advanceLineOnly()
         }
     }
 
@@ -289,7 +319,22 @@ fun CinematicDialogueOverlay(
                             modifier = Modifier.weight(1f)
                         )
                         val emo = currentLine.emotion(language)
-                        if (emo.isNotBlank()) {
+                        if (voiceActive) {
+                            Surface(
+                                color = accentColor.copy(alpha = 0.22f),
+                                shape = RoundedCornerShape(99.dp),
+                                border = BorderStroke(0.8.dp, accentColor.copy(alpha = 0.65f))
+                            ) {
+                                Text(
+                                    text = if (isAr) "● يتحدث..." else "● Speaking...",
+                                    color = GameColors.BrightGold,
+                                    fontSize = 9.5.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    maxLines = 1,
+                                    modifier = Modifier.padding(horizontal = 7.dp, vertical = 1.dp)
+                                )
+                            }
+                        } else if (emo.isNotBlank()) {
                             Surface(
                                 color = accentColor.copy(alpha = 0.14f),
                                 shape = RoundedCornerShape(99.dp),
@@ -329,11 +374,15 @@ fun CinematicDialogueOverlay(
                         horizontalArrangement = Arrangement.End,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
+                        val buttonEnabled = !isMandatoryUnskippable || !voiceActive || revealedChars < fullText.length
                         Button(
                             onClick = advanceAction,
+                            enabled = buttonEnabled,
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = GameColors.RoyalGold,
-                                contentColor = GameColors.DeepBlack
+                                contentColor = GameColors.DeepBlack,
+                                disabledContainerColor = GameColors.SurfaceRaised.copy(alpha = 0.72f),
+                                disabledContentColor = GameColors.Muted
                             ),
                             shape = RoundedCornerShape(8.dp),
                             contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 16.dp, vertical = 4.dp),
@@ -343,6 +392,7 @@ fun CinematicDialogueOverlay(
                         ) {
                             val label = when {
                                 revealedChars < fullText.length -> if (isAr) "إظهار" else "Reveal"
+                                isMandatoryUnskippable && voiceActive -> if (isAr) "جارٍ الصوت..." else "Listening..."
                                 lineIndex < lines.lastIndex -> if (isAr) "متابعة" else "Continue"
                                 isMandatoryUnskippable -> if (isAr) "متابعة" else "Continue"
                                 else -> if (isAr) "ابدأ" else "Proceed"
