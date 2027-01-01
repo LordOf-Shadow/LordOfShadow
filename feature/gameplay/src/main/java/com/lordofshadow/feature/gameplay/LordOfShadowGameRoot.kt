@@ -102,6 +102,8 @@ fun LordOfShadowGameRoot(
     onResetCheckpoint: () -> Unit,
     onAudioCue: (AudioCue) -> Unit,
     onDialogueDuckingChanged: (Boolean) -> Unit = {},
+    onPlayVoiceLine: (String?) -> Unit = {},
+    onStopVoiceLine: () -> Unit = {},
     onFireProximityChanged: (Float) -> Unit = {},
     onFountainProximityChanged: (Float) -> Unit = {},
     onEnemyFootstepsProximityChanged: (Float) -> Unit = {},
@@ -563,6 +565,8 @@ fun LordOfShadowGameRoot(
                         canSkip = false,
                         isMandatoryUnskippable = true,
                         cutoutPortraitContent = cutoutPortraitContent,
+                        onPlayVoiceLine = onPlayVoiceLine,
+                        onStopVoiceLine = onStopVoiceLine,
                         onFinished = {
                             onAudioCue(AudioCue.SFX_LOCK_UNLOCK)
                             world = world.copy(
@@ -759,6 +763,8 @@ fun LordOfShadowGameRoot(
                         canSkip = !activeDialogueUnskippable,
                         isMandatoryUnskippable = activeDialogueUnskippable,
                         cutoutPortraitContent = cutoutPortraitContent,
+                        onPlayVoiceLine = onPlayVoiceLine,
+                        onStopVoiceLine = onStopVoiceLine,
                         onFinished = {
                             val wasDeathScene = activeDialogueUnskippable
                             activeChapterIntroLines = emptyList()

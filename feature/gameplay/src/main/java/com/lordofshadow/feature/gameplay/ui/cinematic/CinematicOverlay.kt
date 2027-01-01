@@ -50,6 +50,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -93,11 +94,16 @@ fun CinematicDialogueOverlay(
     canSkip: Boolean,
     isMandatoryUnskippable: Boolean = false,
     cutoutPortraitContent: @Composable (speakerId: String, modifier: Modifier) -> Unit,
+    onPlayVoiceLine: (String?) -> Unit = {},
+    onStopVoiceLine: () -> Unit = {},
     onFinished: () -> Unit,
     onSkip: () -> Unit
 ) {
     if (lines.isEmpty()) {
-        LaunchedEffect(Unit) { onFinished() }
+        LaunchedEffect(Unit) {
+            onStopVoiceLine()
+            onFinished()
+        }
         return
     }
     val effectiveCanSkip = canSkip && !isMandatoryUnskippable
@@ -107,6 +113,20 @@ fun CinematicDialogueOverlay(
     val currentLine = lines[lineIndex.coerceIn(0, lines.lastIndex)]
     val fullText = currentLine.text(language)
     var revealedChars by remember(lineIndex, fullText) { mutableIntStateOf(0) }
+
+    LaunchedEffect(lineIndex, currentLine.voiceId, language) {
+        if (language == GameLanguage.AR) {
+            onPlayVoiceLine(currentLine.voiceId)
+        } else {
+            onStopVoiceLine()
+        }
+    }
+
+    DisposableEffect(Unit) {
+        onDispose {
+            onStopVoiceLine()
+        }
+    }
 
     LaunchedEffect(lineIndex, fullText) {
         revealedChars = 0
@@ -122,6 +142,7 @@ fun CinematicDialogueOverlay(
         } else if (lineIndex < lines.lastIndex) {
             lineIndex += 1
         } else {
+            onStopVoiceLine()
             onFinished()
         }
     }
@@ -199,7 +220,10 @@ fun CinematicDialogueOverlay(
 
             if (effectiveCanSkip) {
                 OutlinedButton(
-                    onClick = onSkip,
+                    onClick = {
+                        onStopVoiceLine()
+                        onSkip()
+                    },
                     border = BorderStroke(1.dp, GameColors.RoyalGold.copy(alpha = 0.72f)),
                     modifier = Modifier
                         .height(48.dp)

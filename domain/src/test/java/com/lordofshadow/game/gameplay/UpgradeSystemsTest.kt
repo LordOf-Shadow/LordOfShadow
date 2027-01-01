@@ -478,4 +478,45 @@ class UpgradeSystemsTest {
         assertTrue("King Darius must guard the Royal Throne", darius != null)
         assertTrue("Escalated King Darius HP must exceed previous 420f", (darius?.maxHealth ?: 0f) >= 550f)
     }
+
+    @Test
+    fun arabicVoiceActingIdsMapUniquelyAcrossAllCinematicScripts() {
+        val allLines = buildList {
+            addAll(CinematicScripts.openingDariusConfrontation)
+            GameRegion.entries.forEach { addAll(CinematicScripts.chapterIntro(it)) }
+            EnemyArchetype.entries.forEach {
+                addAll(CinematicScripts.bossEncounterIntro(it))
+                addAll(CinematicScripts.bossDeathCinematic(it))
+            }
+            addAll(CinematicScripts.endingSequelDialogue)
+        }
+        val mappedLines = allLines.filter { it.voiceId != null }
+        val uniqueVoiceIds = mappedLines.mapNotNull { it.voiceId }.toSet()
+
+        assertEquals("Expected all 50 recorded Arabic voice clips mapped", 50, uniqueVoiceIds.size)
+        // Shadow Echo 8 must be assigned to the Shadow Dragon encounter intro
+        assertEquals(
+            "vo_echo_08",
+            CinematicScripts.bossEncounterIntro(EnemyArchetype.BOSS_SHADOW_DRAGON).first().voiceId
+        )
+        // Prison Guard clips 1..3 map to Warden intro, Warden death, Royal Captain death
+        assertEquals(
+            "vo_guard_01",
+            CinematicScripts.bossEncounterIntro(EnemyArchetype.BOSS_WARDEN).first().voiceId
+        )
+        assertEquals(
+            "vo_guard_02",
+            CinematicScripts.bossDeathCinematic(EnemyArchetype.BOSS_WARDEN).first().voiceId
+        )
+        assertEquals(
+            "vo_guard_03",
+            CinematicScripts.bossDeathCinematic(EnemyArchetype.ROYAL_CAPTAIN).first().voiceId
+        )
+        // No voiceId reused across different dialogue texts
+        val byVoiceId = mappedLines.groupBy { it.voiceId }
+        for ((vid, entries) in byVoiceId) {
+            val distinctArTexts = entries.map { it.textAr }.toSet()
+            assertEquals("voiceId $vid reused for multiple different lines", 1, distinctArTexts.size)
+        }
+    }
 }

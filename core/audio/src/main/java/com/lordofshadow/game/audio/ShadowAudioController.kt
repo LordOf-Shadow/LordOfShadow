@@ -79,7 +79,8 @@ data class SoundCatalog(
     val fountainLoopResId: Int = 0,
     val enemyFootstepsLoopResId: Int = 0,
     val windLoopResId: Int = 0,
-    val nightLoopResId: Int = 0
+    val nightLoopResId: Int = 0,
+    val voiceRes: Map<String, Int> = emptyMap()
 )
 
 /**
@@ -103,6 +104,9 @@ class ShadowAudioController(
     private var enemyFootstepsPlayer: MediaPlayer? = null
     private var windLoopPlayer: MediaPlayer? = null
     private var nightLoopPlayer: MediaPlayer? = null
+    private var voicePlayer: MediaPlayer? = null
+    private var activeVoiceId: String? = null
+    private var voicePausedByLifecycle: Boolean = false
     private var fireProximityIntensity: Float = 0f
     private var fountainProximityIntensity: Float = 0f
     private var enemyFootstepsIntensity: Float = 0f
@@ -127,6 +131,7 @@ class ShadowAudioController(
             applyMusicGain()
             applyAmbientGain()
             applyAllLoopGains()
+            applyVoiceGain()
         }
 
     var dialogueDucking: Boolean = false
@@ -171,12 +176,17 @@ class ShadowAudioController(
     var enemySfxEnabled: Boolean = true
     var uiSfxEnabled: Boolean = true
     var dialogueEnabled: Boolean = true
+        set(value) {
+            field = value
+            if (!value) stopVoiceLine()
+        }
 
     var masterVolume: Float = 1.0f
         set(value) {
             field = value.coerceIn(0f, 1f)
             applyMusicGain()
             applyAmbientGain()
+            applyVoiceGain()
         }
 
     var musicVolume: Float = 0.72f
@@ -214,7 +224,10 @@ class ShadowAudioController(
         set(value) { field = value.coerceIn(0f, 1f) }
 
     var dialogueVolume: Float = 0.90f
-        set(value) { field = value.coerceIn(0f, 1f) }
+        set(value) {
+            field = value.coerceIn(0f, 1f)
+            applyVoiceGain()
+        }
 
     /**
      * Per-track normalization gains measured via ffmpeg volumedetect:
@@ -618,6 +631,59 @@ class ShadowAudioController(
         }
     }
 
+    private fun applyVoiceGain() {
+        val gain = if (muteAll || !dialogueEnabled) 0f else (dialogueVolume * masterVolume).coerceIn(0f, 1f)
+        runCatching { voicePlayer?.setVolume(gain, gain) }.onFailure { Log.w("ShadowAudio", "${it.message}") }
+    }
+
+    /**
+     * Plays a single dialogue voice clip, immediately stopping any previous clip so lines never overlap.
+     */
+    fun playVoiceLine(voiceId: String?) {
+        stopVoiceLine()
+        if (voiceId.isNullOrBlank() || muteAll || !dialogueEnabled) return
+        val resId = catalog.voiceRes[voiceId] ?: return
+        if (resId == 0) return
+        val gain = (dialogueVolume * masterVolume).coerceIn(0f, 1f)
+        activeVoiceId = voiceId
+        voicePlayer = runCatching {
+            MediaPlayer.create(context, resId)?.apply {
+                isLooping = false
+                setVolume(gain, gain)
+                setOnCompletionListener { mp ->
+                    if (voicePlayer === mp) {
+                        stopVoiceLine()
+                    }
+                }
+                setOnErrorListener { mp, _, _ ->
+                    if (voicePlayer === mp) {
+                        stopVoiceLine()
+                    }
+                    true
+                }
+                start()
+            }
+        }.onFailure {
+            Log.w("ShadowAudio", "Failed to play voice $voiceId: ${it.message}")
+            activeVoiceId = null
+        }.getOrNull()
+    }
+
+    fun stopVoiceLine() {
+        voicePausedByLifecycle = false
+        activeVoiceId = null
+        val mp = voicePlayer
+        voicePlayer = null
+        if (mp != null) {
+            runCatching {
+                mp.setOnCompletionListener(null)
+                mp.setOnErrorListener(null)
+                if (mp.isPlaying) mp.stop()
+                mp.release()
+            }.onFailure { Log.w("ShadowAudio", "${it.message}") }
+        }
+    }
+
     private fun cancelFade() {
         fadeRunnable?.let { mainHandler.removeCallbacks(it) }
         fadeRunnable = null
@@ -650,6 +716,10 @@ class ShadowAudioController(
             if (activePlayer?.isPlaying == true) activePlayer?.pause()
             if (outgoingPlayer?.isPlaying == true) outgoingPlayer?.pause()
             if (ambientPlayer?.isPlaying == true) ambientPlayer?.pause()
+            if (voicePlayer?.isPlaying == true) {
+                voicePlayer?.pause()
+                voicePausedByLifecycle = true
+            }
             pauseAllEnvLoops()
             soundPool?.autoPause()
         }.onFailure { Log.w("ShadowAudio", "${it.message}") }
@@ -666,6 +736,11 @@ class ShadowAudioController(
                 applyAmbientGain()
                 applyAllLoopGains()
             }
+            if (voicePausedByLifecycle && dialogueEnabled && !muteAll) {
+                voicePausedByLifecycle = false
+                voicePlayer?.start()
+                applyVoiceGain()
+            }
             soundPool?.autoResume()
         }.onFailure { Log.w("ShadowAudio", "${it.message}") }
     }
@@ -674,6 +749,7 @@ class ShadowAudioController(
         cancelFade()
         releaseOutgoing()
         releaseActive()
+        stopVoiceLine()
         runCatching {
             ambientPlayer?.release()
             ambientPlayer = null
